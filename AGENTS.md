@@ -15,7 +15,7 @@ Lessons are composed of typed, self-contained blocks. Blocks are the reusable un
 3. **Renderers don't know about the site layout.** Keep site-specific logic (navigation, theme, routing) in `site/`, not in `shared/renderers/`.
 4. **The sandbox grades state, not commands.** A scenario passes when the repository state matches `goal`, regardless of which commands produced it. Don't add grading based on exact command sequences.
 5. **Keep the sandbox to taught commands.** The engine implements only the commands listed in a scenario's `allowed_commands` and the course's command set. Don't wire it to the real Git binary or the GitHub API.
-6. **Pages is static.** Progress is saved in `localStorage` with JSON export and import. Don't add a backend or require authentication unless the maintainer asks for it.
+6. **Static by default.** Lesson pages are prerendered and progress is saved in `localStorage` with JSON export and import. On-demand routes live in `site/dynamic/` and are injected only when `DEPLOY_TARGET=dynamic`, so the static build never loads an adapter. Add a backend feature only when the maintainer asks for it, and keep it behind that flag.
 7. **Platform differences go inline.** Shell courses are separate from the Git course. Use `unix:` and `windows:` variants within a lesson only for commands that differ. Don't duplicate whole lessons.
 8. **Blocks are the reusable unit.** Lessons and briefs compose typed blocks. A brief is not a second course. Compose, don't copy: each block has one canonical definition.
 9. **Content first.** Define and validate content before building renderers. Rendering is a separate workstream.
@@ -37,13 +37,26 @@ dist/         generated output, git-ignored, never edit
 Run these before proposing changes as complete:
 
 ```bash
-npm install       # install dependencies
-npm run dev       # local dev server
-npm test          # engine and content tests (required to pass)
-npm run build     # produce dist/ (required to pass)
+npm install           # install dependencies
+npm run dev           # static dev server
+npm run dev:dynamic   # dynamic dev server (Cloudflare adapter)
+npm run content:build # regenerate the manifest and copy media
+npm test              # engine, content, and renderer tests (required to pass)
+npm run validate      # content validation (required after editing courses/)
+npm run build         # static build into dist/ (required to pass)
+npm run build:dynamic # static pages plus on-demand routes
 ```
 
-If a content validation script exists (`npm run validate`), run it after editing anything in `courses/`.
+`npm run build` and `npm run build:dynamic` read `courses/` and write
+`site/src/generated/content.json`, which the pages import. Content is optional
+input: with no `courses/` the build still succeeds and renders an empty state.
+Point `CONTENT_DIR` at another directory to build different content.
+
+Run `npm run validate` after editing anything in `courses/`.
+
+npm 12 blocks dependency install scripts by default. `allowScripts` in
+`package.json` approves the ones this project needs (`esbuild`, `sharp`,
+`workerd`); approve new ones only when the dependency is trusted.
 
 ## Content rules
 

@@ -1,0 +1,5 @@
+objectives:
+  - id: sample.intro.purpose
+    description: Explain why the sample exists.
+  - id: sample.intro.model
+    description: Describe the sample model.

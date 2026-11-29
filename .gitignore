@@ -32,3 +32,11 @@ Thumbs.db
 
 # Local generated wiki export
 wiki-export/
+
+# Generated content manifest and copied media
+site/src/generated/
+site/public/media/
+
+# Cloudflare local state and secrets
+.wrangler/
+.dev.vars

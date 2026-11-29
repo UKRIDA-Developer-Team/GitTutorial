@@ -1,0 +1,45 @@
+{
+  "name": "gittutorial",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "astro dev --root site",
+    "dev:dynamic": "DEPLOY_TARGET=dynamic astro dev --root site",
+    "content:build": "tsx scripts/content/build-manifest.ts && tsx scripts/content/copy-media.ts",
+    "content:watch": "tsx scripts/content/watch.ts",
+    "validate": "tsx scripts/content/validate.ts",
+    "check": "astro check --root site",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build": "npm run build:static",
+    "build:static": "astro build --root site",
+    "build:dynamic": "DEPLOY_TARGET=dynamic npm run build:static",
+    "preview": "astro preview --root site",
+    "predev": "npm run content:build",
+    "prebuild:static": "npm run content:build"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^13.7.0",
+    "astro": "^6.4.8",
+    "markdown-it": "^15.0.3",
+    "yaml": "^2.9.1"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "sharp": true,
+    "workerd": true
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.169.0"
+  }
+}

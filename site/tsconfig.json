@@ -1,0 +1,12 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "baseUrl": "..",
+    "paths": {
+      "@shared/*": ["shared/*"],
+      "@generated/*": ["site/src/generated/*"]
+    }
+  },
+  "include": [".astro/types.d.ts", "src/**/*", "dynamic/**/*"],
+  "exclude": ["dist"]
+}

@@ -22,8 +22,6 @@ export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   outDir: '../dist',
   adapter,
-  // The site stores progress in localStorage; it does not use server sessions.
-  session: false,
   integrations: dynamic ? [appRoutes()] : [],
   vite: {
     server: {

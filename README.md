@@ -297,7 +297,8 @@ npm run build     # produces dist/
 
 The build (`npm run build`) is the same everywhere. Deploy targets are thin layers on top of it:
 
-- **GitHub Pages:** a workflow builds and deploys `dist/` on every push to `main`.
+- **GitHub Pages (static):** `deploy-pages.yml` builds `dist/` and deploys it on every push to `development`.
+- **Cloudflare Workers (dynamic):** `deploy-cloudflare.yml` builds the on-demand routes and deploys the Worker on every push to `development`. It requires the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
 - **Vercel:** optional. Connected to the same repo, it provides preview URLs for each PR and can set custom headers via `vercel.json`.
 
 ## Wiki
@@ -309,7 +310,7 @@ Text content is exported to the repository's GitHub Wiki by `wiki.yml`. The wiki
 1. Create a branch: `content/<topic>` for lessons, `feature/<name>` for code.
 2. Make changes and run `npm test` and `npm run build` locally.
 3. Open a pull request to `main`. CI runs tests and content validation.
-4. Merge after review. Pushes to `main` deploy automatically.
+4. Merge after review. Pushes to `development` deploy the test site.
 
 Keep content and rendering changes in separate PRs. Content follows the block rules in `AGENTS.md`; a brief is composed from blocks, not copied from lessons.
 
@@ -362,8 +363,8 @@ GitTutorial/
 ├── tests/
 ├── .github/workflows/
 │   ├── ci.yml
-│   ├── deploy.yml
-│   └── wiki.yml
+│   ├── deploy-cloudflare.yml
+│   └── deploy-pages.yml
 ├── .nvmrc
 ├── package.json
 ├── package-lock.json

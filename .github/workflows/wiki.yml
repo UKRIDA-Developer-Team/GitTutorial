@@ -1,0 +1,49 @@
+name: Export wiki
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wiki
+  cancel-in-progress: true
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Export wiki pages
+        run: npm run wiki:build
+      - name: Publish to GitHub Wiki
+        env:
+          WIKI_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd wiki-export
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -q -m "Export wiki from ${GITHUB_SHA}"
+          git remote add origin "https://x-access-token:${WIKI_TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git"
+          branch=$(git ls-remote --symref origin HEAD 2>/dev/null | awk '/^ref:/ {sub("refs/heads/", "", $2); print $2; exit}' || true)
+          git push --force origin "HEAD:${branch:-master}"
+      - name: Summarize export
+        run: |
+          {
+            echo "### Wiki export"
+            echo ""
+            echo "- Source commit: \`${GITHUB_SHA}\`"
+            echo "- Pages: $(find wiki-export -maxdepth 1 -name '*.md' | wc -l | tr -d ' ')"
+            echo "- Wiki: https://github.com/${GITHUB_REPOSITORY}/wiki"
+          } >> "$GITHUB_STEP_SUMMARY"

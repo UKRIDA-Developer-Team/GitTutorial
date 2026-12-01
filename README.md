@@ -309,12 +309,17 @@ The build (`npm run build`) is the same everywhere. Deploy targets are thin laye
 
 Text content is exported to the repository's GitHub Wiki by `wiki.yml`. The wiki is a separate repository (`<repo>.wiki.git`). Its pages are generated, so edit the source in `courses/`, not the wiki directly.
 
+`npm run wiki:build` writes the pages to `wiki-export/` (git-ignored): `Home.md`, `_Sidebar.md`, and one page per lesson. The workflow runs on every push to `main` and pushes the export to the wiki repository. Media links use absolute URLs into `courses/`, so the wiki has no copied assets to maintain.
+
+The wiki repository must be initialized once (enable Wikis and create a first page) before the workflow can push. If `GITHUB_TOKEN` is rejected by the wiki remote, add a personal-access-token secret and pass it in place of `GITHUB_TOKEN`.
+
 ## Contributing
 
 1. Create a branch: `content/<topic>` for lessons, `feature/<name>` for code.
 2. Make changes and run `npm test` and `npm run build` locally.
-3. Open a pull request to `main`. CI runs tests and content validation.
-4. Merge after review. Pushes to `development` deploy the test Worker; pushes to `main` deploy production.
+3. Open a pull request to `development`. CI runs tests and content validation.
+4. Merge after review. Pushes to `development` deploy the test Worker.
+5. When `development` is ready for release, open a PR `development` → `main`. Merging it deploys production: GitHub Pages and the `gittutorial` Worker. Feature, content, and side branches never merge directly into `main`.
 
 Keep content and rendering changes in separate PRs. Content follows the block rules in `AGENTS.md`; a brief is composed from blocks, not copied from lessons.
 

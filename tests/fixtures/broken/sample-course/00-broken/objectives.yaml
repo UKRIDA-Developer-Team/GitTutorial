@@ -1,0 +1,7 @@
+objectives:
+  - id: Bad_ID
+    description: Not dot notation.
+  - id: good.one
+    description: Fine.
+  - id: good.one
+    description: Duplicate.

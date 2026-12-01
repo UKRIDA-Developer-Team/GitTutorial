@@ -1,0 +1,28 @@
+---
+import type { Course } from '@shared/renderers/types';
+import manifest from '@generated/content.json';
+import Base from '../layouts/Base.astro';
+
+const courses = (manifest as { courses: Course[] }).courses;
+const base = import.meta.env.BASE_URL;
+---
+
+<Base title="GitTutorial">
+  <h1>GitTutorial</h1>
+  <p class="lede">Learn Git, GitHub, and the shell through short, focused lessons.</p>
+
+  {courses.length === 0 ? (
+    <p class="empty">No courses are published yet.</p>
+  ) : (
+    <ul class="card-list">
+      {courses.map((course) => (
+        <li class="card">
+          <a href={`${base}${course.id}/`}>
+            <h2>{course.id}</h2>
+            <p>{course.lessons.length} lessons</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+</Base>

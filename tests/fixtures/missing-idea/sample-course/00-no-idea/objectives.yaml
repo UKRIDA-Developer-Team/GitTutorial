@@ -1,0 +1,3 @@
+objectives:
+  - id: sample.missing.idea
+    description: Show the missing Idea rule.

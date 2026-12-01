@@ -1,0 +1,45 @@
+---
+import type { Course, Lesson } from '@shared/renderers/types';
+import manifest from '@generated/content.json';
+import Base from '../../layouts/Base.astro';
+import { renderBlock, renderMarkdown } from '@shared/renderers/text';
+
+export function getStaticPaths() {
+  const courses = (manifest as { courses: Course[] }).courses;
+
+  return courses.flatMap((course) =>
+    course.lessons.map((lesson) => ({
+      params: { course: course.id, lesson: lesson.folder },
+      props: { course, lesson },
+    })),
+  );
+}
+
+const { course, lesson } = Astro.props as { course: Course; lesson: Lesson };
+const base = import.meta.env.BASE_URL;
+const mediaBase = `${base}media/${course.id}/${lesson.folder}`;
+const blocks = lesson.blocks.map((block) => ({
+  ...block,
+  html: renderBlock(block, { mediaBase }),
+}));
+---
+
+<Base title={`${lesson.title} · ${course.id}`}>
+  <article class="lesson">
+    <p class="breadcrumb">
+      <a href={`${base}${course.id}/`}>{course.id}</a>
+    </p>
+
+    <h1>{lesson.title}</h1>
+
+    {lesson.intro && <div class="lesson-intro" set:html={renderMarkdown(lesson.intro)} />}
+
+    {blocks.map((block) => (
+      <section
+        class={`block block-${block.type.toLowerCase()}`}
+        data-block-id={block.id}
+        set:html={block.html}
+      />
+    ))}
+  </article>
+</Base>

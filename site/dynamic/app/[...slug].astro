@@ -1,0 +1,16 @@
+---
+export const prerender = false;
+
+import Base from '../../src/layouts/Base.astro';
+
+const { slug } = Astro.params;
+---
+
+<Base title="App">
+  <h1>App</h1>
+  <p class="lede">This page is rendered on demand by the Worker.</p>
+  <p>
+    Route: <code>/app/{slug}</code>
+  </p>
+  <p><a href={import.meta.env.BASE_URL}>Back to the static site</a></p>
+</Base>

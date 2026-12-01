@@ -1,0 +1,85 @@
+name: Deploy dynamic site to Cloudflare Workers
+
+on:
+  push:
+    branches: [main, development]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-workers-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  production:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: cloudflare-production
+      url: https://gittutorial.promised-land.workers.dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build dynamic site
+        run: npm run build:dynamic
+        env:
+          SITE_URL: https://gittutorial.promised-land.workers.dev
+      - name: Deploy production Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: site
+          command: deploy --tag=${{ github.sha }} --message=main@${{ github.sha }}
+      - name: Summarize deployment
+        run: |
+          {
+            echo "### Production Worker"
+            echo ""
+            echo "- Branch: \`main\`"
+            echo "- Worker: \`gittutorial\`"
+            echo "- URL: https://gittutorial.promised-land.workers.dev"
+            echo "- Commit: \`${GITHUB_SHA}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  development:
+    if: github.ref == 'refs/heads/development'
+    runs-on: ubuntu-latest
+    environment:
+      name: cloudflare-development
+      url: https://gittutorial-dev.promised-land.workers.dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build dynamic site
+        run: npm run build:dynamic
+        env:
+          CLOUDFLARE_ENV: development
+          SITE_URL: https://gittutorial-dev.promised-land.workers.dev
+      - name: Deploy development Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: site
+          command: deploy --tag=${{ github.sha }} --message=development@${{ github.sha }}
+      - name: Summarize deployment
+        run: |
+          {
+            echo "### Development Worker"
+            echo ""
+            echo "- Branch: \`development\`"
+            echo "- Worker: \`gittutorial-dev\`"
+            echo "- URL: https://gittutorial-dev.promised-land.workers.dev"
+            echo "- Commit: \`${GITHUB_SHA}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -16,7 +16,7 @@ Most tutorials teach through one medium, usually text with a code block. Learner
 
 | Course | Status | Description |
 | --- | --- | --- |
-| `git-github` | In progress | Git fundamentals and GitHub workflows, taught through the sandbox |
+| `git-github` | Core complete; plumbing pending | Git fundamentals and GitHub workflows, taught through the sandbox |
 | `unix-shell` | Planned | Using the Unix shell (Bash, Zsh) |
 | `windows-shell` | Planned | Using PowerShell and Windows command line |
 
@@ -36,7 +36,7 @@ Shell courses are separate from the Git course. Cross-course links point to each
 | 07 | Remotes are Copies |
 | 08 | Pull Requests |
 | 09 | Rebase for Clean History |
-| 10–14 | Under the hood |
+| 10–14 | Under the hood (deferred) |
 | 15 | Authentication and Identity |
 | 16 | Forks and Upstream |
 | 17 | Issues and Planning |
@@ -45,7 +45,7 @@ Shell courses are separate from the Git course. Cross-course links point to each
 | 20 | Releases, Tags, and Security |
 | 21 | Capstone |
 
-The capstone format is not defined yet. It is exempt from the core lesson block minimum until its format is decided.
+The capstone is a guided end-to-end project. It applies the earlier chapters to one small feature, from issue to release, and uses the existing block types. The under-the-hood chapters 10–14 are deferred.
 
 ### Briefs
 
@@ -297,7 +297,12 @@ npm run build     # produces dist/
 
 The build (`npm run build`) is the same everywhere. Deploy targets are thin layers on top of it:
 
-- **GitHub Pages:** a workflow builds and deploys `dist/` on every push to `main`.
+- **GitHub Pages (static):** `deploy-pages.yml` builds `dist/` and deploys the production site on every push to `main`. Production URL: <https://ukrida-developer-team.github.io/GitTutorial/>.
+- **Cloudflare Workers (dynamic):** `deploy-cloudflare.yml` builds the on-demand routes and deploys two Workers:
+  - `gittutorial` from `main` (production) at <https://gittutorial.promised-land.workers.dev>
+  - `gittutorial-dev` from `development` (test) at <https://gittutorial-dev.promised-land.workers.dev>
+
+  It requires the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
 - **Vercel:** optional. Connected to the same repo, it provides preview URLs for each PR and can set custom headers via `vercel.json`.
 
 ## Wiki
@@ -309,7 +314,7 @@ Text content is exported to the repository's GitHub Wiki by `wiki.yml`. The wiki
 1. Create a branch: `content/<topic>` for lessons, `feature/<name>` for code.
 2. Make changes and run `npm test` and `npm run build` locally.
 3. Open a pull request to `main`. CI runs tests and content validation.
-4. Merge after review. Pushes to `main` deploy automatically.
+4. Merge after review. Pushes to `development` deploy the test Worker; pushes to `main` deploy production.
 
 Keep content and rendering changes in separate PRs. Content follows the block rules in `AGENTS.md`; a brief is composed from blocks, not copied from lessons.
 
@@ -334,6 +339,19 @@ GitTutorial/
 │   │   ├── 01-git-basics-commits/
 │   │   ├── 02-git-basics-map/
 │   │   ├── 03-first-commit/
+│   │   ├── 04-branches-and-head/
+│   │   ├── 05-merging-and-conflicts/
+│   │   ├── 06-undo-and-recovery/
+│   │   ├── 07-remotes-are-copies/
+│   │   ├── 08-pull-requests/
+│   │   ├── 09-rebase-for-clean-history/
+│   │   ├── 15-auth-and-identity/
+│   │   ├── 16-forks-and-upstream/
+│   │   ├── 17-issues-and-planning/
+│   │   ├── 18-review-and-merge-at-scale/
+│   │   ├── 19-actions-and-ci/
+│   │   ├── 20-releases-tags-and-security/
+│   │   ├── 21-capstone/
 │   │   └── briefs/                  # one folder per brief; more may be added
 │   │       └── nutshell/
 │   │           ├── brief.yaml
@@ -349,8 +367,8 @@ GitTutorial/
 ├── tests/
 ├── .github/workflows/
 │   ├── ci.yml
-│   ├── deploy.yml
-│   └── wiki.yml
+│   ├── deploy-cloudflare.yml
+│   └── deploy-pages.yml
 ├── .nvmrc
 ├── package.json
 ├── package-lock.json

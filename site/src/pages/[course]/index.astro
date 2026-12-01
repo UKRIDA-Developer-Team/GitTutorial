@@ -1,0 +1,28 @@
+---
+import type { Course } from '@shared/renderers/types';
+import manifest from '@generated/content.json';
+import Base from '../../layouts/Base.astro';
+
+export function getStaticPaths() {
+  const courses = (manifest as { courses: Course[] }).courses;
+
+  return courses.map((course) => ({
+    params: { course: course.id },
+    props: { course },
+  }));
+}
+
+const { course } = Astro.props as { course: Course };
+const base = import.meta.env.BASE_URL;
+---
+
+<Base title={course.id}>
+  <h1>{course.id}</h1>
+  <ol class="lesson-list">
+    {course.lessons.map((lesson) => (
+      <li>
+        <a href={`${base}${course.id}/${lesson.folder}/`}>{lesson.title}</a>
+      </li>
+    ))}
+  </ol>
+</Base>

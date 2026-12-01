@@ -297,8 +297,12 @@ npm run build     # produces dist/
 
 The build (`npm run build`) is the same everywhere. Deploy targets are thin layers on top of it:
 
-- **GitHub Pages (static):** `deploy-pages.yml` builds `dist/` and deploys it on every push to `development`.
-- **Cloudflare Workers (dynamic):** `deploy-cloudflare.yml` builds the on-demand routes and deploys the Worker on every push to `development`. It requires the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
+- **GitHub Pages (static):** `deploy-pages.yml` builds `dist/` and deploys the production site on every push to `main`. Production URL: <https://ukrida-developer-team.github.io/GitTutorial/>.
+- **Cloudflare Workers (dynamic):** `deploy-cloudflare.yml` builds the on-demand routes and deploys two Workers:
+  - `gittutorial` from `main` (production) at <https://gittutorial.promised-land.workers.dev>
+  - `gittutorial-dev` from `development` (test) at <https://gittutorial-dev.promised-land.workers.dev>
+
+  It requires the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
 - **Vercel:** optional. Connected to the same repo, it provides preview URLs for each PR and can set custom headers via `vercel.json`.
 
 ## Wiki
@@ -310,7 +314,7 @@ Text content is exported to the repository's GitHub Wiki by `wiki.yml`. The wiki
 1. Create a branch: `content/<topic>` for lessons, `feature/<name>` for code.
 2. Make changes and run `npm test` and `npm run build` locally.
 3. Open a pull request to `main`. CI runs tests and content validation.
-4. Merge after review. Pushes to `development` deploy the test site.
+4. Merge after review. Pushes to `development` deploy the test Worker; pushes to `main` deploy production.
 
 Keep content and rendering changes in separate PRs. Content follows the block rules in `AGENTS.md`; a brief is composed from blocks, not copied from lessons.
 

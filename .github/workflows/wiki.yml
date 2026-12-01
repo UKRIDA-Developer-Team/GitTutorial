@@ -29,21 +29,30 @@ jobs:
           WIKI_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          cd wiki-export
-          git init -q
+          remote="https://x-access-token:${WIKI_TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git"
+          if ! git clone --depth 1 "$remote" wiki-repo; then
+            echo "::error::Wiki repository not found. Enable Wikis and create the first page before running this workflow."
+            exit 1
+          fi
+          rm -rf wiki-repo/courses
+          cp -R wiki-export/courses wiki-repo/courses
+          cd wiki-repo
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .
+          git add courses
+          if git diff --cached --quiet; then
+            echo "No wiki changes to publish."
+            exit 0
+          fi
           git commit -q -m "Export wiki from ${GITHUB_SHA}"
-          git remote add origin "https://x-access-token:${WIKI_TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git"
-          branch=$(git ls-remote --symref origin HEAD 2>/dev/null | awk '/^ref:/ {sub("refs/heads/", "", $2); print $2; exit}' || true)
-          git push --force origin "HEAD:${branch:-master}"
+          git push
       - name: Summarize export
         run: |
           {
             echo "### Wiki export"
             echo ""
             echo "- Source commit: \`${GITHUB_SHA}\`"
-            echo "- Pages: $(find wiki-export -maxdepth 1 -name '*.md' | wc -l | tr -d ' ')"
+            echo "- Pages: $(find wiki-export/courses -name '*.md' | wc -l | tr -d ' ')"
+            echo "- Root pages are manual; only \`courses/\` was replaced."
             echo "- Wiki: https://github.com/${GITHUB_REPOSITORY}/wiki"
           } >> "$GITHUB_STEP_SUMMARY"

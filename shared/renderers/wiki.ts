@@ -34,8 +34,8 @@ export function renderWikiPage(
   return `${parts.join('\n\n')}\n`;
 }
 
-/** Renders the wiki home page from the loaded courses. */
-export function renderWikiHome(courses: Course[]): string {
+/** Renders the wiki index from the loaded courses. */
+export function renderWikiIndex(courses: Course[]): string {
   const parts = [
     '# GitTutorial',
     'Lessons are written once in `courses/` and exported here. Edit the source, not this page.',
@@ -53,9 +53,17 @@ export function renderWikiHome(courses: Course[]): string {
   return `${parts.join('\n\n')}\n`;
 }
 
+/**
+ * Path of a lesson page inside the generated wiki folder, for example
+ * `git-github/Git-Github-00-Version-Control-and-the-Git-Model.md`.
+ */
+export function wikiLessonPath(course: Course, lesson: Lesson): string {
+  return `${course.id}/${wikiPageName(course, lesson)}.md`;
+}
+
 /** Renders the `_Sidebar.md` navigation page from the loaded courses. */
 export function renderWikiSidebar(courses: Course[]): string {
-  const lines = ['- [Home](Home)'];
+  const lines = ['- [Index](Index)'];
 
   for (const course of courses) {
     lines.push(`- **${courseTitle(course)}**`);

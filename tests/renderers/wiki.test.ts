@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Course, Lesson } from '@shared/renderers/types';
 import {
-  renderWikiHome,
+  renderWikiIndex,
   renderWikiPage,
   renderWikiSidebar,
   rewriteWikiMedia,
+  wikiLessonPath,
   wikiPageName,
 } from '@shared/renderers/wiki';
 
@@ -44,6 +45,14 @@ describe('wikiPageName', () => {
 
     expect(name).toMatch(/^[A-Za-z0-9-]+$/);
     expect(name).toContain('Branches-HEAD');
+  });
+});
+
+describe('wikiLessonPath', () => {
+  it('places each lesson under its course folder', () => {
+    expect(wikiLessonPath(course, lesson)).toBe(
+      'git-github/Git-Github-00-Version-Control-and-the-Git-Model.md',
+    );
   });
 });
 
@@ -103,29 +112,29 @@ describe('rewriteWikiMedia', () => {
   });
 });
 
-describe('renderWikiHome', () => {
+describe('renderWikiIndex', () => {
   it('lists lessons with links to their pages', () => {
-    const home = renderWikiHome([course]);
+    const index = renderWikiIndex([course]);
 
-    expect(home).toContain('# GitTutorial');
-    expect(home).toContain('## Git Github');
-    expect(home).toContain(
+    expect(index).toContain('# GitTutorial');
+    expect(index).toContain('## Git Github');
+    expect(index).toContain(
       '- [Version Control and the Git Model](Git-Github-00-Version-Control-and-the-Git-Model)',
     );
   });
 
   it('handles a course with no lessons', () => {
-    const home = renderWikiHome([{ id: 'empty', lessons: [] }]);
+    const index = renderWikiIndex([{ id: 'empty', lessons: [] }]);
 
-    expect(home).toContain('_No lessons yet._');
+    expect(index).toContain('_No lessons yet._');
   });
 });
 
 describe('renderWikiSidebar', () => {
-  it('links the home page and every lesson', () => {
+  it('links the index page and every lesson', () => {
     const sidebar = renderWikiSidebar([course]);
 
-    expect(sidebar).toContain('- [Home](Home)');
+    expect(sidebar).toContain('- [Index](Index)');
     expect(sidebar).toContain('- **Git Github**');
     expect(sidebar).toContain(
       '  - [Version Control and the Git Model](Git-Github-00-Version-Control-and-the-Git-Model)',

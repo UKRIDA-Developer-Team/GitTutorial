@@ -11,6 +11,7 @@
     "dev:dynamic": "DEPLOY_TARGET=dynamic astro dev --root site",
     "content:build": "tsx scripts/content/build-manifest.ts && tsx scripts/content/copy-media.ts",
     "content:watch": "tsx scripts/content/watch.ts",
+    "wiki:build": "tsx scripts/wiki/export.ts",
     "validate": "tsx scripts/content/validate.ts",
     "check": "astro check --root site",
     "test": "vitest run",

@@ -1,0 +1,48 @@
+---
+import type { Course, FlashcardDeck } from '@shared/renderers/types';
+import manifest from '@generated/content.json';
+import Base from '../../layouts/Base.astro';
+
+const data = manifest as { courses: Course[]; flashcards: FlashcardDeck[] };
+const base = import.meta.env.BASE_URL;
+
+const lessonTitle = (courseId: string, folder: string): string =>
+  data.courses.find((course) => course.id === courseId)?.lessons.find((lesson) => lesson.folder === folder)
+    ?.title ?? folder;
+
+const groups = data.courses
+  .map((course) => ({
+    course,
+    decks: data.flashcards.filter((deck) => deck.course === course.id),
+  }))
+  .filter((group) => group.decks.length > 0);
+---
+
+<Base title="Flashcards · GitTutorial">
+  <h1>Flashcards</h1>
+  <p class="lede">Review the key ideas from each chapter.</p>
+
+  {groups.length === 0 ? (
+    <p class="empty">No flashcard decks are published yet.</p>
+  ) : (
+    groups.map((group) => (
+      <section class="practice-group">
+        <h2>{group.course.id}</h2>
+        <ul class="card-list">
+          {group.decks.map((deck) => (
+            <li class="card">
+              <a href={`${base}flashcards/${deck.course}/${deck.lesson ?? ''}/${deck.id}/`}>
+                <h3>{deck.title}</h3>
+                <p>
+                  {deck.lesson ? lessonTitle(deck.course, deck.lesson) : 'Standalone'}
+                  {' · '}
+                  {deck.cards.length} cards
+                </p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  )}
+</Base>

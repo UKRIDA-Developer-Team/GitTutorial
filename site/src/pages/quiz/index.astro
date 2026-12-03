@@ -1,0 +1,50 @@
+---
+import type { Course, FlashcardDeck, Quiz } from '@shared/renderers/types';
+import manifest from '@generated/content.json';
+import Base from '../../layouts/Base.astro';
+
+const data = manifest as { courses: Course[]; quizzes: Quiz[]; flashcards: FlashcardDeck[] };
+const base = import.meta.env.BASE_URL;
+
+const lessonTitle = (courseId: string, folder: string): string =>
+  data.courses.find((course) => course.id === courseId)?.lessons.find((lesson) => lesson.folder === folder)
+    ?.title ?? folder;
+
+const groups = data.courses
+  .map((course) => ({
+    course,
+    quizzes: data.quizzes.filter((quiz) => quiz.course === course.id),
+  }))
+  .filter((group) => group.quizzes.length > 0);
+---
+
+<Base title="Quizzes · GitTutorial">
+  <h1>Quizzes</h1>
+  <p class="lede">Check your understanding, one chapter at a time.</p>
+
+  {groups.length === 0 ? (
+    <p class="empty">No quizzes are published yet.</p>
+  ) : (
+    groups.map((group) => (
+      <section class="practice-group">
+        <h2>{group.course.id}</h2>
+        <ul class="card-list">
+          {group.quizzes.map((quiz) => (
+            <li class="card">
+              <a
+                href={`${base}quiz/${quiz.course}/${quiz.lesson ?? ''}/${quiz.id}/`}
+              >
+                <h3>{quiz.title}</h3>
+                <p>
+                  {quiz.lesson ? lessonTitle(quiz.course, quiz.lesson) : 'Standalone'}
+                  {' · '}
+                  {quiz.questions.length} questions
+                </p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  )}
+</Base>

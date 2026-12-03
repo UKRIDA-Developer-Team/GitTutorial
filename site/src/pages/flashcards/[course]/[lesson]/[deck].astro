@@ -1,0 +1,38 @@
+---
+import type { FlashcardDeck } from '@shared/renderers/types';
+import manifest from '@generated/content.json';
+import Base from '../../../../layouts/Base.astro';
+import FlashcardsIsland from '@shared/components/Flashcards.svelte';
+
+export function getStaticPaths() {
+  const decks = (manifest as { flashcards: FlashcardDeck[] }).flashcards.filter((deck) => deck.lesson);
+
+  return decks.map((deck) => ({
+    params: { course: deck.course, lesson: deck.lesson, deck: deck.id },
+    props: { deck },
+  }));
+}
+
+const { deck } = Astro.props as { deck: FlashcardDeck };
+const base = import.meta.env.BASE_URL;
+---
+
+<Base title={`${deck.title} · ${deck.course}`}>
+  <article class="practice-page">
+    <p class="breadcrumb">
+      <a href={`${base}flashcards/`}>Flashcards</a>
+      {' / '}
+      <a href={`${base}${deck.course}/`}>{deck.course}</a>
+      {deck.lesson && (
+        <>
+          {' / '}
+          <a href={`${base}${deck.course}/${deck.lesson}/`}>{deck.lesson}</a>
+        </>
+      )}
+    </p>
+
+    <h1>{deck.title}</h1>
+
+    <FlashcardsIsland deck={deck} client:load />
+  </article>
+</Base>

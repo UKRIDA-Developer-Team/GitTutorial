@@ -1,0 +1,38 @@
+---
+import type { Quiz } from '@shared/renderers/types';
+import manifest from '@generated/content.json';
+import Base from '../../../../layouts/Base.astro';
+import QuizIsland from '@shared/components/Quiz.svelte';
+
+export function getStaticPaths() {
+  const quizzes = (manifest as { quizzes: Quiz[] }).quizzes.filter((quiz) => quiz.lesson);
+
+  return quizzes.map((quiz) => ({
+    params: { course: quiz.course, lesson: quiz.lesson, quiz: quiz.id },
+    props: { quiz },
+  }));
+}
+
+const { quiz } = Astro.props as { quiz: Quiz };
+const base = import.meta.env.BASE_URL;
+---
+
+<Base title={`${quiz.title} · ${quiz.course}`}>
+  <article class="practice-page">
+    <p class="breadcrumb">
+      <a href={`${base}quiz/`}>Quizzes</a>
+      {' / '}
+      <a href={`${base}${quiz.course}/`}>{quiz.course}</a>
+      {quiz.lesson && (
+        <>
+          {' / '}
+          <a href={`${base}${quiz.course}/${quiz.lesson}/`}>{quiz.lesson}</a>
+        </>
+      )}
+    </p>
+
+    <h1>{quiz.title}</h1>
+
+    <QuizIsland quiz={quiz} client:load />
+  </article>
+</Base>

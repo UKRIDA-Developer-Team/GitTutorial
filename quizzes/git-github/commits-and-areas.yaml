@@ -1,0 +1,85 @@
+title: Commits and the Three Areas
+lesson: 01-git-basics-commits
+mode: practice
+
+questions:
+  - id: what-is-a-commit
+    type: multiple-choice
+    objective: git.commit.snapshot
+    prompt: What is a commit?
+    options:
+      - A saved copy of one file
+      - A recorded snapshot of the project with a message explaining why it exists
+      - A folder that contains the previous versions of every file
+      - A request to upload files to GitHub
+    answers: [1]
+    explanation: A commit records the project state and a message. It is the unit of history that Git stores.
+
+  - id: parts-of-a-commit
+    type: multiple-choice
+    objective: git.commit.contents
+    prompt: Which items are part of a commit?
+    options:
+      - A snapshot tree
+      - A parent commit
+      - Author and committer metadata
+      - A message and a hash
+      - The untracked files in the working tree
+    answers: [0, 1, 2, 3]
+    explanation: A commit holds a tree, one or more parents, author and committer metadata, a message, and a hash. Untracked files are not in it.
+
+  - id: first-commit-has-no-parent
+    type: true-false
+    objective: git.commit.contents
+    prompt: The first commit in a repository has no parent.
+    answer: true
+    explanation: The first commit is the root commit. Every later commit points to the commit before it.
+
+  - id: index-holds-selection
+    type: fill-blank
+    objective: git.index.three-areas
+    prompt: The {{1}} holds the changes selected for the next commit.
+    blanks:
+      - accept: [index, staging area, staged area]
+    explanation: The index, or staging area, sits between the working tree and the recorded history.
+
+  - id: staged-then-edited
+    type: true-false
+    objective: git.status.lifecycle
+    prompt: A file that is staged and then edited again can appear in both the staged and unstaged sections of git status.
+    answer: true
+    explanation: The index keeps the staged version while the working tree has the newer edit, so status reports two different versions of the same path.
+
+  - id: modified-means-what
+    type: multiple-choice
+    objective: git.status.lifecycle
+    prompt: Which state describes a tracked file with edits that have not been staged?
+    options:
+      - Untracked
+      - Modified
+      - Staged
+      - Committed
+    answers: [1]
+    explanation: Modified means a tracked file differs from the index in the working tree. Staging copies that version into the index.
+
+  - id: which-status-section
+    type: short-answer
+    objective: git.status.read
+    prompt: Which section of git status lists the changes that will go into the next commit?
+    accept:
+      - Changes to be committed
+      - Changes to be committed:
+      - to be committed
+    explanation: "`Changes to be committed` compares the index with the last commit. `Changes not staged for commit` compares the working tree with the index."
+
+  - id: stage-then-edit-scenario
+    type: short-essay
+    objective: git.index.selection
+    prompt: You stage README.md, then edit it again, then commit. Which version of README.md goes into the commit, and why?
+    model: The commit contains the version that was in the working tree when you ran git add. The later edit lives only in the working tree, so it stays unstaged until you add the file again.
+    rubric:
+      - Says the staged version is committed
+      - Explains that the newer edit is only in the working tree
+      - Notes that staging again would include the newer edit
+    minWords: 20
+    explanation: The index holds the exact content you selected. Editing the file afterward does not change what is already staged.

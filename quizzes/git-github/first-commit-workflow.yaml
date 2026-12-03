@@ -1,0 +1,93 @@
+title: Your First Commit
+lesson: 03-first-commit
+mode: practice
+
+questions:
+  - id: what-init-creates
+    type: multiple-choice
+    objective: git.repo.init
+    prompt: What does git init create in a project folder?
+    options:
+      - A first commit with every file
+      - A hidden .git directory that holds the repository
+      - A remote repository on GitHub
+      - A .gitignore file with common patterns
+    answers: [1]
+    explanation: git init creates the .git directory. It does not create a commit, contact a server, or delete existing files.
+
+  - id: init-deletes-files
+    type: true-false
+    objective: git.repo.init
+    prompt: Running git init in a folder deletes the files that are already there.
+    answer: false
+    explanation: git init is safe in an existing folder. It adds the repository metadata and leaves the working tree alone.
+
+  - id: identity-before-commit
+    type: short-answer
+    objective: git.identity.configure
+    prompt: Which two pieces of information must be configured before Git will create a commit?
+    accept:
+      - name and email
+      - your name and email
+      - user.name and user.email
+      - name, email
+      - an author name and email
+    explanation: Git records the configured user name and email in every commit. Set them with git config before the first commit.
+
+  - id: what-add-does
+    type: multiple-choice
+    objective: git.index.stage
+    prompt: What does git add do?
+    options:
+      - Records the changes as a new commit
+      - Copies a selected version of the changes into the index
+      - Uploads the file to the remote
+      - Deletes the file from the working tree
+    answers: [1]
+    explanation: git add selects a version for the next commit. Only git commit records the index as a new snapshot.
+
+  - id: commit-includes-everything
+    type: true-false
+    objective: git.commit.create
+    prompt: git commit records everything in the working tree, including unstaged edits and untracked files.
+    answer: false
+    explanation: A commit records the index. Unstaged edits and untracked files stay out until you add them.
+
+  - id: commit-records-index
+    type: fill-blank
+    objective: git.commit.create
+    prompt: '`git commit -m "Add README"` records the {{1}} as a new snapshot.'
+    blanks:
+      - accept: [index, staged changes, staged version, staging area]
+    explanation: The commit takes what is in the index. That is why the order of git add and later edits matters.
+
+  - id: list-commits
+    type: short-answer
+    objective: git.log.read
+    prompt: Which command lists commits one line each, newest first?
+    accept: [git log --oneline, git log --pretty=oneline, git log --oneline --graph]
+    explanation: git log --oneline prints the shortened hash and subject for each commit, newest first.
+
+  - id: ignore-generated-files
+    type: multiple-choice
+    objective: git.ignore.generated
+    prompt: Which file keeps generated output such as dist/ and secrets such as .env out of the repository?
+    options:
+      - .git/config
+      - .gitignore
+      - README.md
+      - package.json
+    answers: [1]
+    explanation: A .gitignore at the repository root lists paths Git should not track. Commit the file so the whole project shares the rules.
+
+  - id: why-ignore-generated
+    type: short-essay
+    objective: git.ignore.generated
+    prompt: Why should generated files such as dist/ and secrets such as .env stay out of a commit?
+    model: Generated files can be rebuilt and would make commits large and noisy, while secrets must not be published because anyone with the repository could read them. Ignoring both keeps history small and keeps credentials out of shared copies.
+    rubric:
+      - Says generated files can be rebuilt and only add noise or size
+      - Says secrets would be exposed to anyone with the repository
+      - Mentions that .gitignore keeps them out of future commits
+    minWords: 20
+    explanation: Build output is reproducible and secrets are sensitive. Tracking either one makes the repository larger or less safe.

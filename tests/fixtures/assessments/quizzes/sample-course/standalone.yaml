@@ -1,0 +1,8 @@
+title: Standalone Quiz
+
+questions:
+  - id: q
+    type: true-false
+    prompt: This has no lesson.
+    answer: true
+    explanation: X

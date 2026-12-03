@@ -1,0 +1,40 @@
+title: Broken Quiz
+lesson: 00-intro
+mode: mystery
+
+questions:
+  - id: dup
+    type: multiple-choice
+    objective: sample.missing
+    prompt: Bad question.
+    options: [A, B]
+    answers: [5]
+    explanation: ""
+
+  - id: dup
+    type: mystery
+    objective: sample.intro.purpose
+    prompt: Unknown type.
+    explanation: X
+
+  - id: blanks
+    type: fill-blank
+    objective: sample.intro.purpose
+    prompt: "One {{1}} only."
+    blanks:
+      - accept: [a]
+      - accept: []
+    explanation: X
+
+  - id: no-accept
+    type: short-answer
+    objective: sample.intro.purpose
+    prompt: Short.
+    accept: []
+    explanation: X
+
+  - id: no-essay
+    type: essay
+    objective: sample.intro.purpose
+    prompt: Essay.
+    explanation: X

@@ -1,0 +1,38 @@
+title: Your First Commit
+lesson: 03-first-commit
+
+cards:
+  - id: what-init-does
+    objective: git.repo.init
+    front: What does git init do?
+    back: It creates a .git directory, turning the current folder into a Git repository with an empty history.
+
+  - id: identity-config
+    objective: git.identity.configure
+    front: Which identity does Git record in a commit?
+    back: The configured user.name and user.email. Set them before the first commit.
+
+  - id: what-add-does
+    objective: git.index.stage
+    front: What does git add do?
+    back: It copies a selected version of the changes into the index for the next commit.
+
+  - id: what-commit-does
+    objective: git.commit.create
+    front: What does git commit record?
+    back: The current contents of the index as a new snapshot in the repository.
+
+  - id: reading-log
+    objective: git.log.read
+    front: What does git log --oneline show?
+    back: One line per commit with the shortened hash and subject, newest first.
+
+  - id: gitignore-purpose
+    objective: git.ignore.generated
+    front: What is a .gitignore for?
+    back: It lists paths Git should not track, such as dependencies, build output, logs, and secrets.
+
+  - id: ignore-tracking-order
+    objective: git.ignore.generated
+    front: Does adding a path to .gitignore stop Git tracking a file that is already committed?
+    back: No. The file must be untracked first, because ignore rules only apply to untracked paths.

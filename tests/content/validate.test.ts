@@ -58,3 +58,64 @@ describe('validateContent', () => {
     expect(codes('tests/fixtures/missing-idea')).toContain('required-idea');
   });
 });
+
+describe('validateContent assessments', () => {
+  const root = 'tests/fixtures/assessments/courses';
+  const codesFor = () => validateContent(root).issues.map((issue) => issue.code);
+
+  it('counts quizzes and decks and accepts a valid artifact', () => {
+    const result = validateContent(root);
+
+    expect(result.quizzes).toBe(4);
+    expect(result.flashcards).toBe(2);
+
+    const validIssues = result.issues.filter((issue) =>
+      issue.message.includes('sample-course/valid'),
+    );
+    expect(validIssues).toEqual([]);
+  });
+
+  it('reports standalone and missing-lesson quizzes', () => {
+    expect(codesFor()).toEqual(
+      expect.arrayContaining(['assessment-standalone', 'assessment-lesson']),
+    );
+  });
+
+  it('reports broken quiz questions', () => {
+    expect(codesFor()).toEqual(
+      expect.arrayContaining([
+        'question-duplicate',
+        'question-type',
+        'question-objective-unknown',
+        'question-answer-range',
+        'question-explanation',
+        'question-blank-count',
+        'question-blank-accept',
+        'question-accept',
+        'question-model',
+        'question-rubric',
+        'quiz-mode',
+      ]),
+    );
+  });
+
+  it('warns about an objective with no question', () => {
+    const result = validateContent(root);
+    const uncovered = result.issues.filter(
+      (issue) => issue.code === 'quiz-objective-uncovered',
+    );
+
+    expect(uncovered.length).toBeGreaterThan(0);
+  });
+
+  it('reports broken flashcards', () => {
+    expect(codesFor()).toEqual(
+      expect.arrayContaining([
+        'card-duplicate',
+        'card-same',
+        'card-objective-unknown',
+        'card-front-duplicate',
+      ]),
+    );
+  });
+});

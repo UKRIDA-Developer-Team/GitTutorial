@@ -1,0 +1,38 @@
+title: Commits and the Three Areas
+lesson: 01-git-basics-commits
+
+cards:
+  - id: commit-definition
+    objective: git.commit.snapshot
+    front: What is a commit?
+    back: A recorded snapshot of the project, with a message explaining why it exists.
+
+  - id: commit-contents
+    objective: git.commit.contents
+    front: What does a commit contain?
+    back: A tree (the snapshot), one or more parents, author and committer metadata, a message, and a hash.
+
+  - id: root-commit
+    objective: git.commit.contents
+    front: What is a root commit?
+    back: The first commit in a repository. It has no parent.
+
+  - id: three-areas
+    objective: git.index.three-areas
+    front: What are the working tree, the index, and the repository?
+    back: The working tree is the files you edit, the index is the selection for the next commit, and the repository is the recorded history.
+
+  - id: index-selection
+    objective: git.index.selection
+    front: You stage a file, then edit it again. What gets committed?
+    back: The version that was staged. The newer edit stays in the working tree until you stage it again.
+
+  - id: status-states
+    objective: git.status.lifecycle
+    front: What do untracked, modified, staged, and committed mean?
+    back: Untracked is unknown to Git, modified differs from the index, staged is in the index, and committed is recorded in history.
+
+  - id: reading-status
+    objective: git.status.read
+    front: What do the two main sections of git status compare?
+    back: "Changes to be committed compares the index with the last commit; Changes not staged compares the working tree with the index."

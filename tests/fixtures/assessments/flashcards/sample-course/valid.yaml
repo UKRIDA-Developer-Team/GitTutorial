@@ -1,0 +1,14 @@
+title: Sample Deck
+lesson: 00-intro
+
+cards:
+  - id: one
+    objective: sample.intro.purpose
+    front: Front one
+    back: Back one
+
+  - id: two
+    objective: sample.intro.model
+    front: Front two
+    back: Back two
+    hint: A hint

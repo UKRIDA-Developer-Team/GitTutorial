@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
+import svelte from '@astrojs/svelte';
 import appRoutes from '../scripts/integrations/app-routes.mjs';
 
 const dynamic = process.env.DEPLOY_TARGET === 'dynamic';
@@ -22,7 +23,7 @@ export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   outDir: '../dist',
   adapter,
-  integrations: dynamic ? [appRoutes()] : [],
+  integrations: [...(dynamic ? [appRoutes()] : []), svelte()],
   vite: {
     server: {
       fs: {

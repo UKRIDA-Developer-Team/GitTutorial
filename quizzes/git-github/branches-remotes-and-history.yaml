@@ -1,0 +1,100 @@
+title: Branches, Remotes, and History
+lesson: 02-git-basics-map
+mode: practice
+
+questions:
+  - id: branch-is-a-label
+    type: multiple-choice
+    objective: git.branch.label
+    prompt: What is a branch in Git?
+    options:
+      - A full copy of the project folder
+      - A movable label that points to a commit
+      - A snapshot stored inside the working tree
+      - A remote server that hosts the repository
+    answers: [1]
+    explanation: A branch is a movable name for a commit. It is not a folder or a copy of the project.
+
+  - id: commit-moves-branch
+    type: true-false
+    objective: git.branch.move
+    prompt: Committing while a branch is current moves that branch label to the new commit.
+    answer: true
+    explanation: The new commit is created and the current branch label advances to it. The previous commit remains in history.
+
+  - id: detached-head-name
+    type: short-answer
+    objective: git.head.pointer
+    prompt: What is the state called when HEAD points directly at a commit instead of a branch?
+    accept: [detached HEAD, detached head, detached]
+    explanation: An attached HEAD points to a branch; a detached HEAD points directly at a commit. New commits there are not attached to a branch.
+
+  - id: tag-versus-branch
+    type: multiple-choice
+    objective: git.tag.fixed-label
+    prompt: How does a tag differ from a branch?
+    options:
+      - A tag moves forward when you commit
+      - A tag stays on the commit it names and does not advance
+      - A tag is stored only on the remote
+      - A tag contains a copy of every file in the project
+    answers: [1]
+    explanation: A tag is a fixed label, which is why it is used to mark releases. A branch moves with new commits.
+
+  - id: fetch-does-what
+    type: fill-blank
+    objective: git.remote.copy
+    prompt: "{{1}} downloads new commits and updates remote-tracking branches without changing your local branches."
+    blanks:
+      - accept: [git fetch, fetch, git fetch origin]
+    explanation: Fetch only downloads. Pull fetches and then integrates the remote work into the current branch.
+
+  - id: pull-request-is-a-command
+    type: true-false
+    objective: git.fork.pull-request
+    prompt: A pull request is a core Git command.
+    answer: false
+    explanation: A pull request is a hosting-platform feature. A fork is also a platform copy, not a core Git operation.
+
+  - id: rebase-creates-new-commits
+    type: multiple-choice
+    objective: git.history.merge-rebase
+    prompt: Which operation replays commits onto a new base, creating new commits with new hashes?
+    options:
+      - Merge
+      - Rebase
+      - Fetch
+      - Stash
+    answers: [1]
+    explanation: Rebase rewrites history by replaying commits onto a new base. Merge keeps both lines and adds a merge commit.
+
+  - id: undo-shared-commit
+    type: short-essay
+    objective: git.history.undo-stash
+    prompt: A teammate needs to undo a commit that other people already have. Which command should they use, and why?
+    model: They should use git revert. It creates a new commit that reverses the earlier change, so it undoes the work without rewriting history that others depend on. Reset and rebase would rewrite shared commits.
+    rubric:
+      - Recommends git revert
+      - Explains that it does not rewrite shared history
+      - Contrasts it with reset or rebase
+    minWords: 20
+    explanation: Revert is the safe choice for shared history. Reset and rebase rewrite commits and can break other people's copies.
+
+  - id: stash-saves-work
+    type: multiple-choice
+    objective: git.history.undo-stash
+    prompt: Which command saves uncommitted changes and returns the working tree to the last commit?
+    options:
+      - git revert
+      - git stash
+      - git fetch
+      - git tag
+    answers: [1]
+    explanation: Stash shelves uncommitted changes so you can switch tasks, and git stash pop brings them back.
+
+  - id: aliases-add-behavior
+    type: true-false
+    objective: git.alias.shortcut
+    prompt: A Git alias adds new behavior to an existing command.
+    answer: false
+    explanation: An alias only saves typing. It expands to a command and options, and it does not change what Git does.

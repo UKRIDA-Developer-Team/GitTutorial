@@ -1,0 +1,69 @@
+title: Version Control and the Git Model
+lesson: 00-version-control-basics
+mode: practice
+
+questions:
+  - id: why-record-history
+    type: multiple-choice
+    objective: git.vcs.purpose
+    prompt: Why does a project need a recorded history?
+    options:
+      - So every file can be stored as a separate copy
+      - So you can compare versions, restore an earlier one, and see who changed what and why
+      - So the project always stays on one machine
+      - So files never need to be edited again
+    answers: [1]
+    explanation: A recorded history answers what a file looked like earlier, who changed it, and why. Copies alone cannot answer those questions.
+
+  - id: centralized-systems-were-local
+    type: true-false
+    objective: git.vcs.history
+    prompt: Centralized systems such as CVS and Subversion kept the full project history on each developer's machine.
+    answer: false
+    explanation: Centralized systems kept one history on a server. Distributed systems such as Git give each clone the full history.
+
+  - id: what-a-version-records
+    type: fill-blank
+    objective: git.vcs.records
+    prompt: A version control system records the {{1}} of every tracked file plus metadata such as author, date, and message.
+    blanks:
+      - accept: [content, state, snapshot]
+    explanation: Each recorded version pairs the content of the project with metadata that explains who made it, when, and why.
+
+  - id: where-history-lives
+    type: short-answer
+    objective: git.repo.concept
+    prompt: In Git, which directory inside a project folder holds the recorded history?
+    accept: [.git, .git/, the .git directory, .git directory]
+    explanation: The hidden `.git` directory is the repository. The folder around it is the working tree.
+
+  - id: what-a-commit-stores
+    type: multiple-choice
+    objective: git.snapshot.model
+    prompt: What does each Git commit store?
+    options:
+      - Only the lines that changed since the previous commit
+      - A snapshot of the whole project at that moment
+      - A pointer to the working folder on disk
+      - A compressed copy of every previous commit
+    answers: [1]
+    explanation: Git records a snapshot of the project state. It calculates diffs later, when you ask for them.
+
+  - id: github-is-required
+    type: true-false
+    objective: git.git-vs-github
+    prompt: You need GitHub to use Git.
+    answer: false
+    explanation: Git runs locally and works without GitHub. GitHub is one hosting platform for Git repositories, not the tool itself.
+
+  - id: git-is-still-the-default
+    type: short-essay
+    objective: git.vcs.landscape
+    prompt: Name one alternative to Git and explain why Git is still the default for most teams.
+    model: Sapling and Jujutsu are alternatives that aim to improve on Git, often for very large repositories or history editing. Git remains the default because most projects, employers, and hosting platforms use it, and its model of commits, branches, and remotes transfers to the alternatives.
+    rubric:
+      - Names a real alternative such as Sapling or Jujutsu
+      - Explains that Git is the shared default, not merely the oldest tool
+      - Mentions network effects or ecosystem support
+    minWords: 25
+    explanation: Alternatives target specific scale or workflow problems. Git remains valuable partly because other people use it, which is a network effect.

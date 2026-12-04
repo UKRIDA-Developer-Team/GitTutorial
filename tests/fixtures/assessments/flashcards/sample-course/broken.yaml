@@ -1,0 +1,18 @@
+title: Broken Deck
+lesson: 00-intro
+
+cards:
+  - id: dup
+    objective: sample.intro.purpose
+    front: Same
+    back: Same
+
+  - id: dup
+    objective: sample.missing
+    front: Front
+    back: Back
+
+  - id: three
+    objective: sample.intro.model
+    front: Front
+    back: Other

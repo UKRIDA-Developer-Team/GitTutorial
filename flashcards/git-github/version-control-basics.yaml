@@ -1,0 +1,44 @@
+title: Version Control and the Git Model
+lesson: 00-version-control-basics
+
+cards:
+  - id: snapshot-definition
+    objective: git.snapshot.model
+    front: What is a snapshot in Git?
+    back: The complete project state recorded by one commit.
+    hint: It is not a list of changed lines.
+
+  - id: why-recorded-history
+    objective: git.vcs.purpose
+    front: Why does a project need recorded history?
+    back: To compare versions, restore an earlier one, and see who changed what and why.
+
+  - id: what-a-version-records
+    objective: git.vcs.records
+    front: What does a version control system record for each version?
+    back: The content of the tracked files plus metadata such as author, date, message, and parent.
+
+  - id: repository-definition
+    objective: git.repo.concept
+    front: What is a repository in Git?
+    back: The database, usually the hidden .git directory, that holds the project history and metadata.
+
+  - id: git-versus-github
+    objective: git.git-vs-github
+    front: How do Git and GitHub differ?
+    back: Git is the version control tool; GitHub is one hosting platform that stores Git repositories and adds collaboration features.
+
+  - id: delta-versus-snapshot
+    objective: git.snapshot.model
+    front: How does a snapshot model differ from a delta model?
+    back: A delta stores changes and must replay them to rebuild a version; a snapshot stores the project state and computes diffs on demand.
+
+  - id: distributed-history
+    objective: git.vcs.history
+    front: What changed when version control became distributed?
+    back: Each clone contains the full history, so commits, diffs, and branches work locally instead of requiring a server.
+
+  - id: git-alternatives
+    objective: git.vcs.landscape
+    front: Why does Git remain the default when alternatives exist?
+    back: Most projects, employers, and hosting platforms use it, so learning Git gives access to a large shared ecosystem.

@@ -1,8 +1,15 @@
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Course, Lesson } from '../../shared/renderers/types';
-import { BLOCK_TYPES } from '../../shared/renderers/types';
+import type {
+  Course,
+  FlashcardDeck,
+  Lesson,
+  Question,
+  Quiz,
+} from '../../shared/renderers/types';
+import { BLOCK_TYPES, GRADING_MODES, QUESTION_TYPES, QUIZ_MODES } from '../../shared/renderers/types';
+import { loadFlashcards, loadQuizzes } from './load-assessments';
 import { loadCourses } from './load';
 
 export type IssueLevel = 'error' | 'warning';
@@ -18,6 +25,15 @@ export interface ValidationResult {
   courses: number;
   lessons: number;
   blocks: number;
+  quizzes: number;
+  flashcards: number;
+}
+
+export interface ValidateOptions {
+  /** Directory holding `quizzes/<course>/<id>.yaml`. Defaults to a sibling of the content root. */
+  quizzes?: string;
+  /** Directory holding `flashcards/<course>/<id>.yaml`. */
+  flashcards?: string;
 }
 
 const COURSE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -26,17 +42,28 @@ const BLOCK_FILE = /^\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
 const BLOCK_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const OBJECTIVE_ID = /^[a-z0-9]+(?:[.-][a-z0-9]+)+$/;
 const IMAGE = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
+const PLACEHOLDER = /\{\{(\d+)\}\}/g;
 // A title may use a word that also appears in a block ID ("A sample diagram").
 // The rule targets titles that are a type label or the ID itself, not any overlap.
 const TYPE_PREFIX = new RegExp(`^(${BLOCK_TYPES.join('|')})\\s*[:–—-]\\s*`, 'i');
 
 /**
  * Checks content structure. Missing content is valid input: zero courses
- * produces zero issues.
+ * produces zero issues. Assessments live beside the content root, so a fixture
+ * root with no sibling `quizzes/` or `flashcards/` simply has none.
  */
-export function validateContent(root = process.env.CONTENT_DIR ?? 'courses'): ValidationResult {
+export function validateContent(
+  root = process.env.CONTENT_DIR ?? 'courses',
+  options: ValidateOptions = {},
+): ValidationResult {
   const issues: Issue[] = [];
   const courses = loadCourses(root);
+  const quizRoot = options.quizzes ?? process.env.QUIZ_DIR ?? join(dirname(root), 'quizzes');
+  const flashcardRoot =
+    options.flashcards ?? process.env.FLASHCARD_DIR ?? join(dirname(root), 'flashcards');
+  const quizzes = loadQuizzes(quizRoot);
+  const flashcards = loadFlashcards(flashcardRoot);
+
   let lessons = 0;
   let blocks = 0;
 
@@ -52,7 +79,24 @@ export function validateContent(root = process.env.CONTENT_DIR ?? 'courses'): Va
     }
   }
 
-  return { issues, courses: courses.length, lessons, blocks };
+  const courseMap = new Map(courses.map((course) => [course.id, course]));
+
+  for (const quiz of quizzes) {
+    validateQuiz(quiz, courseMap, issues);
+  }
+
+  for (const deck of flashcards) {
+    validateDeck(deck, courseMap, issues);
+  }
+
+  return {
+    issues,
+    courses: courses.length,
+    lessons,
+    blocks,
+    quizzes: quizzes.length,
+    flashcards: flashcards.length,
+  };
 }
 
 function validateLesson(course: Course, lesson: Lesson, root: string, issues: Issue[]): void {
@@ -192,6 +236,302 @@ function validateBlock(
   }
 }
 
+function validateQuiz(quiz: Quiz, courses: Map<string, Course>, issues: Issue[]): void {
+  const where = `quiz ${quiz.course}/${quiz.id}`;
+  const course = courses.get(quiz.course);
+
+  if (!COURSE_ID.test(quiz.id)) {
+    issues.push(error('quiz-id', `${where}: quiz file name must be lowercase kebab-case`));
+  }
+
+  if (!quiz.title.trim()) {
+    issues.push(error('quiz-title', `${where}: needs a title`));
+  }
+
+  if (!QUIZ_MODES.includes(quiz.mode)) {
+    issues.push(error('quiz-mode', `${where}: mode must be practice or exam`));
+  }
+
+  if (!course) {
+    issues.push(error('quiz-course', `${where}: course "${quiz.course}" does not exist`));
+    return;
+  }
+
+  const lesson = resolveLesson(quiz, course, where, issues);
+  if (!lesson) {
+    return;
+  }
+
+  if (quiz.questions.length === 0) {
+    issues.push(error('quiz-empty', `${where}: has no questions`));
+  }
+
+  const questionIds = new Set<string>();
+  const covered = new Set<string>();
+
+  for (const question of quiz.questions) {
+    validateQuestion(question, lesson, where, questionIds, covered, issues);
+  }
+
+  const objectives = new Set(lesson.objectives.map((objective) => objective.id));
+  for (const objective of objectives) {
+    if (!covered.has(objective)) {
+      issues.push(
+        warning('quiz-objective-uncovered', `${where}: objective "${objective}" has no question`),
+      );
+    }
+  }
+}
+
+function resolveLesson(
+  artifact: Quiz | FlashcardDeck,
+  course: Course,
+  where: string,
+  issues: Issue[],
+): Lesson | undefined {
+  if (!artifact.lesson) {
+    issues.push(
+      error(
+        'assessment-standalone',
+        `${where}: standalone assessments are not supported yet; add "lesson:" pointing at a lesson folder`,
+      ),
+    );
+    return undefined;
+  }
+
+  const lesson = course.lessons.find((entry) => entry.folder === artifact.lesson);
+
+  if (!lesson) {
+    issues.push(
+      error('assessment-lesson', `${where}: lesson "${artifact.lesson}" does not exist in "${course.id}"`),
+    );
+    return undefined;
+  }
+
+  return lesson;
+}
+
+function validateQuestion(
+  question: Question,
+  lesson: Lesson,
+  where: string,
+  seen: Set<string>,
+  covered: Set<string>,
+  issues: Issue[],
+): void {
+  const label = `${where}#${question.id || '(no id)'}`;
+  const objectives = new Set(lesson.objectives.map((objective) => objective.id));
+
+  if (!BLOCK_ID.test(question.id)) {
+    issues.push(error('question-id', `${label}: question ID must be lowercase kebab-case`));
+  }
+
+  if (seen.has(question.id)) {
+    issues.push(error('question-duplicate', `${label}: question ID is used twice`));
+  }
+  seen.add(question.id);
+
+  if (!QUESTION_TYPES.includes(question.type)) {
+    issues.push(error('question-type', `${label}: unknown question type "${question.type}"`));
+    return;
+  }
+
+  if (!question.prompt) {
+    issues.push(error('question-prompt', `${label}: needs a prompt`));
+  }
+
+  if (!question.explanation) {
+    issues.push(error('question-explanation', `${label}: needs an explanation`));
+  }
+
+  if (!Number.isFinite(question.points) || question.points <= 0) {
+    issues.push(error('question-points', `${label}: points must be a positive number`));
+  }
+
+  if (!GRADING_MODES.includes(question.grading)) {
+    issues.push(error('question-grading', `${label}: grading must be auto, self, or assessor`));
+  }
+
+  if (!question.objective) {
+    issues.push(error('question-objective', `${label}: needs an objective`));
+  } else if (!objectives.has(question.objective)) {
+    issues.push(
+      error(
+        'question-objective-unknown',
+        `${label}: objective "${question.objective}" is not defined in ${lesson.folder}/objectives.yaml`,
+      ),
+    );
+  } else {
+    covered.add(question.objective);
+  }
+
+  switch (question.type) {
+    case 'multiple-choice':
+      validateChoice(question, label, issues);
+      break;
+    case 'true-false':
+      if (typeof question.answer !== 'boolean') {
+        issues.push(error('question-answer', `${label}: true-false needs answer: true or false`));
+      }
+      break;
+    case 'fill-blank':
+      validateBlanks(question, label, issues);
+      break;
+    case 'short-answer':
+      if (!question.accept || question.accept.length === 0 || question.accept.some((entry) => !entry.trim())) {
+        issues.push(error('question-accept', `${label}: short-answer needs a non-empty accept list`));
+      }
+      break;
+    case 'short-essay':
+    case 'essay':
+      validateEssay(question, label, issues);
+      break;
+  }
+}
+
+function validateChoice(question: Question, label: string, issues: Issue[]): void {
+  const options = question.options ?? [];
+
+  if (options.length < 2) {
+    issues.push(error('question-options', `${label}: multiple-choice needs at least two options`));
+  }
+
+  if (options.some((option) => !option.trim())) {
+    issues.push(error('question-option-empty', `${label}: options must not be empty`));
+  }
+
+  const normalized = options.map((option) => option.trim().toLowerCase());
+  if (new Set(normalized).size !== normalized.length) {
+    issues.push(error('question-option-duplicate', `${label}: options must be unique`));
+  }
+
+  const answers = question.answers ?? [];
+
+  if (answers.length === 0) {
+    issues.push(error('question-answers', `${label}: multiple-choice needs at least one answer index`));
+  }
+
+  if (new Set(answers).size !== answers.length) {
+    issues.push(error('question-answers-duplicate', `${label}: answer indices must be unique`));
+  }
+
+  for (const answer of answers) {
+    if (!Number.isInteger(answer) || answer < 0 || answer >= options.length) {
+      issues.push(error('question-answer-range', `${label}: answer index ${answer} is out of range`));
+    }
+  }
+}
+
+function validateBlanks(question: Question, label: string, issues: Issue[]): void {
+  const blanks = question.blanks ?? [];
+  const placeholders = [...question.prompt.matchAll(PLACEHOLDER)].map((match) => Number(match[1]));
+
+  if (blanks.length === 0) {
+    issues.push(error('question-blanks', `${label}: fill-blank needs at least one blank`));
+  }
+
+  if (placeholders.length !== blanks.length) {
+    issues.push(
+      error(
+        'question-blank-count',
+        `${label}: prompt has ${placeholders.length} placeholder(s) but ${blanks.length} blank(s) are defined`,
+      ),
+    );
+  }
+
+  const expected = new Set(blanks.map((_, index) => index + 1));
+  for (const number of placeholders) {
+    if (!expected.has(number)) {
+      issues.push(error('question-blank-number', `${label}: placeholder {{${number}}} has no matching blank`));
+    }
+  }
+
+  blanks.forEach((blank, index) => {
+    if (blank.accept.length === 0 || blank.accept.some((entry) => !entry.trim())) {
+      issues.push(error('question-blank-accept', `${label}: blank ${index + 1} needs accepted answers`));
+    }
+  });
+}
+
+function validateEssay(question: Question, label: string, issues: Issue[]): void {
+  if (!question.model) {
+    issues.push(error('question-model', `${label}: essay needs a model answer`));
+  }
+
+  if (!question.rubric || question.rubric.length === 0) {
+    issues.push(error('question-rubric', `${label}: essay needs at least one rubric point`));
+  }
+
+  if (question.minWords !== undefined && (!Number.isInteger(question.minWords) || question.minWords < 1)) {
+    issues.push(error('question-min-words', `${label}: minWords must be a positive integer`));
+  }
+}
+
+function validateDeck(deck: FlashcardDeck, courses: Map<string, Course>, issues: Issue[]): void {
+  const where = `flashcards ${deck.course}/${deck.id}`;
+  const course = courses.get(deck.course);
+
+  if (!COURSE_ID.test(deck.id)) {
+    issues.push(error('deck-id', `${where}: deck file name must be lowercase kebab-case`));
+  }
+
+  if (!deck.title.trim()) {
+    issues.push(error('deck-title', `${where}: needs a title`));
+  }
+
+  if (!course) {
+    issues.push(error('deck-course', `${where}: course "${deck.course}" does not exist`));
+    return;
+  }
+
+  const lesson = resolveLesson(deck, course, where, issues);
+  if (!lesson) {
+    return;
+  }
+
+  if (deck.cards.length === 0) {
+    issues.push(error('deck-empty', `${where}: has no cards`));
+  }
+
+  const objectives = new Set(lesson.objectives.map((objective) => objective.id));
+  const ids = new Set<string>();
+  const fronts = new Set<string>();
+
+  for (const card of deck.cards) {
+    const label = `${where}#${card.id || '(no id)'}`;
+
+    if (!BLOCK_ID.test(card.id)) {
+      issues.push(error('card-id', `${label}: card ID must be lowercase kebab-case`));
+    }
+
+    if (ids.has(card.id)) {
+      issues.push(error('card-duplicate', `${label}: card ID is used twice`));
+    }
+    ids.add(card.id);
+
+    if (!card.front || !card.back) {
+      issues.push(error('card-text', `${label}: needs a front and a back`));
+    } else if (card.front.toLowerCase() === card.back.toLowerCase()) {
+      issues.push(error('card-same', `${label}: front and back must differ`));
+    }
+
+    const front = card.front.toLowerCase();
+    if (front && fronts.has(front)) {
+      issues.push(error('card-front-duplicate', `${label}: another card already uses this front`));
+    }
+    fronts.add(front);
+
+    if (card.objective && !objectives.has(card.objective)) {
+      issues.push(
+        error(
+          'card-objective-unknown',
+          `${label}: objective "${card.objective}" is not defined in ${lesson.folder}/objectives.yaml`,
+        ),
+      );
+    }
+  }
+}
+
 function error(code: string, message: string): Issue {
   return { level: 'error', code, message };
 }
@@ -217,6 +557,7 @@ if (isCli) {
   }
 
   console.log(
-    `content valid: ${result.courses} course(s), ${result.lessons} lesson(s), ${result.blocks} block(s)`,
+    `content valid: ${result.courses} course(s), ${result.lessons} lesson(s), ${result.blocks} block(s), ` +
+      `${result.quizzes} quiz(zes), ${result.flashcards} deck(s)`,
   );
 }

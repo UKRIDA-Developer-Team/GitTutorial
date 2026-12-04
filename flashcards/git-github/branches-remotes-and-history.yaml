@@ -1,0 +1,59 @@
+title: Branches, Remotes, and History
+lesson: 02-git-basics-map
+
+cards:
+  - id: branch-definition
+    objective: git.branch.label
+    front: What is a branch?
+    back: A movable label that points to a commit.
+    hint: It is not a copy of the project.
+
+  - id: branch-moves
+    objective: git.branch.move
+    front: What happens to the current branch when you commit?
+    back: Its label moves forward to the new commit. The previous commit remains in history.
+
+  - id: head-definition
+    objective: git.head.pointer
+    front: What does HEAD represent?
+    back: Your current position. It normally points to a branch, or directly to a commit when detached.
+
+  - id: detached-head
+    objective: git.head.pointer
+    front: What is a detached HEAD?
+    back: HEAD points directly at a commit instead of a branch, so a new commit there is not attached to a branch.
+
+  - id: tag-versus-branch
+    objective: git.tag.fixed-label
+    front: How does a tag differ from a branch?
+    back: A tag stays on the commit it names; a branch moves as new commits are made.
+
+  - id: remote-definition
+    objective: git.remote.copy
+    front: What is a remote?
+    back: Another copy of the repository, usually on a server, that you synchronize with push, fetch, and pull.
+
+  - id: fetch-versus-pull
+    objective: git.remote.copy
+    front: How does git fetch differ from git pull?
+    back: Fetch only downloads and updates remote-tracking branches; pull fetches and then integrates the changes into the current branch.
+
+  - id: fork-and-pull-request
+    objective: git.fork.pull-request
+    front: Are a fork and a pull request Git commands?
+    back: No. Both are hosting-platform features. A fork is a platform copy of a repository, and a pull request asks to merge one branch into another.
+
+  - id: merge-versus-rebase
+    objective: git.history.merge-rebase
+    front: How do merge and rebase differ?
+    back: Merge keeps both lines of history and adds a merge commit; rebase replays commits onto a new base and creates new hashes.
+
+  - id: undo-shared
+    objective: git.history.undo-stash
+    front: Which undo command is safe for shared history?
+    back: git revert, because it adds a new commit instead of rewriting existing commits.
+
+  - id: alias-definition
+    objective: git.alias.shortcut
+    front: What does a Git alias do?
+    back: It gives a command or command plus options a shorter name. It saves typing but adds no new behavior.

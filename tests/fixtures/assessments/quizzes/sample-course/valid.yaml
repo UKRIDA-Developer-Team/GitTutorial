@@ -1,0 +1,54 @@
+title: Sample Quiz
+lesson: 00-intro
+mode: practice
+
+questions:
+  - id: choice
+    type: multiple-choice
+    objective: sample.intro.purpose
+    prompt: Pick one.
+    options: [One, Two]
+    answers: [0]
+    explanation: Because.
+
+  - id: truth
+    type: true-false
+    objective: sample.intro.model
+    prompt: This is true.
+    answer: true
+    explanation: Yes.
+
+  - id: blank
+    type: fill-blank
+    objective: sample.intro.purpose
+    prompt: "Fill {{1}} and {{2}}."
+    blanks:
+      - accept: [a]
+      - accept: [b]
+    explanation: Blanks.
+
+  - id: short
+    type: short-answer
+    objective: sample.intro.model
+    prompt: Say yes.
+    accept: ['yes']
+    explanation: Yes.
+
+  - id: mini
+    type: short-essay
+    objective: sample.intro.purpose
+    prompt: Explain briefly.
+    model: A model answer.
+    rubric:
+      - One point
+    minWords: 5
+    explanation: Essay.
+
+  - id: long
+    type: essay
+    objective: sample.intro.model
+    prompt: Discuss at length.
+    model: A model answer.
+    rubric:
+      - One point
+    explanation: Essay.

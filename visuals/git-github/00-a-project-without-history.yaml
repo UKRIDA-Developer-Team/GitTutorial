@@ -1,0 +1,45 @@
+kind: lesson
+title: A Project Without History
+objectives:
+  - git.vcs.purpose
+  - git.vcs.records
+  - git.snapshot.model
+  - git.repo.concept
+chapters:
+  - id: report-versions
+    title: A project without history
+    lesson: 00-version-control-basics
+    scenes:
+      - id: monday
+        caption: Monday. You save report.docx with the first draft.
+        aside: The working folder holds one current version.
+        stage:
+          - { type: image, asset: document, label: report.docx }
+
+      - id: tuesday
+        caption: Tuesday. You rewrite the introduction and save over the same file. Monday's version is gone.
+        aside: Overwriting a file keeps no record of the previous content.
+        stage:
+          - { type: image, asset: document, label: report.docx }
+          - { type: text, text: Monday's draft is no longer on disk. }
+
+      - id: wednesday
+        caption: Wednesday. A colleague asks for the paragraph you deleted. You have no copy and no record of when it disappeared.
+        aside: A current state cannot answer what changed, who changed it, or why.
+        stage:
+          - { type: text, text: What did this look like last week? }
+
+      - id: copies
+        caption: You make report-final.docx and report-final-v2.docx. The copies preserve files, but not why they changed or what else changed at the same time.
+        aside: Copies are not history.
+        stage:
+          - { type: image, asset: document, label: report-final.docx }
+          - { type: image, asset: document, label: report-final-v2.docx }
+
+      - id: recorded-history
+        caption: A recorded history gives every version a snapshot, an author, a date, a message, and a parent.
+        aside: A version control system replaces the pile of copies with one history.
+        stage:
+          - { type: image, asset: document, label: snapshot 1 }
+          - { type: image, asset: document, label: snapshot 2 }
+          - { type: image, asset: document, label: snapshot 3 }

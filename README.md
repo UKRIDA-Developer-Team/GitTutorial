@@ -64,7 +64,7 @@ The Nutshell is the first brief. It is built from the same source as the full co
 | Renderer | Purpose |
 | --- | --- |
 | `text` | Written lessons and reference pages |
-| `visual` | Diagrams and commit graphs generated from lesson data |
+| `visual` | Base lesson sequences, authored chapter visuals, and story visualizations |
 | `quiz` | Multiple choice and short-answer questions with feedback |
 | `flashcards` | Command and concept recall |
 | `game` | Git sandbox challenges: target graphs, broken repo repairs, conflict puzzles, PR simulations |
@@ -229,12 +229,80 @@ Content comes first. Brief rendering is a separate workstream and must not block
 
 See `AGENTS.md` for the full rules.
 
+## Visuals
+
+Visuals are a separate output, not a lesson and not a block. They never change
+the lesson they explain.
+
+There are three forms:
+
+- **Base visual.** Generated from a lesson's blocks in reading order. Every
+  lesson gets one without any authored YAML.
+- **Authored chapter visual.** A hand-authored scene sequence in `visuals/` for
+  one lesson. It adds pacing, commands, and graph states.
+- **Story visual.** A metaphor-driven sequence that may span several lessons.
+  It points at existing lessons and objectives and adds no new concepts.
+
+```text
+visuals/
+├── assets/
+│   └── kitchen/
+│       ├── asset.yaml
+│       └── kitchen.svg
+└── git-github/
+    ├── 00-a-project-without-history.yaml
+    ├── 01-commits-and-three-areas.yaml
+    ├── 02-branches-and-head.yaml
+    └── the-recipe-box.yaml
+```
+
+A visual is a list of chapters. Each chapter names the lesson it explains and
+contains scenes:
+
+```yaml
+kind: lesson
+title: A Project Without History
+objectives: [git.vcs.purpose, git.snapshot.model]
+chapters:
+  - id: report-versions
+    title: A project without history
+    lesson: 00-version-control-basics
+    scenes:
+      - id: monday
+        caption: Monday. You save report.docx with the first draft.
+        stage:
+          - { type: image, asset: document, label: report.docx }
+```
+
+`kind: lesson` visuals have exactly one chapter. `kind: story` visuals may have
+several and must declare a `metaphor`. A story can reference objectives from any
+of its chapter lessons, but it cannot define new objectives.
+
+Assets are shared across visuals. Built-in primitives such as a commit graph,
+document, tab, marker, and sticker are drawn by the renderer. Image assets live
+in `visuals/assets/<id>/` with an `asset.yaml` that records alt text, origin, and
+storage. The current static build supports `storage: repo`; database-backed
+assets are a later extension.
+
+Generated output is never edited:
+
+| Path | Owner |
+| --- | --- |
+| `visuals/**` | author |
+| `site/src/generated/content.json` | build |
+| `site/public/visuals/**` | build |
+| `dist/` | build |
+
+The first story, `The Recipe Box`, covers lessons 00, 01, and 02 with one
+cooking metaphor. The base visual is still generated for every lesson.
+
 ## Architecture
 
 Content is the source of truth, and renderers turn it into output.
 
 ```
 courses/   content: lessons composed of typed blocks, briefs, objectives, quizzes, scenarios
+visuals/   authored visual sequences and shared visual assets
 shared/    code: renderers and reusable UI components (consume resolved block data)
 site/      Astro project: layout, navigation, pages, theme, build config
 dist/      generated static site (not committed)

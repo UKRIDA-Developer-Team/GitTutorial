@@ -1,0 +1,6 @@
+id: bad
+kind: image
+file: missing.svg
+alt: ""
+origin: imported
+storage: db

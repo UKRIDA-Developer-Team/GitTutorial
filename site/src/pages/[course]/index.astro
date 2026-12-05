@@ -28,6 +28,9 @@ const decksFor = (folder: string) =>
     {course.lessons.map((lesson) => (
       <li>
         <a href={`${base}${course.id}/${lesson.folder}/`}>{lesson.title}</a>
+        <a class="practice-link" href={`${base}visual/${course.id}/${lesson.folder}/`}>
+          Visual
+        </a>
         {quizzesFor(lesson.folder).map((quiz) => (
           <a class="practice-link" href={`${base}quiz/${course.id}/${lesson.folder}/${quiz.id}/`}>
             Quiz

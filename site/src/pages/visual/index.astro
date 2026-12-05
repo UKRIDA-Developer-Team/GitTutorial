@@ -1,0 +1,90 @@
+---
+import type { Course, Visual } from '@shared/renderers/types';
+import manifest from '@generated/content.json';
+import Base from '../../layouts/Base.astro';
+import { buildBaseVisuals } from '@shared/renderers/visual';
+
+const data = manifest as { courses: Course[]; visuals?: Visual[] };
+const base = import.meta.env.BASE_URL;
+const authored = data.visuals ?? [];
+
+const groups = data.courses.map((course) => ({
+  course,
+  baseVisuals: buildBaseVisuals([course]),
+  lessons: authored.filter(
+    (visual) => visual.course === course.id && visual.kind === 'lesson',
+  ),
+  stories: authored.filter(
+    (visual) => visual.course === course.id && visual.kind === 'story',
+  ),
+}));
+---
+
+<Base title="Visuals · GitTutorial">
+  <h1>Visuals</h1>
+  <p class="lede">
+    Follow a lesson one scene at a time, or enter a story that uses one metaphor across chapters.
+  </p>
+
+  {groups.length === 0 ? (
+    <p class="empty">No visuals are published yet.</p>
+  ) : (
+    groups.map((group) => (
+      <section class="practice-group">
+        <h2>{group.course.id}</h2>
+
+        <h3>Base visuals</h3>
+        <p class="visual-note">
+          Generated from each lesson's blocks in reading order. Every lesson has one.
+        </p>
+        <ul class="card-list">
+          {group.baseVisuals.map((visual) => (
+            <li class="card">
+              <a href={`${base}visual/${visual.course}/${visual.id}/`}>
+                <h3>{visual.title}</h3>
+                <p>{visual.id}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        {group.lessons.length > 0 && (
+          <>
+            <h3>Authored lesson visuals</h3>
+            <ul class="card-list">
+              {group.lessons.map((visual) => (
+                <li class="card">
+                  <a
+                    href={`${base}visual/${visual.course}/${visual.lessons[0] ?? ''}/${visual.id}/`}
+                  >
+                    <h3>{visual.title}</h3>
+                    <p>{visual.lessons.join(', ')}</p>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        {group.stories.length > 0 && (
+          <>
+            <h3>Stories</h3>
+            <ul class="card-list">
+              {group.stories.map((visual) => (
+                <li class="card">
+                  <a href={`${base}visual/${visual.course}/story/${visual.id}/`}>
+                    <h3>{visual.title}</h3>
+                    <p>
+                      {visual.metaphor ? `${visual.metaphor} · ` : ''}
+                      {visual.chapters.length} chapters
+                    </p>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+    ))
+  )}
+</Base>

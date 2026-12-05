@@ -1,0 +1,71 @@
+---
+import type { Course, Lesson, Visual, VisualAsset } from '@shared/renderers/types';
+import manifest from '@generated/content.json';
+import Base from '../../../../layouts/Base.astro';
+import VisualPlayer from '@shared/components/VisualPlayer.svelte';
+import { buildBaseVisual, resolveVisual } from '@shared/renderers/visual';
+
+export function getStaticPaths() {
+  const courses = (manifest as { courses: Course[] }).courses;
+
+  return courses.flatMap((course) =>
+    course.lessons.map((lesson) => ({
+      params: { course: course.id, lesson: lesson.folder },
+      props: { course, lesson },
+    })),
+  );
+}
+
+const { course, lesson } = Astro.props as { course: Course; lesson: Lesson };
+const data = manifest as { visuals?: Visual[]; visualAssets?: VisualAsset[] };
+const base = import.meta.env.BASE_URL;
+const authored = (data.visuals ?? []).filter(
+  (visual) =>
+    visual.course === course.id &&
+    visual.kind === 'lesson' &&
+    visual.lessons.length === 1 &&
+    visual.lessons[0] === lesson.folder,
+);
+
+const visual = buildBaseVisual(course, lesson);
+const resolved = resolveVisual(visual, {
+  assets: data.visualAssets ?? [],
+  assetBase: `${base}visuals`,
+  mediaBase: `${base}media/${course.id}/${lesson.folder}`,
+});
+---
+
+<Base title={`${lesson.title} · Visual · ${course.id}`}>
+  <article class="practice-page">
+    <p class="breadcrumb">
+      <a href={`${base}visual/`}>Visuals</a>
+      {' / '}
+      <a href={`${base}${course.id}/`}>{course.id}</a>
+      {' / '}
+      <a href={`${base}${course.id}/${lesson.folder}/`}>{lesson.title}</a>
+    </p>
+
+    <h1>{lesson.title}</h1>
+    <p class="lede">
+      Base visual generated from the lesson's blocks in reading order.
+    </p>
+
+    <VisualPlayer visual={resolved} client:load />
+
+    {authored.length > 0 && (
+      <section>
+        <h2>More visuals for this lesson</h2>
+        <ul class="card-list">
+          {authored.map((entry) => (
+            <li class="card">
+              <a href={`${base}visual/${course.id}/${lesson.folder}/${entry.id}/`}>
+                <h3>{entry.title}</h3>
+                <p>{entry.chapters[0]?.title ?? lesson.title}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </article>
+</Base>

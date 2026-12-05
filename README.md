@@ -296,6 +296,17 @@ Generated output is never edited:
 The first story, `The Recipe Box`, covers lessons 00, 01, and 02 with one
 cooking metaphor. The base visual is still generated for every lesson.
 
+The player reads resolved scene data and adds only presentation. Routes are:
+
+| Route | Content |
+| --- | --- |
+| `/visual/` | Index of base visuals, authored visuals, and stories |
+| `/visual/<course>/<lesson>/` | Base visual generated from a lesson |
+| `/visual/<course>/<lesson>/<visual-id>/` | Authored visual for one lesson |
+| `/visual/<course>/story/<story-id>/` | Story across lessons |
+
+Arrow keys, Page Up, Page Down, Home, and End move between scenes.
+
 ## Architecture
 
 Content is the source of truth, and renderers turn it into output.

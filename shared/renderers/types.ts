@@ -122,4 +122,135 @@ export interface ContentManifest {
   courses: Course[];
   quizzes: Quiz[];
   flashcards: FlashcardDeck[];
+  visuals: Visual[];
+  visualAssets: VisualAsset[];
 }
+
+/**
+ * A visual is an authored sequence of chapters and scenes, or a base visual
+ * generated from a lesson's blocks. Authored visuals live in `visuals/`; base
+ * visuals are produced by the renderer and never loaded from disk.
+ */
+export const VISUAL_KINDS = ['base', 'lesson', 'story'] as const;
+
+export type VisualKind = (typeof VISUAL_KINDS)[number];
+
+export const VISUAL_ASSET_KINDS = ['builtin', 'image'] as const;
+
+export type VisualAssetKind = (typeof VISUAL_ASSET_KINDS)[number];
+
+export const VISUAL_ORIGINS = ['authored', 'generated', 'uploaded', 'ai'] as const;
+
+export type VisualOrigin = (typeof VISUAL_ORIGINS)[number];
+
+export const VISUAL_STORAGES = ['repo', 'db'] as const;
+
+export type VisualStorage = (typeof VISUAL_STORAGES)[number];
+
+export const VISUAL_ELEMENT_TYPES = ['graph', 'text', 'image'] as const;
+
+export type VisualElementType = (typeof VISUAL_ELEMENT_TYPES)[number];
+
+export interface VisualCommit {
+  id: string;
+  parents: string[];
+  message?: string;
+}
+
+/** A branch or tag label pointing at a commit. */
+export interface VisualRef {
+  name: string;
+  at: string;
+}
+
+/**
+ * One graph state. A state may extend another state; the loader and validator
+ * resolve inheritance. Fields are optional because a state inherits anything it
+ * does not declare.
+ */
+export interface VisualState {
+  id: string;
+  extends?: string;
+  commits?: VisualCommit[];
+  branches?: VisualRef[];
+  tags?: VisualRef[];
+  /** A branch name (attached HEAD) or a commit ID (detached HEAD). */
+  head?: string;
+}
+
+/**
+ * One element on a scene stage. Fields are optional because the loader carries
+ * malformed elements to the validator instead of throwing during the build.
+ */
+export interface VisualElement {
+  type: VisualElementType;
+  /** graph */
+  state?: string;
+  /** graph: commit IDs or ref names to emphasise. */
+  focus?: string[];
+  /** text */
+  text?: string;
+  title?: string;
+  tone?: 'note' | 'warning';
+  /** image */
+  asset?: string;
+  label?: string;
+}
+
+export interface VisualScene {
+  id: string;
+  caption: string;
+  aside?: string;
+  command?: string;
+  output?: string;
+  stage: VisualElement[];
+}
+
+export interface VisualChapter {
+  id: string;
+  title: string;
+  lesson: string;
+  scenes: VisualScene[];
+}
+
+export interface Visual {
+  id: string;
+  course: string;
+  kind: VisualKind;
+  title: string;
+  metaphor?: string;
+  /** Existing objective IDs this visual explains. Visuals never define new ones. */
+  objectives: string[];
+  /** Derived from the chapters' lessons. */
+  lessons: string[];
+  states: VisualState[];
+  chapters: VisualChapter[];
+  file?: string;
+}
+
+export interface VisualAsset {
+  id: string;
+  kind: VisualAssetKind;
+  alt: string;
+  /** Image file name inside `visuals/assets/<id>/`. */
+  file?: string;
+  origin: VisualOrigin;
+  storage: VisualStorage;
+  credit?: string;
+}
+
+/**
+ * Assets drawn by the renderer rather than loaded from an image file. The ID is
+ * the renderer's stable name, so scenes can share primitives across lessons.
+ */
+export const BUILTIN_VISUAL_ASSETS: VisualAsset[] = [
+  { id: 'document', kind: 'builtin', alt: 'A blank document page.', origin: 'authored', storage: 'repo' },
+  { id: 'person', kind: 'builtin', alt: 'A person.', origin: 'authored', storage: 'repo' },
+  { id: 'counter', kind: 'builtin', alt: 'A work counter.', origin: 'authored', storage: 'repo' },
+  { id: 'tray', kind: 'builtin', alt: 'A shallow tray.', origin: 'authored', storage: 'repo' },
+  { id: 'box', kind: 'builtin', alt: 'A storage box.', origin: 'authored', storage: 'repo' },
+  { id: 'tab', kind: 'builtin', alt: 'A small tab label.', origin: 'authored', storage: 'repo' },
+  { id: 'marker', kind: 'builtin', alt: 'A marker showing the current position.', origin: 'authored', storage: 'repo' },
+  { id: 'sticker', kind: 'builtin', alt: 'A round sticker.', origin: 'authored', storage: 'repo' },
+  { id: 'arrow', kind: 'builtin', alt: 'An arrow.', origin: 'authored', storage: 'repo' },
+];

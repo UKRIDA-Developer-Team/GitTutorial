@@ -59,6 +59,50 @@ describe('validateContent', () => {
   });
 });
 
+describe('validateContent visuals', () => {
+  const root = 'tests/fixtures/valid';
+  const visuals = 'tests/fixtures/visual-fixtures';
+  const broken = 'tests/fixtures/visual-broken';
+
+  it('accepts valid lesson, graph, and story visuals', () => {
+    const result = validateContent(root, { visuals });
+
+    expect(result.visuals).toBe(3);
+    expect(result.visualAssets).toBe(10);
+    expect(result.issues.filter((issue) => issue.level === 'error')).toEqual([]);
+  });
+
+  it('reports broken visual structure, states, and assets', () => {
+    const codes = validateContent(root, { visuals: broken }).issues.map((issue) => issue.code);
+
+    expect(codes).toEqual(
+      expect.arrayContaining([
+        'visual-kind-base',
+        'visual-objective-unknown',
+        'visual-chapter-id',
+        'visual-chapter-title',
+        'visual-chapter-lesson-unknown',
+        'visual-scene-caption',
+        'visual-scene-duplicate',
+        'visual-element-type',
+        'visual-element-text',
+        'visual-element-asset-unknown',
+        'visual-element-state-unknown',
+        'visual-state-cycle',
+        'visual-commit-duplicate',
+        'visual-commit-parent',
+        'visual-ref-target',
+        'visual-ref-duplicate',
+        'visual-head-unknown',
+        'visual-asset-alt',
+        'visual-asset-missing',
+        'visual-asset-origin',
+        'visual-asset-storage-db',
+      ]),
+    );
+  });
+});
+
 describe('validateContent assessments', () => {
   const root = 'tests/fixtures/assessments/courses';
   const codesFor = () => validateContent(root).issues.map((issue) => issue.code);

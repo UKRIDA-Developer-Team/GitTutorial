@@ -1,0 +1,22 @@
+kind: story
+metaphor: cooking
+title: Sample story
+objectives:
+  - sample.intro.model
+chapters:
+  - id: intro
+    title: Intro
+    lesson: 00-intro
+    scenes:
+      - id: first
+        caption: A story scene.
+        stage:
+          - { type: image, asset: document }
+  - id: commands
+    title: Commands
+    lesson: 01-commands
+    scenes:
+      - id: second
+        caption: A second story scene.
+        stage:
+          - { type: text, text: A line of text. }

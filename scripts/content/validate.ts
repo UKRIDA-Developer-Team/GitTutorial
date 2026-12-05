@@ -7,10 +7,29 @@ import type {
   Lesson,
   Question,
   Quiz,
+  Visual,
+  VisualAsset,
+  VisualChapter,
+  VisualCommit,
+  VisualElement,
+  VisualRef,
+  VisualScene,
+  VisualState,
 } from '../../shared/renderers/types';
-import { BLOCK_TYPES, GRADING_MODES, QUESTION_TYPES, QUIZ_MODES } from '../../shared/renderers/types';
+import {
+  BLOCK_TYPES,
+  GRADING_MODES,
+  QUESTION_TYPES,
+  QUIZ_MODES,
+  VISUAL_ASSET_KINDS,
+  VISUAL_ELEMENT_TYPES,
+  VISUAL_KINDS,
+  VISUAL_ORIGINS,
+  VISUAL_STORAGES,
+} from '../../shared/renderers/types';
 import { loadFlashcards, loadQuizzes } from './load-assessments';
 import { loadCourses } from './load';
+import { allVisualAssets, loadVisuals } from './load-visuals';
 
 export type IssueLevel = 'error' | 'warning';
 
@@ -27,6 +46,8 @@ export interface ValidationResult {
   blocks: number;
   quizzes: number;
   flashcards: number;
+  visuals: number;
+  visualAssets: number;
 }
 
 export interface ValidateOptions {
@@ -34,6 +55,8 @@ export interface ValidateOptions {
   quizzes?: string;
   /** Directory holding `flashcards/<course>/<id>.yaml`. */
   flashcards?: string;
+  /** Directory holding `visuals/<course>/<id>.yaml` and `visuals/assets/`. */
+  visuals?: string;
 }
 
 const COURSE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -61,8 +84,11 @@ export function validateContent(
   const quizRoot = options.quizzes ?? process.env.QUIZ_DIR ?? join(dirname(root), 'quizzes');
   const flashcardRoot =
     options.flashcards ?? process.env.FLASHCARD_DIR ?? join(dirname(root), 'flashcards');
+  const visualRoot = options.visuals ?? process.env.VISUAL_DIR ?? join(dirname(root), 'visuals');
   const quizzes = loadQuizzes(quizRoot);
   const flashcards = loadFlashcards(flashcardRoot);
+  const visuals = loadVisuals(visualRoot);
+  const visualAssets = allVisualAssets(visualRoot);
 
   let lessons = 0;
   let blocks = 0;
@@ -89,6 +115,11 @@ export function validateContent(
     validateDeck(deck, courseMap, issues);
   }
 
+  const assetIds = validateVisualAssets(visualAssets, visualRoot, issues);
+  for (const visual of visuals) {
+    validateVisual(visual, courseMap, assetIds, issues);
+  }
+
   return {
     issues,
     courses: courses.length,
@@ -96,6 +127,8 @@ export function validateContent(
     blocks,
     quizzes: quizzes.length,
     flashcards: flashcards.length,
+    visuals: visuals.length,
+    visualAssets: visualAssets.length,
   };
 }
 
@@ -233,6 +266,460 @@ function validateBlock(
 
   if (block.type === 'Diagram' && !block.body.includes('![')) {
     issues.push(error('diagram-image', `${label}: Diagram block has no image`));
+  }
+}
+
+interface ResolvedState {
+  commits: VisualCommit[];
+  branches: VisualRef[];
+  tags: VisualRef[];
+  head?: string;
+}
+
+function validateVisualAssets(
+  assets: VisualAsset[],
+  root: string,
+  issues: Issue[],
+): Set<string> {
+  const ids = new Set<string>();
+
+  for (const asset of assets) {
+    const where = `visual asset ${asset.id || '(no id)'}`;
+
+    if (!BLOCK_ID.test(asset.id)) {
+      issues.push(error('visual-asset-id', `${where}: asset ID must be lowercase kebab-case`));
+    }
+
+    if (ids.has(asset.id)) {
+      issues.push(error('visual-asset-duplicate', `${where}: asset ID is used twice`));
+    }
+    ids.add(asset.id);
+
+    if (!VISUAL_ASSET_KINDS.includes(asset.kind)) {
+      issues.push(error('visual-asset-kind', `${where}: kind must be builtin or image`));
+    }
+
+    if (!asset.alt.trim()) {
+      issues.push(error('visual-asset-alt', `${where}: needs alt text`));
+    }
+
+    if (!VISUAL_ORIGINS.includes(asset.origin)) {
+      issues.push(error('visual-asset-origin', `${where}: origin must be authored, generated, uploaded, or ai`));
+    }
+
+    if (!VISUAL_STORAGES.includes(asset.storage)) {
+      issues.push(error('visual-asset-storage', `${where}: storage must be repo or db`));
+    } else if (asset.storage === 'db') {
+      issues.push(
+        error(
+          'visual-asset-storage-db',
+          `${where}: db storage is not supported by the static build yet`,
+        ),
+      );
+    }
+
+    if (asset.kind === 'image') {
+      if (!asset.file) {
+        issues.push(error('visual-asset-file', `${where}: image assets need a file`));
+      } else if (!existsSync(join(root, 'assets', asset.id, asset.file))) {
+        issues.push(
+          error('visual-asset-missing', `${where}: file "assets/${asset.id}/${asset.file}" does not exist`),
+        );
+      }
+    }
+  }
+
+  return ids;
+}
+
+function validateVisual(
+  visual: Visual,
+  courses: Map<string, Course>,
+  assetIds: Set<string>,
+  issues: Issue[],
+): void {
+  const where = `visual ${visual.course}/${visual.id || '(no id)'}`;
+
+  if (!BLOCK_ID.test(visual.id)) {
+    issues.push(error('visual-id', `${where}: visual file name must be lowercase kebab-case`));
+  }
+
+  if (!VISUAL_KINDS.includes(visual.kind)) {
+    issues.push(error('visual-kind', `${where}: kind must be lesson or story`));
+  } else if (visual.kind === 'base') {
+    issues.push(
+      error('visual-kind-base', `${where}: base visuals are generated from lessons, not authored`),
+    );
+  }
+
+  if (!visual.title.trim()) {
+    issues.push(error('visual-title', `${where}: needs a title`));
+  }
+
+  if (visual.kind === 'story' && !visual.metaphor) {
+    issues.push(error('visual-metaphor', `${where}: story visuals need a metaphor`));
+  }
+
+  const course = courses.get(visual.course);
+  if (!course) {
+    issues.push(error('visual-course', `${where}: course "${visual.course}" does not exist`));
+    return;
+  }
+
+  if (visual.chapters.length === 0) {
+    issues.push(error('visual-empty', `${where}: has no chapters`));
+  }
+
+  if (visual.kind === 'lesson' && visual.chapters.length !== 1) {
+    issues.push(error('visual-lesson-chapters', `${where}: a lesson visual must have exactly one chapter`));
+  }
+
+  const objectives = new Set<string>();
+  const chapterIds = new Set<string>();
+  const sceneIds = new Set<string>();
+
+  for (const chapter of visual.chapters) {
+    validateVisualChapter(visual, chapter, course, objectives, chapterIds, sceneIds, issues);
+  }
+
+  for (const objective of visual.objectives) {
+    if (!objectives.has(objective)) {
+      issues.push(
+        error(
+          'visual-objective-unknown',
+          `${where}: objective "${objective}" is not defined in any chapter lesson`,
+        ),
+      );
+    }
+  }
+
+  const states = resolveVisualStates(visual, issues);
+
+  for (const [id, state] of states) {
+    validateResolvedState(visual, id, state, issues);
+  }
+
+  for (const chapter of visual.chapters) {
+    for (const scene of chapter.scenes) {
+      for (const element of scene.stage) {
+        validateVisualElement(visual, chapter, scene, element, states, assetIds, issues);
+      }
+    }
+  }
+}
+
+function validateVisualChapter(
+  visual: Visual,
+  chapter: VisualChapter,
+  course: Course,
+  objectives: Set<string>,
+  chapterIds: Set<string>,
+  sceneIds: Set<string>,
+  issues: Issue[],
+): void {
+  const where = `visual ${visual.course}/${visual.id}#${chapter.id || '(no id)'}`;
+
+  if (!BLOCK_ID.test(chapter.id)) {
+    issues.push(error('visual-chapter-id', `${where}: chapter ID must be lowercase kebab-case`));
+  }
+
+  if (chapterIds.has(chapter.id)) {
+    issues.push(error('visual-chapter-duplicate', `${where}: chapter ID is used twice`));
+  }
+  chapterIds.add(chapter.id);
+
+  if (!chapter.title.trim()) {
+    issues.push(error('visual-chapter-title', `${where}: needs a title`));
+  }
+
+  if (!chapter.lesson) {
+    issues.push(error('visual-chapter-lesson', `${where}: needs a lesson folder`));
+  } else {
+    const lesson = course.lessons.find((entry) => entry.folder === chapter.lesson);
+
+    if (!lesson) {
+      issues.push(
+        error('visual-chapter-lesson-unknown', `${where}: lesson "${chapter.lesson}" does not exist`),
+      );
+    } else {
+      for (const objective of lesson.objectives) {
+        objectives.add(objective.id);
+      }
+    }
+  }
+
+  if (chapter.scenes.length === 0) {
+    issues.push(error('visual-chapter-empty', `${where}: has no scenes`));
+  }
+
+  for (const scene of chapter.scenes) {
+    validateVisualScene(visual, chapter, scene, sceneIds, issues);
+  }
+}
+
+function validateVisualScene(
+  visual: Visual,
+  chapter: VisualChapter,
+  scene: VisualScene,
+  sceneIds: Set<string>,
+  issues: Issue[],
+): void {
+  const where = `visual ${visual.course}/${visual.id}#${chapter.id}/${scene.id || '(no id)'}`;
+
+  if (!BLOCK_ID.test(scene.id)) {
+    issues.push(error('visual-scene-id', `${where}: scene ID must be lowercase kebab-case`));
+  }
+
+  if (sceneIds.has(scene.id)) {
+    issues.push(error('visual-scene-duplicate', `${where}: scene ID is used twice`));
+  }
+  sceneIds.add(scene.id);
+
+  if (!scene.caption.trim()) {
+    issues.push(error('visual-scene-caption', `${where}: needs a caption`));
+  }
+}
+
+function validateVisualElement(
+  visual: Visual,
+  chapter: VisualChapter,
+  scene: VisualScene,
+  element: VisualElement,
+  states: Map<string, ResolvedState>,
+  assetIds: Set<string>,
+  issues: Issue[],
+): void {
+  const where = `visual ${visual.course}/${visual.id}#${chapter.id}/${scene.id}`;
+
+  if (!VISUAL_ELEMENT_TYPES.includes(element.type)) {
+    issues.push(error('visual-element-type', `${where}: unknown element type "${element.type}"`));
+    return;
+  }
+
+  if (element.type === 'text') {
+    if (!element.text || !element.text.trim()) {
+      issues.push(error('visual-element-text', `${where}: text element needs text`));
+    }
+    return;
+  }
+
+  if (element.type === 'image') {
+    if (!element.asset) {
+      issues.push(error('visual-element-asset', `${where}: image element needs an asset`));
+    } else if (!assetIds.has(element.asset)) {
+      issues.push(error('visual-element-asset-unknown', `${where}: asset "${element.asset}" does not exist`));
+    }
+    return;
+  }
+
+  if (!element.state) {
+    issues.push(error('visual-element-state', `${where}: graph element needs a state`));
+    return;
+  }
+
+  const state = states.get(element.state);
+  if (!state) {
+    issues.push(error('visual-element-state-unknown', `${where}: state "${element.state}" does not exist`));
+    return;
+  }
+
+  const refs = new Set([
+    'head',
+    ...state.commits.map((commit) => commit.id),
+    ...state.branches.map((branch) => branch.name),
+    ...state.tags.map((tag) => tag.name),
+  ]);
+
+  for (const focus of element.focus ?? []) {
+    if (!refs.has(focus)) {
+      issues.push(
+        error('visual-element-focus-unknown', `${where}: focus "${focus}" is not in state "${element.state}"`),
+      );
+    }
+  }
+}
+
+function resolveVisualStates(visual: Visual, issues: Issue[]): Map<string, ResolvedState> {
+  const where = `visual ${visual.course}/${visual.id}`;
+  const byId = new Map<string, VisualState>();
+
+  for (const state of visual.states) {
+    if (!BLOCK_ID.test(state.id)) {
+      issues.push(error('visual-state-id', `${where}: state ID "${state.id}" must be lowercase kebab-case`));
+    }
+
+    if (byId.has(state.id)) {
+      issues.push(error('visual-state-duplicate', `${where}: state "${state.id}" is defined twice`));
+    }
+    byId.set(state.id, state);
+  }
+
+  const resolved = new Map<string, ResolvedState>();
+  const failed = new Set<string>();
+  const visiting = new Set<string>();
+  const reported = new Set<string>();
+
+  const report = (code: string, message: string) => {
+    if (!reported.has(message)) {
+      reported.add(message);
+      issues.push(error(code, message));
+    }
+  };
+
+  const resolve = (id: string): ResolvedState | undefined => {
+    if (resolved.has(id)) {
+      return resolved.get(id);
+    }
+    if (failed.has(id)) {
+      return undefined;
+    }
+
+    const state = byId.get(id);
+    if (!state) {
+      report('visual-state-missing', `${where}: state "${id}" does not exist`);
+      failed.add(id);
+      return undefined;
+    }
+
+    if (visiting.has(id)) {
+      report('visual-state-cycle', `${where}: state inheritance contains a cycle at "${id}"`);
+      failed.add(id);
+      return undefined;
+    }
+
+    visiting.add(id);
+    let parent: ResolvedState | undefined;
+
+    if (state.extends) {
+      parent = resolve(state.extends);
+      if (!parent) {
+        visiting.delete(id);
+        failed.add(id);
+        return undefined;
+      }
+    }
+
+    visiting.delete(id);
+
+    const result: ResolvedState = {
+      commits: [...(parent?.commits ?? []), ...(state.commits ?? [])],
+      branches: state.branches ?? parent?.branches ?? [],
+      tags: state.tags ?? parent?.tags ?? [],
+      head: state.head ?? parent?.head,
+    };
+
+    resolved.set(id, result);
+    return result;
+  };
+
+  for (const state of visual.states) {
+    resolve(state.id);
+  }
+
+  return resolved;
+}
+
+function validateResolvedState(
+  visual: Visual,
+  id: string,
+  state: ResolvedState,
+  issues: Issue[],
+): void {
+  const where = `visual ${visual.course}/${visual.id} state ${id}`;
+  const commits = new Map<string, VisualCommit>();
+
+  for (const commit of state.commits) {
+    if (!BLOCK_ID.test(commit.id)) {
+      issues.push(error('visual-commit-id', `${where}: commit "${commit.id}" must be lowercase kebab-case`));
+    }
+
+    if (commits.has(commit.id)) {
+      issues.push(error('visual-commit-duplicate', `${where}: commit "${commit.id}" is defined twice`));
+    }
+    commits.set(commit.id, commit);
+  }
+
+  for (const commit of state.commits) {
+    for (const parent of commit.parents) {
+      if (!commits.has(parent)) {
+        issues.push(
+          error('visual-commit-parent', `${where}: commit "${commit.id}" parents "${parent}", which does not exist`),
+        );
+      }
+    }
+  }
+
+  const visiting = new Set<string>();
+  const visited = new Set<string>();
+
+  const visit = (commitId: string): void => {
+    if (visited.has(commitId)) {
+      return;
+    }
+
+    if (visiting.has(commitId)) {
+      issues.push(error('visual-commit-cycle', `${where}: commit parent chain contains a cycle at "${commitId}"`));
+      return;
+    }
+
+    visiting.add(commitId);
+    for (const parent of commits.get(commitId)?.parents ?? []) {
+      visit(parent);
+    }
+    visiting.delete(commitId);
+    visited.add(commitId);
+  };
+
+  for (const commit of state.commits) {
+    visit(commit.id);
+  }
+
+  const branchNames = new Set<string>();
+  const tagNames = new Set<string>();
+
+  for (const branch of state.branches) {
+    if (!branch.name.trim() || !branch.at.trim()) {
+      issues.push(error('visual-ref-empty', `${where}: branch refs need a name and a commit`));
+    }
+
+    if (branchNames.has(branch.name) || tagNames.has(branch.name)) {
+      issues.push(error('visual-ref-duplicate', `${where}: ref "${branch.name}" is defined twice`));
+    }
+    branchNames.add(branch.name);
+
+    if (!commits.has(branch.at)) {
+      issues.push(
+        error('visual-ref-target', `${where}: branch "${branch.name}" points at unknown commit "${branch.at}"`),
+      );
+    }
+  }
+
+  for (const tag of state.tags) {
+    if (!tag.name.trim() || !tag.at.trim()) {
+      issues.push(error('visual-ref-empty', `${where}: tag refs need a name and a commit`));
+    }
+
+    if (tagNames.has(tag.name) || branchNames.has(tag.name)) {
+      issues.push(error('visual-ref-duplicate', `${where}: ref "${tag.name}" is defined twice`));
+    }
+    tagNames.add(tag.name);
+
+    if (!commits.has(tag.at)) {
+      issues.push(
+        error('visual-ref-target', `${where}: tag "${tag.name}" points at unknown commit "${tag.at}"`),
+      );
+    }
+  }
+
+  if (!state.head) {
+    issues.push(error('visual-head-missing', `${where}: needs a head`));
+  } else if (!branchNames.has(state.head) && !commits.has(state.head)) {
+    issues.push(
+      error(
+        'visual-head-unknown',
+        `${where}: head "${state.head}" is neither a branch name nor a commit ID`,
+      ),
+    );
   }
 }
 
@@ -558,6 +1045,7 @@ if (isCli) {
 
   console.log(
     `content valid: ${result.courses} course(s), ${result.lessons} lesson(s), ${result.blocks} block(s), ` +
-      `${result.quizzes} quiz(zes), ${result.flashcards} deck(s)`,
+      `${result.quizzes} quiz(zes), ${result.flashcards} deck(s), ` +
+      `${result.visuals} visual(s), ${result.visualAssets} visual asset(s)`,
   );
 }

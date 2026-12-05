@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" role="img" aria-labelledby="kitchen-title kitchen-desc">
+  <title id="kitchen-title">A kitchen counter</title>
+  <desc id="kitchen-desc">A warm kitchen counter with a recipe box, a tray, and a pot.</desc>
+  <rect width="800" height="450" fill="#f7f1e3"/>
+  <rect y="300" width="800" height="150" fill="#c9a46a"/>
+  <rect y="286" width="800" height="20" rx="6" fill="#a87c43"/>
+  <rect x="80" y="210" width="150" height="80" rx="6" fill="#ffffff" stroke="#3f3a34" stroke-width="3"/>
+  <rect x="92" y="224" width="126" height="8" rx="4" fill="#c9d6e8"/>
+  <rect x="92" y="242" width="98" height="8" rx="4" fill="#c9d6e8"/>
+  <rect x="92" y="260" width="112" height="8" rx="4" fill="#c9d6e8"/>
+  <rect x="300" y="250" width="170" height="40" rx="10" fill="#8fb3d9" stroke="#3f3a34" stroke-width="3"/>
+  <rect x="330" y="258" width="40" height="24" rx="6" fill="#f2c94c"/>
+  <rect x="382" y="258" width="40" height="24" rx="6" fill="#eb5757"/>
+  <rect x="434" y="258" width="24" height="24" rx="6" fill="#6fcf97"/>
+  <path d="M570 290 v-70 h110 v70" fill="#3f3a34"/>
+  <rect x="548" y="286" width="154" height="16" rx="8" fill="#55504a"/>
+  <path d="M600 220 q10 -35 35 -35" fill="none" stroke="#bdb6ad" stroke-width="8" stroke-linecap="round"/>
+  <path d="M650 220 q-10 -35 -35 -35" fill="none" stroke="#bdb6ad" stroke-width="8" stroke-linecap="round"/>
+  <rect x="700" y="190" width="70" height="45" rx="4" fill="#8a5a3b" stroke="#3f3a34" stroke-width="3"/>
+  <rect x="710" y="200" width="50" height="6" rx="3" fill="#f7f1e3"/>
+  <rect x="710" y="212" width="36" height="6" rx="3" fill="#f7f1e3"/>
+</svg>

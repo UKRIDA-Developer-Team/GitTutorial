@@ -1,0 +1,14 @@
+kind: lesson
+title: Sample visual
+objectives:
+  - sample.intro.purpose
+chapters:
+  - id: intro
+    title: Intro
+    lesson: 00-intro
+    scenes:
+      - id: first
+        caption: A first scene with a document and an image asset.
+        stage:
+          - { type: image, asset: document }
+          - { type: image, asset: kitchen }

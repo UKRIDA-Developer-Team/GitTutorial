@@ -1,0 +1,33 @@
+kind: base
+title: ""
+objectives:
+  - missing.objective
+chapters:
+  - id: Bad ID
+    title: ""
+    lesson: 99-missing
+    scenes:
+      - id: scene
+        caption: ""
+        stage:
+          - { type: graph, state: missing }
+          - { type: text, text: "" }
+          - { type: image, asset: missing }
+          - { type: video }
+      - id: scene
+        caption: A duplicate scene.
+        stage: []
+states:
+  cycle-a:
+    extends: cycle-b
+  cycle-b:
+    extends: cycle-a
+  bad:
+    commits:
+      - { id: c1, parents: [c9] }
+      - { id: c1, parents: [] }
+    branches:
+      - { name: main, at: c9 }
+    tags:
+      - { name: main, at: c1 }
+    head: nope

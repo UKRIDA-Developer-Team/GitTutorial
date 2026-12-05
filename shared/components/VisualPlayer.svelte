@@ -341,6 +341,10 @@
     min-height: 18rem;
   }
 
+  .visual-frame.no-stage {
+    min-height: 0;
+  }
+
   .visual-stage {
     display: grid;
     gap: 1rem;

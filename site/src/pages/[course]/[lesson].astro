@@ -28,6 +28,8 @@ const blocks = lesson.blocks.map((block) => ({
   <article class="lesson">
     <p class="breadcrumb">
       <a href={`${base}${course.id}/`}>{course.id}</a>
+      {' · '}
+      <a href={`${base}visual/${course.id}/${lesson.folder}/`}>Visual sequence</a>
     </p>
 
     <h1>{lesson.title}</h1>

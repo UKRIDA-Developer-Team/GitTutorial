@@ -185,6 +185,16 @@ table {
   margin-bottom: 2rem;
 }
 
+.visual-note {
+  margin-top: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.practice-group > h3 {
+  margin-top: 1.55rem;
+}
+
 .card h3 {
   margin: 0 0 0.25rem;
   font-size: 1.05rem;

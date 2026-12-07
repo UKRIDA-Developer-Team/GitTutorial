@@ -203,6 +203,8 @@ export interface VisualScene {
   aside?: string;
   command?: string;
   output?: string;
+  /** Markdown source. Base visuals set this from a lesson block; authored scenes use `stage`. */
+  body?: string;
   stage: VisualElement[];
 }
 

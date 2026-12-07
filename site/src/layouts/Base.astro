@@ -1,5 +1,5 @@
 ---
-import type { Course, FlashcardDeck, Quiz } from '@shared/renderers/types';
+import type { Course, FlashcardDeck, Quiz, Visual } from '@shared/renderers/types';
 import manifest from '@generated/content.json';
 import '../styles/global.css';
 
@@ -10,7 +10,12 @@ export interface Props {
 
 const { title, description = 'Learn Git, GitHub, and the shell through short, focused lessons.' } =
   Astro.props;
-const data = manifest as { courses: Course[]; quizzes?: Quiz[]; flashcards?: FlashcardDeck[] };
+const data = manifest as {
+  courses: Course[];
+  quizzes?: Quiz[];
+  flashcards?: FlashcardDeck[];
+  visuals?: Visual[];
+};
 const courses = data.courses;
 const base = import.meta.env.BASE_URL;
 ---
@@ -33,6 +38,9 @@ const base = import.meta.env.BASE_URL;
           ))}
           {(data.quizzes?.length ?? 0) > 0 && <a href={`${base}quiz/`}>Quizzes</a>}
           {(data.flashcards?.length ?? 0) > 0 && <a href={`${base}flashcards/`}>Flashcards</a>}
+          {(courses.length > 0 || (data.visuals?.length ?? 0) > 0) && (
+            <a href={`${base}visual/`}>Visuals</a>
+          )}
         </nav>
       )}
     </header>

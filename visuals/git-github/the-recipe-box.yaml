@@ -1,0 +1,136 @@
+kind: story
+metaphor: cooking
+title: The Recipe Box
+objectives:
+  - git.vcs.records
+  - git.snapshot.model
+  - git.commit.snapshot
+  - git.commit.contents
+  - git.index.three-areas
+  - git.branch.label
+  - git.branch.move
+  - git.head.pointer
+  - git.tag.fixed-label
+  - git.remote.copy
+  - git.history.merge-rebase
+chapters:
+  - id: the-page-you-overwrote
+    title: The page you overwrote
+    lesson: 00-version-control-basics
+    scenes:
+      - id: overwrite
+        caption: You cook a stew from a recipe card, then scribble the improvements onto the same card.
+        aside: One file, one current version. The old recipe is gone.
+        stage:
+          - { type: image, asset: kitchen }
+          - { type: image, asset: person }
+          - { type: image, asset: document, label: stew recipe }
+
+      - id: lost-version
+        caption: A week later you want the first version back. The card only shows today's recipe, and the copies you made do not say what changed or why.
+        aside: Copies preserve files, not history.
+        stage:
+          - { type: image, asset: document, label: today's card }
+          - { type: text, text: "Three loose copies, no answers" }
+
+      - id: recipe-notebook
+        caption: So you start a recipe notebook. Every attempt gets its own dated page, a note about what changed, and a photo of the dish.
+        aside: Each page is a snapshot, not just a list of changes. The notebook is the recorded history.
+        stage:
+          - { type: image, asset: box, label: recipe notebook }
+          - { type: image, asset: document, label: Monday }
+          - { type: image, asset: document, label: Tuesday }
+          - { type: image, asset: document, label: Wednesday }
+
+  - id: the-card-you-write
+    title: The card you write
+    lesson: 01-git-basics-commits
+    scenes:
+      - id: three-places
+        caption: Your counter is where you cook. The tray holds the ingredients for the next page. The recipe box stores the finished pages.
+        aside: Working tree, index, repository.
+        stage:
+          - { type: image, asset: counter, label: working tree }
+          - { type: image, asset: tray, label: index }
+          - { type: image, asset: box, label: repository }
+
+      - id: card-anatomy
+        caption: A finished page is a complete recipe, not just the changes. It also names the page before it, the cook, the date, and a short note.
+        aside: A commit is a snapshot with a parent, author metadata, a message, and a hash.
+        stage:
+          - { type: image, asset: document, label: complete recipe }
+          - { type: text, text: "previous page, cook, date, note, card ID" }
+
+      - id: first-page
+        caption: The first page has no page before it. It is the start of the notebook.
+        aside: The root commit has no parent.
+        stage:
+          - { type: image, asset: document, label: first page }
+          - { type: text, text: no previous page }
+
+      - id: tray-selection
+        caption: You set ingredients on the tray, then keep chopping on the counter. The tray still holds exactly what you selected for the next page.
+        aside: Staging copies a version into the index. Later edits stay in the working tree.
+        stage:
+          - { type: image, asset: counter, label: still changing }
+          - { type: image, asset: tray, label: selected version }
+          - { type: image, asset: document, label: next page }
+
+  - id: the-tabs-in-the-box
+    title: The tabs in the box
+    lesson: 02-git-basics-map
+    scenes:
+      - id: main-tab
+        caption: You put a tab labeled main on the newest page. The tab is a name that points at a page; it is not a copy of the notebook.
+        aside: A branch is a movable label that points to a commit.
+        stage:
+          - { type: image, asset: box, label: recipe box }
+          - { type: image, asset: tab, label: main }
+          - { type: image, asset: document, label: newest page }
+
+      - id: open-page
+        caption: The page open on your stand is the one you are cooking from. That is HEAD. Usually HEAD follows a tab.
+        aside: HEAD points to the current branch, and the branch points to a commit.
+        stage:
+          - { type: image, asset: document, label: open page }
+          - { type: image, asset: marker, label: HEAD }
+          - { type: image, asset: tab, label: main }
+
+      - id: tab-moves
+        caption: You write a new page. The main tab moves to it. The old page stays in the box.
+        aside: A commit moves the current branch label; the previous commit remains.
+        stage:
+          - { type: image, asset: document, label: old page }
+          - { type: image, asset: document, label: new page }
+          - { type: image, asset: tab, label: main moved }
+
+      - id: edition-sticker
+        caption: A printed edition sticker goes on the page for the first published version. It stays there even after the tab moves on.
+        aside: A tag is a fixed label; a branch moves.
+        stage:
+          - { type: image, asset: sticker, label: v1.0 }
+          - { type: image, asset: document, label: release page }
+          - { type: image, asset: tab, label: main }
+
+      - id: page-without-tab
+        caption: You can read an old page without putting a tab on it. If you write a new page from there, no tab points to it until you add one.
+        aside: That is a detached HEAD. Create a branch to keep the new commit.
+        stage:
+          - { type: image, asset: document, label: "old page, no tab" }
+          - { type: image, asset: document, label: "new page, no label" }
+          - { type: image, asset: marker, label: detached HEAD }
+
+      - id: friends-box
+        caption: A friend keeps a copy of your recipe box. You mail new pages; they mail theirs. Combining both sets is how two kitchens share one history.
+        aside: A remote is another copy. Push, fetch, and pull move commits between them.
+        stage:
+          - { type: image, asset: box, label: your box }
+          - { type: image, asset: box, label: friend's box }
+          - { type: image, asset: arrow, label: "push, fetch, pull" }
+
+      - id: joining-pages
+        caption: When two cooks add different pages from the same page, you can tie both lines together with a joining note, or recopy your pages onto their latest page. One preserves both histories; one rewrites yours.
+        aside: Merge joins histories. Rebase replays commits onto a new base.
+        stage:
+          - { type: text, text: Merge - tie both lines with a joining note }
+          - { type: text, text: Rebase - recopy your pages onto the latest page }

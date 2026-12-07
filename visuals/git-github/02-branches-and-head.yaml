@@ -1,0 +1,149 @@
+kind: lesson
+title: Branches, HEAD, and Tags
+objectives:
+  - git.branch.label
+  - git.branch.move
+  - git.head.pointer
+  - git.tag.fixed-label
+  - git.remote.copy
+  - git.history.merge-rebase
+chapters:
+  - id: branches-and-head
+    title: Branches, HEAD, and tags
+    lesson: 02-git-basics-map
+    scenes:
+      - id: labels
+        caption: main points at the newest commit. feature points at an older commit.
+        aside: A branch is a movable label that points to a commit, not a copy of the project.
+        stage:
+          - { type: graph, state: base, focus: [main, feature] }
+
+      - id: head
+        caption: HEAD points at feature, so the working tree matches the feature commit.
+        aside: HEAD records the branch or commit you are currently on.
+        stage:
+          - { type: graph, state: base, focus: [feature, head] }
+
+      - id: commit
+        caption: A commit on feature creates a new commit and moves only the feature label.
+        aside: The previous commit stays in history. The branch label advances to the new commit.
+        command: git commit -m "Draft visuals"
+        stage:
+          - { type: graph, state: feature-commit, focus: [c4, feature] }
+
+      - id: switch
+        caption: Switching to main moves HEAD and checks out the main commit into the working tree.
+        aside: The commits stay in place. Both branch labels still point to their commits.
+        command: git switch main
+        stage:
+          - { type: graph, state: on-main, focus: [main, head] }
+
+      - id: tag
+        caption: A tag marks a release and stays on the commit it names.
+        aside: A branch moves with new commits. A tag does not advance.
+        command: git tag v1.0 c2
+        stage:
+          - { type: graph, state: tagged, focus: [v1.0, c2] }
+
+      - id: detached
+        caption: HEAD can point directly at a commit instead of a branch.
+        aside: This is a detached HEAD. The working tree matches the commit you checked out.
+        command: git switch --detach c2
+        stage:
+          - { type: graph, state: detached, focus: [c2] }
+
+      - id: detached-commit
+        caption: A commit made on a detached HEAD has no branch label pointing to it.
+        aside: Create a branch before switching away if you want to keep the new commit.
+        command: git commit -m "Try older API"
+        stage:
+          - { type: graph, state: detached-commit, focus: [c5] }
+
+      - id: merge
+        caption: A merge joins two lines of history and creates a commit with two parents.
+        aside: The existing commits keep their identities, so merge preserves both histories.
+        command: git merge feature
+        stage:
+          - { type: graph, state: merged, focus: [c6, main] }
+
+      - id: rebase
+        caption: A rebase replays the feature commits onto the tip of main.
+        aside: The replayed commits are new commits with new hashes, even when the changes are the same.
+        command: git rebase main
+        stage:
+          - { type: graph, state: rebased, focus: [c4r, c5r, feature] }
+
+      - id: remote
+        caption: A remote is another copy of the repository. Push uploads commits, fetch downloads them, and pull fetches then integrates.
+        aside: Fetch updates remote-tracking branches without changing your local branches or working tree.
+        stage:
+          - { type: text, text: Local repository and remote repository }
+          - { type: text, text: "push, fetch, pull" }
+states:
+  base:
+    commits:
+      - { id: c1, message: Initial commit }
+      - { id: c2, parents: [c1], message: Add README }
+      - { id: c3, parents: [c2], message: Add lessons }
+    branches:
+      - { name: main, at: c3 }
+      - { name: feature, at: c2 }
+    tags: []
+    head: feature
+
+  feature-commit:
+    extends: base
+    commits:
+      - { id: c4, parents: [c2], message: Draft visuals }
+    branches:
+      - { name: main, at: c3 }
+      - { name: feature, at: c4 }
+
+  on-main:
+    extends: feature-commit
+    head: main
+
+  tagged:
+    extends: on-main
+    tags:
+      - { name: v1.0, at: c2 }
+
+  detached:
+    extends: tagged
+    head: c2
+
+  detached-commit:
+    extends: tagged
+    commits:
+      - { id: c5, parents: [c2], message: Try older API }
+    head: c5
+
+  diverged:
+    extends: base
+    commits:
+      - { id: c4, parents: [c2], message: Draft visuals }
+    branches:
+      - { name: main, at: c3 }
+      - { name: feature, at: c4 }
+    head: main
+
+  merged:
+    extends: diverged
+    commits:
+      - { id: c6, parents: [c3, c4], message: Merge feature }
+    branches:
+      - { name: main, at: c6 }
+      - { name: feature, at: c4 }
+
+  rebased:
+    commits:
+      - { id: c1, message: Initial commit }
+      - { id: c2, parents: [c1], message: Add README }
+      - { id: c3, parents: [c2], message: Add lessons }
+      - { id: c4r, parents: [c3], message: Draft visuals }
+      - { id: c5r, parents: [c4r], message: Revise intro }
+    branches:
+      - { name: main, at: c3 }
+      - { name: feature, at: c5r }
+    tags: []
+    head: feature

@@ -1,0 +1,7 @@
+id: kitchen
+kind: image
+file: kitchen.svg
+alt: A warm kitchen counter with a recipe box, a tray, and a pot.
+origin: authored
+storage: repo
+credit: Original for GitTutorial

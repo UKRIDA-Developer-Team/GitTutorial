@@ -1,0 +1,7 @@
+id: kitchen
+kind: image
+file: kitchen.svg
+alt: A simple kitchen counter.
+origin: authored
+storage: repo
+credit: Test fixture

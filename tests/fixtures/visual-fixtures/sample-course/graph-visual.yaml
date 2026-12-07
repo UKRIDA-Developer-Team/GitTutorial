@@ -1,0 +1,21 @@
+kind: lesson
+title: Graph visual
+chapters:
+  - id: intro
+    title: Intro
+    lesson: 00-intro
+    scenes:
+      - id: graph
+        caption: A graph scene with a highlighted branch.
+        stage:
+          - { type: graph, state: base, focus: [main, c2] }
+states:
+  base:
+    commits:
+      - { id: c1, message: First commit }
+      - { id: c2, parents: [c1], message: Second commit }
+    branches:
+      - { name: main, at: c2 }
+    tags:
+      - { name: v1.0, at: c1 }
+    head: main

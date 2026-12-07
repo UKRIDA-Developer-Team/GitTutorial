@@ -1,0 +1,67 @@
+kind: lesson
+title: Commits and the Three Areas
+objectives:
+  - git.commit.snapshot
+  - git.commit.contents
+  - git.index.three-areas
+  - git.status.lifecycle
+  - git.status.read
+chapters:
+  - id: commits-and-areas
+    title: Commits and the three areas
+    lesson: 01-git-basics-commits
+    scenes:
+      - id: working-tree
+        caption: The working tree is the folder you edit.
+        aside: It holds the current files, including changes that are not recorded yet.
+        stage:
+          - { type: text, text: Working tree - the files on your desk }
+
+      - id: index
+        caption: git add copies a selected version of a change into the index.
+        aside: The index is the staging area for the next commit.
+        command: git add README.md
+        stage:
+          - { type: text, text: Working tree to index }
+
+      - id: edit-after-staging
+        caption: If you edit the file again after staging, the index keeps the version you selected and the working tree holds the newer edit.
+        aside: git status can show the same path in both the staged and unstaged sections.
+        stage:
+          - { type: text, text: Index - the selected version }
+          - { type: text, text: Working tree - the newer edit }
+
+      - id: commit
+        caption: git commit records the index as a new snapshot.
+        aside: The commit holds a tree, a parent, author metadata, a message, and a hash.
+        command: git commit -m "Add README"
+        stage:
+          - { type: graph, state: first-commit, focus: [c2, main] }
+
+      - id: first-commit
+        caption: The first commit has no parent. It is the root of the history.
+        aside: Every later commit points back to the commit before it.
+        stage:
+          - { type: graph, state: root-commit, focus: [c1] }
+
+      - id: status
+        caption: git status separates changes staged for the next commit from changes that are still only in the working tree.
+        aside: Read both sections before you commit.
+        command: git status
+        stage:
+          - { type: text, text: Changes to be committed }
+          - { type: text, text: Changes not staged for commit }
+states:
+  root-commit:
+    commits:
+      - { id: c1, message: Add README }
+    branches:
+      - { name: main, at: c1 }
+    tags: []
+    head: main
+  first-commit:
+    extends: root-commit
+    commits:
+      - { id: c2, parents: [c1], message: Add lessons }
+    branches:
+      - { name: main, at: c2 }

@@ -1,0 +1,18 @@
+# Decap CMS OAuth proxy for the GitTutorial content manager.
+#
+# Secrets (set with `npx wrangler secret put ... --config workers/oauth/wrangler.toml`):
+#   GITHUB_CLIENT_ID       GitHub OAuth App client ID
+#   GITHUB_CLIENT_SECRET   GitHub OAuth App client secret
+#   OAUTH_STATE_SECRET     optional; defaults to the client secret
+#
+# The OAuth App callback URL must be:
+#   https://gittutorial-oauth.promised-land.workers.dev/callback
+
+name = "gittutorial-oauth"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+GITHUB_SCOPE = "repo"
+ALLOWED_ORIGINS = "https://ukrida-developer-team.github.io,https://gittutorial.promised-land.workers.dev,https://gittutorial-dev.promised-land.workers.dev,http://localhost:4321"

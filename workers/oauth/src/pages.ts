@@ -35,9 +35,9 @@ export function renderResultPage(options: ResultPageOptions): string {
     : (options.error ?? 'Authentication failed.');
 
   const script = `(function () {
-  var RESULT = ${scriptString(message)};
-  var ALLOWED = ${scriptString(JSON.stringify(options.allowedOrigins))};
-  var provider = ${scriptString(PROVIDER)};
+  var RESULT = ${scriptValue(message)};
+  var ALLOWED = ${scriptValue(options.allowedOrigins)};
+  var provider = ${scriptValue(PROVIDER)};
   var status = document.getElementById('status');
   var opened = window.opener;
 
@@ -177,7 +177,7 @@ function layout(title: string, body: string): string {
 `;
 }
 
-function scriptString(value: string): string {
+function scriptValue(value: unknown): string {
   return JSON.stringify(value)
     .replace(/</g, '\\u003c')
     .replace(/\u2028/g, '\\u2028')

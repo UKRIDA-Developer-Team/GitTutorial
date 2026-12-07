@@ -95,8 +95,15 @@ describe('GET /callback', () => {
 
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe('https://github.com/login/oauth/access_token');
-    expect(String(init.body)).toContain('"code":"abc"');
-    expect(String(init.body)).toContain('"redirect_uri":"https://oauth.example.com/callback"');
+    expect(init.headers).toMatchObject({
+      Accept: 'application/json',
+      'Content-Type': 'application/x-www-form-urlencoded',
+    });
+    const form = new URLSearchParams(String(init.body));
+    expect(form.get('client_id')).toBe('client-id');
+    expect(form.get('client_secret')).toBe(SECRET);
+    expect(form.get('code')).toBe('abc');
+    expect(form.get('redirect_uri')).toBe('https://oauth.example.com/callback');
   });
 
   it('rejects a missing state before calling GitHub', async () => {

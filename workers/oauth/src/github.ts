@@ -50,14 +50,14 @@ export async function exchangeCode(options: ExchangeOptions): Promise<ExchangeRe
       method: 'POST',
       headers: {
         Accept: 'application/json',
-        'Content-Type': 'application/json',
+        'Content-Type': 'application/x-www-form-urlencoded',
       },
-      body: JSON.stringify({
+      body: new URLSearchParams({
         client_id: options.clientId,
         client_secret: options.clientSecret,
         code: options.code,
         redirect_uri: options.redirectUri,
-      }),
+      }).toString(),
     });
   } catch {
     throw new OAuthError('Could not reach GitHub to exchange the login code. Try again.');

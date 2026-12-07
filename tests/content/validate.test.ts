@@ -103,8 +103,57 @@ describe('validateContent visuals', () => {
   });
 });
 
-describe('validateContent assessments', () => {
-  const root = 'tests/fixtures/assessments/courses';
+describe('validateContent designs', () => {
+  const root = 'tests/fixtures/valid';
+
+  it('accepts a valid repo-authored deck', () => {
+    const result = validateContent(root, { designs: 'tests/fixtures/design-valid' });
+
+    expect(result.decks).toBe(1);
+    expect(result.issues.filter((issue) => issue.level === 'error')).toEqual([]);
+  });
+
+  it('reports broken deck structure, refs, and assets', () => {
+    const codes = validateContent(root, { designs: 'tests/fixtures/design-broken' }).issues.map(
+      (issue) => issue.code,
+    );
+
+    expect(codes).toEqual(
+      expect.arrayContaining([
+        'deck-id',
+        'deck-route-collision',
+        'deck-slide-id',
+        'deck-slide-caption',
+        'deck-slide-lesson',
+        'deck-element-text',
+        'deck-element-asset',
+        'deck-element-asset-unknown',
+        'deck-element-state',
+        'deck-element-state-unknown',
+        'deck-state-duplicate',
+        'deck-state-missing',
+        'deck-state-cycle',
+        'deck-commit-duplicate',
+        'deck-commit-parent',
+        'deck-ref-duplicate',
+        'deck-ref-target',
+        'deck-head-unknown',
+        'design-parse',
+      ]),
+    );
+  });
+
+  it('reports a design asset that collides with a visual asset ID', () => {
+    const result = validateContent(root, {
+      visuals: 'tests/fixtures/visual-fixtures',
+      designs: 'tests/fixtures/design-valid',
+    });
+
+    expect(result.issues.map((issue) => issue.code)).toContain('design-asset-duplicate');
+  });
+});
+
+describe('validateContent assessments', () => {  const root = 'tests/fixtures/assessments/courses';
   const codesFor = () => validateContent(root).issues.map((issue) => issue.code);
 
   it('counts quizzes and decks and accepts a valid artifact', () => {

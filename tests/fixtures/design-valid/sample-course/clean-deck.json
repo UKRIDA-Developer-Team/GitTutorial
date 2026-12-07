@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "id": "clean-deck",
+  "course": "sample-course",
+  "kind": "deck",
+  "title": "Clean deck",
+  "slides": [
+    {
+      "id": "one",
+      "caption": "One",
+      "lesson": "00-intro",
+      "stage": [
+        { "type": "image", "asset": "document", "label": "Page" },
+        { "type": "text", "title": "Note", "text": "A clean slide." }
+      ]
+    }
+  ]
+}

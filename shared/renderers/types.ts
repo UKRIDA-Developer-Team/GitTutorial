@@ -1,3 +1,5 @@
+import type { DeckDocument } from './deck';
+
 export const BLOCK_TYPES = [
   'Idea',
   'Explain',
@@ -124,6 +126,10 @@ export interface ContentManifest {
   flashcards: FlashcardDeck[];
   visuals: Visual[];
   visualAssets: VisualAsset[];
+  /** Repo-authored decks from `designs/`. */
+  decks: DeckDocument[];
+  /** Image assets owned by `designs/assets/`. */
+  designAssets: VisualAsset[];
 }
 
 /**
@@ -146,6 +152,11 @@ export type VisualOrigin = (typeof VISUAL_ORIGINS)[number];
 export const VISUAL_STORAGES = ['repo', 'db'] as const;
 
 export type VisualStorage = (typeof VISUAL_STORAGES)[number];
+
+/** Where an image asset lives: the shared visual assets or design-owned assets. */
+export const VISUAL_ASSET_SOURCES = ['visuals', 'designs'] as const;
+
+export type VisualAssetSource = (typeof VISUAL_ASSET_SOURCES)[number];
 
 export const VISUAL_ELEMENT_TYPES = ['graph', 'text', 'image'] as const;
 
@@ -234,10 +245,14 @@ export interface VisualAsset {
   id: string;
   kind: VisualAssetKind;
   alt: string;
-  /** Image file name inside `visuals/assets/<id>/`. */
+  /** Image file name inside `<source>/assets/<id>/`, or inside `<source>/assets/` when `flat` is set. */
   file?: string;
   origin: VisualOrigin;
   storage: VisualStorage;
+  /** Defaults to `visuals` when omitted. */
+  source?: VisualAssetSource;
+  /** A media-library upload stored directly in `assets/` rather than an asset folder. */
+  flat?: boolean;
   credit?: string;
 }
 

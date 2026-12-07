@@ -1,51 +1,111 @@
 ---
 import type { Course, Lesson, VisualAsset } from '@shared/renderers/types';
+import type { DeckDocument } from '@shared/renderers/deck';
 import manifest from '@generated/content.json';
 import Base from '../../../../layouts/Base.astro';
 import DeckViewer from '@shared/components/DeckViewer.svelte';
 import { buildBaseVisual, resolveVisual } from '@shared/renderers/visual';
-import { deckFromVisual } from '@shared/renderers/deck';
+import { deckFromVisual, resolveDeckDocument } from '@shared/renderers/deck';
+
+const data = manifest as {
+  courses: Course[];
+  visualAssets?: VisualAsset[];
+  decks?: DeckDocument[];
+  designAssets?: VisualAsset[];
+};
 
 export function getStaticPaths() {
   const courses = (manifest as { courses: Course[] }).courses;
+  const decks = (manifest as { decks?: DeckDocument[] }).decks ?? [];
 
-  return courses.flatMap((course) =>
+  const lessonPaths = courses.flatMap((course) =>
     course.lessons.map((lesson) => ({
       params: { course: course.id, lesson: lesson.folder },
       props: { course, lesson },
     })),
   );
+
+  const deckPaths = decks
+    .filter((deck) => {
+      const course = courses.find((entry) => entry.id === deck.course);
+      return course && !course.lessons.some((lesson) => lesson.folder === deck.id);
+    })
+    .map((deck) => ({
+      params: { course: deck.course, lesson: deck.id },
+      props: {
+        course: courses.find((entry) => entry.id === deck.course),
+        deck,
+      },
+    }));
+
+  return [...lessonPaths, ...deckPaths];
 }
 
-const { course, lesson } = Astro.props as { course: Course; lesson: Lesson };
-const data = manifest as { visualAssets?: VisualAsset[] };
+const { course, lesson, deck } = Astro.props as {
+  course?: Course;
+  lesson?: Lesson;
+  deck?: DeckDocument;
+};
 const base = import.meta.env.BASE_URL;
+const assets = [...(data.visualAssets ?? []), ...(data.designAssets ?? [])];
 
-const visual = resolveVisual(buildBaseVisual(course, lesson), {
-  assets: data.visualAssets ?? [],
-  assetBase: `${base}visuals`,
-  mediaBase: `${base}media/${course.id}/${lesson.folder}`,
-});
-const deck = deckFromVisual(visual);
+const resolvedDeck = deck
+  ? resolveDeckDocument(deck, {
+      assets,
+      assetBase: `${base}visuals`,
+      designAssetBase: `${base}designs`,
+      file: `designs/${deck.course}/${deck.id}.json`,
+    })
+  : lesson && course
+    ? deckFromVisual(
+        resolveVisual(buildBaseVisual(course, lesson), {
+          assets,
+          assetBase: `${base}visuals`,
+          mediaBase: `${base}media/${course.id}/${lesson.folder}`,
+        }),
+      )
+    : undefined;
+
+const title = deck ? deck.title : (lesson?.title ?? 'Deck');
+const courseId = deck?.course ?? course?.id ?? '';
+const lessonHref = lesson ? `${base}${courseId}/${lesson.folder}/` : '';
+const visualHref =
+  lesson && course ? `${base}visual/${course.id}/${lesson.folder}/` : '';
 ---
 
-<Base title={`${lesson.title} · Deck · ${course.id}`}>
+<Base title={`${title} · Deck · ${courseId}`}>
   <article class="practice-page">
     <p class="breadcrumb">
       <a href={`${base}deck/`}>Decks</a>
       {' / '}
-      <a href={`${base}${course.id}/`}>{course.id}</a>
-      {' / '}
-      <a href={`${base}${course.id}/${lesson.folder}/`}>{lesson.title}</a>
+      <a href={`${base}${courseId}/`}>{courseId}</a>
+      {lesson && <span>{' / '}<a href={lessonHref}>{lesson.title}</a></span>}
+      {!lesson && deck && <span>{' / '}{deck.title}</span>}
     </p>
 
-    <DeckViewer deck={deck} base={base} client:load />
+    {resolvedDeck ? (
+      <DeckViewer deck={resolvedDeck} base={base} client:load />
+    ) : (
+      <div class="deck-fallback" role="alert">
+        <h1>This deck could not be loaded</h1>
+        <p>The deck is missing its course or source. It may have been moved or renamed.</p>
+        <p><a href={`${base}deck/`}>Back to decks</a></p>
+      </div>
+    )}
 
-    <p class="deck-crosslink">
-      <a href={`${base}visual/${course.id}/${lesson.folder}/`}>View this lesson as a visual</a>
-      {' · '}
-      <a href={`${base}${course.id}/${lesson.folder}/`}>Read the lesson</a>
-    </p>
+    {deck && (
+      <p class="deck-crosslink">
+        <a href={`${base}${courseId}/`}>Open the course</a>
+      </p>
+    )}
+
+    {lesson && course && (
+      <p class="deck-crosslink">
+        <a href={visualHref}>View this lesson as a visual</a>
+        {' · '}
+        <a href={lessonHref}>Read the lesson</a>
+      </p>
+    )}
   </article>
 </Base>
 
@@ -53,5 +113,13 @@ const deck = deckFromVisual(visual);
   .deck-crosslink {
     margin-top: 1.5rem;
     color: var(--muted);
+  }
+
+  .deck-fallback {
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--border);
+    border-left: 4px solid #c47f17;
+    border-radius: var(--radius);
+    background: var(--surface);
   }
 </style>

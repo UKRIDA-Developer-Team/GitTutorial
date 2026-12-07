@@ -5,6 +5,7 @@ import type {
   Visual,
   VisualAsset,
   VisualAssetKind,
+  VisualAssetSource,
   VisualChapter,
   VisualCommit,
   VisualElement,
@@ -83,8 +84,11 @@ export function loadVisuals(root = process.env.VISUAL_DIR ?? 'visuals'): Visual[
  * code-defined; use `allVisualAssets()` when the renderer needs both.
  */
 export function loadVisualAssets(root = process.env.VISUAL_DIR ?? 'visuals'): VisualAsset[] {
-  const assetsRoot = join(root, 'assets');
+  return loadAssetsFrom(join(root, 'assets'), 'visuals');
+}
 
+/** Reads image assets from any `<root>/assets/<id>/asset.yaml` folder. */
+export function loadAssetsFrom(assetsRoot: string, source: VisualAssetSource): VisualAsset[] {
   if (!existsSync(assetsRoot) || !statSync(assetsRoot).isDirectory()) {
     return [];
   }
@@ -114,11 +118,43 @@ export function loadVisualAssets(root = process.env.VISUAL_DIR ?? 'visuals'): Vi
       file: text(raw.file),
       origin,
       storage,
+      source,
       credit: text(raw.credit),
     });
   }
 
+  const used = new Set(assets.map((asset) => asset.id));
+
+  if (source === 'designs') {
+    for (const file of readdirSync(assetsRoot, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && isImageFile(entry.name))
+      .map((entry) => entry.name)
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))) {
+      const id = file.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+      if (!id || used.has(id)) {
+        continue;
+      }
+
+      used.add(id);
+      assets.push({
+        id,
+        kind: 'image',
+        alt: file,
+        file,
+        origin: 'uploaded',
+        storage: 'repo',
+        source,
+        flat: true,
+      });
+    }
+  }
+
   return assets;
+}
+
+function isImageFile(name: string): boolean {
+  return /\.(svg|png|jpe?g|webp|gif|avif)$/i.test(name);
 }
 
 /** Built-in primitives followed by repo image assets. */

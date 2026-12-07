@@ -200,6 +200,52 @@ describe('resolveDeckDocument', () => {
 
     expect(resolveDeckDocument(doc).slides[0].chapter).toBe('Demo deck');
   });
+
+  it('uses the design asset base for design-owned images', () => {
+    const doc = document();
+    doc.slides[0].stage = [{ type: 'image', asset: 'mark' }];
+
+    const resolved = resolveDeckDocument(doc, {
+      assets: [
+        {
+          id: 'mark',
+          kind: 'image',
+          alt: 'A mark.',
+          file: 'mark.svg',
+          origin: 'authored',
+          storage: 'repo',
+          source: 'designs',
+        },
+      ],
+      assetBase: '/visuals',
+      designAssetBase: '/designs',
+    });
+
+    expect(resolved.slides[0].stage[0].assetSrc).toBe('/designs/assets/mark/mark.svg');
+  });
+
+  it('resolves a flat uploaded design image', () => {
+    const doc = document();
+    doc.slides[0].stage = [{ type: 'image', asset: 'upload' }];
+
+    const resolved = resolveDeckDocument(doc, {
+      assets: [
+        {
+          id: 'upload',
+          kind: 'image',
+          alt: 'An upload.',
+          file: 'upload.svg',
+          origin: 'uploaded',
+          storage: 'repo',
+          source: 'designs',
+          flat: true,
+        },
+      ],
+      designAssetBase: '/designs',
+    });
+
+    expect(resolved.slides[0].stage[0].assetSrc).toBe('/designs/assets/upload.svg');
+  });
 });
 
 describe('parseDeckDocument', () => {

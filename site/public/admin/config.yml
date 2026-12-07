@@ -1,0 +1,143 @@
+# Decap CMS configuration for repo-authored decks.
+#
+# Saves are commits on a draft branch and a pull request into `development`.
+# Nothing reaches `development` until a maintainer publishes or merges the PR.
+# The GitHub backend needs the OAuth proxy configured in `base_url`.
+
+backend:
+  name: github
+  repo: UKRIDA-Developer-Team/GitTutorial
+  branch: development
+  base_url: https://gittutorial-oauth.promised-land.workers.dev
+  auth_endpoint: auth
+
+# editorial_workflow keeps drafts on `cms/<collection>/<slug>` branches and
+# opens a pull request. Simple mode would commit directly to `development`.
+publish_mode: editorial_workflow
+
+media_folder: designs/assets
+public_folder: /designs/assets
+
+# Allows `npx decap-server` to write to the local checkout during development.
+local_backend: true
+
+collections:
+  - name: decks
+    label: Decks
+    label_singular: Deck
+    description: Compose a slide deck from existing lessons and visual scenes.
+    folder: designs
+    path: "{{course}}/{{fields.id}}"
+    create: true
+    delete: true
+    extension: json
+    format: json
+    identifier_field: title
+    summary: "{{title}} · {{course}}"
+    sortable_fields: [title, course]
+    fields:
+      - name: id
+        label: Deck ID
+        widget: string
+        hint: Lowercase kebab-case. Also the file name.
+      - name: title
+        label: Title
+        widget: string
+      - name: course
+        label: Course
+        widget: string
+        default: git-github
+        hint: Must match a course folder in courses/.
+      - name: kind
+        label: Kind
+        widget: hidden
+        default: deck
+      - name: version
+        label: Version
+        widget: hidden
+        default: 1
+      - name: metaphor
+        label: Metaphor
+        widget: string
+        required: false
+      - name: slides
+        label: Slides
+        label_singular: Slide
+        widget: list
+        summary: "{{fields.caption}}"
+        fields:
+          - { name: id, label: Slide ID, widget: string }
+          - { name: caption, label: Caption, widget: string }
+          - { name: chapter, label: Chapter, widget: string, required: false }
+          - { name: lesson, label: Lesson, widget: string, required: false }
+          - { name: aside, label: Aside, widget: string, required: false }
+          - { name: notes, label: Speaker notes, widget: text, required: false }
+          - { name: body, label: Body, widget: markdown, required: false }
+          - { name: command, label: Command, widget: string, required: false }
+          - { name: output, label: Output, widget: text, required: false }
+          - name: stage
+            label: Stage
+            widget: list
+            required: false
+            summary: "{{fields.type}}"
+            fields:
+              - name: type
+                label: Type
+                widget: select
+                options: [text, image, graph]
+              - { name: title, label: Title, widget: string, required: false }
+              - { name: text, label: Text, widget: text, required: false }
+              - name: tone
+                label: Tone
+                widget: select
+                required: false
+                options:
+                  - { label: Plain, value: '' }
+                  - { label: Note, value: note }
+                  - { label: Warning, value: warning }
+              - { name: asset, label: Asset ID, widget: string, required: false }
+              - { name: label, label: Label, widget: string, required: false }
+              - { name: state, label: Graph state, widget: string, required: false }
+              - name: focus
+                label: Focus
+                widget: list
+                required: false
+                field: { name: ref, label: Ref, widget: string }
+      - name: states
+        label: Graph states
+        widget: list
+        required: false
+        summary: "{{fields.id}}"
+        fields:
+          - { name: id, label: State ID, widget: string }
+          - { name: extends, label: Extends, widget: string, required: false }
+          - { name: head, label: HEAD, widget: string, required: false }
+          - name: commits
+            label: Commits
+            widget: list
+            required: false
+            summary: "{{fields.id}}"
+            fields:
+              - { name: id, label: Commit ID, widget: string }
+              - name: parents
+                label: Parents
+                widget: list
+                required: false
+                field: { name: parent, label: Parent, widget: string }
+              - { name: message, label: Message, widget: string, required: false }
+          - name: branches
+            label: Branches
+            widget: list
+            required: false
+            summary: "{{fields.name}}"
+            fields:
+              - { name: name, label: Name, widget: string }
+              - { name: at, label: At commit, widget: string }
+          - name: tags
+            label: Tags
+            widget: list
+            required: false
+            summary: "{{fields.name}}"
+            fields:
+              - { name: name, label: Name, widget: string }
+              - { name: at, label: At commit, widget: string }

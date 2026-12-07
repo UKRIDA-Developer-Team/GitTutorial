@@ -4,9 +4,14 @@ import manifest from '@generated/content.json';
 import Base from '../../../layouts/Base.astro';
 import DeckEditor from '@shared/components/DeckEditor.svelte';
 
-const data = manifest as { courses: Course[]; visualAssets?: VisualAsset[] };
+const data = manifest as {
+  courses: Course[];
+  visualAssets?: VisualAsset[];
+  designAssets?: VisualAsset[];
+};
 const base = import.meta.env.BASE_URL;
 const courseIds = data.courses.map((course) => course.id);
+const assets = [...(data.visualAssets ?? []), ...(data.designAssets ?? [])];
 ---
 
 <Base title="Deck editor · GitTutorial">
@@ -19,7 +24,7 @@ const courseIds = data.courses.map((course) => course.id);
   <DeckEditor
     base={base}
     courses={courseIds}
-    assets={data.visualAssets ?? []}
+    assets={assets}
     client:load
   />
 </Base>

@@ -8,6 +8,7 @@ import type {
   VisualElement,
   VisualRef,
   VisualScene,
+  VisualState,
 } from './types';
 import { rewriteMediaPaths, renderMarkdown } from './text';
 import { builtinAssetSvg } from './visual-assets';
@@ -87,6 +88,8 @@ export interface ResolveVisualOptions {
   assets?: VisualAsset[];
   /** URL prefix for image assets, without a trailing slash. */
   assetBase?: string;
+  /** URL prefix for design-owned assets; defaults to `assetBase`. */
+  designAssetBase?: string;
   /** URL prefix for a base visual's lesson media, without a trailing slash. */
   mediaBase?: string;
 }
@@ -203,8 +206,10 @@ export function createStageResolver(
   const states = resolveVisualStates(stateList);
   const assets = new Map((options.assets ?? []).map((asset) => [asset.id, asset]));
   const assetBase = trimSlash(options.assetBase ?? '');
+  const designAssetBase = trimSlash(options.designAssetBase ?? options.assetBase ?? '');
 
-  return (stage) => stage.map((element) => resolveElement(element, states, assets, assetBase));
+  return (stage) =>
+    stage.map((element) => resolveElement(element, states, assets, assetBase, designAssetBase));
 }
 
 function resolveElement(
@@ -212,6 +217,7 @@ function resolveElement(
   states: Map<string, ResolvedVisualState>,
   assets: Map<string, VisualAsset>,
   assetBase: string,
+  designAssetBase: string,
 ): ResolvedVisualElement {
   if (element.type === 'graph') {
     const state = element.state ? states.get(element.state) : undefined;
@@ -232,9 +238,14 @@ function resolveElement(
       return { ...element, assetAlt: asset.alt };
     }
 
+    const root = asset.source === 'designs' ? designAssetBase : assetBase;
+    const src = asset.flat
+      ? `${root}/assets/${asset.file}`
+      : `${root}/assets/${asset.id}/${asset.file}`;
+
     return {
       ...element,
-      assetSrc: `${assetBase}/assets/${asset.id}/${asset.file}`,
+      assetSrc: src,
       assetAlt: asset.alt,
     };
   }

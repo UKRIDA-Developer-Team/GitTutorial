@@ -17,11 +17,13 @@
 
   let {
     base = '/',
+    designBase,
     assets = [],
     courses = [],
-  }: { base?: string; assets?: VisualAsset[]; courses?: string[] } = $props();
+  }: { base?: string; designBase?: string; assets?: VisualAsset[]; courses?: string[] } = $props();
 
   const store = new LocalDesignStore();
+  const designAssetBase = designBase ?? `${base}designs`;
 
   let doc = $state<DeckDocument | null>(null);
   let selected = $state(0);
@@ -36,6 +38,7 @@
       ? resolveDeckDocument(doc, {
           assets,
           assetBase: `${base}visuals`,
+          designAssetBase,
         })
       : null,
   );

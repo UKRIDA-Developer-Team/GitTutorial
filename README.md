@@ -355,6 +355,52 @@ The viewer supports arrow keys, Page Up, Page Down, Home, End, `N` for speaker
 notes, and `O` for the slide overview. Printing saves one slide per page, so the
 browser print dialog produces a PDF without a separate export format.
 
+### Repo-authored decks
+
+Decks can also be authored as source files in `designs/`:
+
+```text
+designs/
+├── assets/
+│   └── deck-mark/
+│       ├── asset.yaml
+│       └── deck-mark.svg
+└── git-github/
+    └── version-control-basics.json
+```
+
+Repo decks use the same document shape as local drafts. They can reference
+built-in assets such as `document` or `box`, shared visual assets in
+`visuals/assets/`, and design-owned assets in `designs/assets/`. Design assets
+are copied to `site/public/designs/assets/` at build time.
+
+The admin UI is Decap CMS at `/admin/`. Its config lives in
+`site/public/admin/config.yml` and edits the `decks` collection in `designs/`.
+Saves use Decap's editorial workflow:
+
+1. Decap creates a draft branch named `cms/decks/<slug>`.
+2. It opens a pull request that targets `development`.
+3. A maintainer reviews and publishes the draft.
+4. Only then does the deck file reach `development`.
+
+Decap never commits directly to `development`, and the OAuth proxy holds the
+GitHub client secret. For local development, run `npx decap-server` beside
+`npm run dev`; `local_backend: true` is enabled in the config.
+
+Validation checks deck IDs, file names, courses, slide and state IDs, graph
+refs, asset references, and route collisions with lesson folders. A malformed
+deck is reported by `npm run validate` and renders a readable fallback instead
+of breaking the page.
+
+| Route | Content |
+| --- | --- |
+| `/deck/` | Index of generated decks, story decks, authored decks, and local drafts |
+| `/deck/<course>/<lesson>/` | Deck generated from a lesson |
+| `/deck/<course>/<lesson>/<visual-id>/` | Deck generated from an authored visual |
+| `/deck/<course>/story/<story-id>/` | Deck generated from a story |
+| `/deck/<course>/<deck-id>/` | Repo-authored deck from `designs/` |
+| `/deck/editor/` | Local deck editor |
+
 ### OAuth proxy
 
 Decap's GitHub backend exchanges an authorization code for a token on a server,
@@ -404,6 +450,7 @@ Content is the source of truth, and renderers turn it into output.
 ```
 courses/   content: lessons composed of typed blocks, briefs, objectives, quizzes, scenarios
 visuals/   authored visual sequences and shared visual assets
+designs/   repo-authored slide decks and design-owned assets
 workers/   OAuth proxy for the Decap content manager
 shared/    code: renderers and reusable UI components (consume resolved block data)
 site/      Astro project: layout, navigation, pages, theme, build config

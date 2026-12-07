@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "id": "version-control-basics",
+  "course": "git-github",
+  "kind": "deck",
+  "title": "Version Control Basics",
+  "slides": [
+    {
+      "id": "file-copies",
+      "chapter": "A project without history",
+      "lesson": "00-version-control-basics",
+      "caption": "A pile of file copies",
+      "aside": "Monday to Wednesday",
+      "notes": "Ask the audience what they would do when a colleague asks for a paragraph deleted last week.",
+      "body": "File copies appear to preserve history, but they preserve copies, not history. A copy records what a file looked like, not why it changed.",
+      "stage": [
+        { "type": "image", "asset": "document", "label": "report.docx" },
+        {
+          "type": "text",
+          "title": "Copies, not history",
+          "text": "No record of when a change happened or why."
+        }
+      ]
+    },
+    {
+      "id": "what-history-answers",
+      "chapter": "A project without history",
+      "lesson": "00-version-control-basics",
+      "caption": "What a recorded history answers",
+      "aside": "Why it matters",
+      "notes": "Keep this list short. The point is that the current state cannot answer these questions.",
+      "body": "A version control system replaces the pile of copies with one history. Each recorded version is a snapshot with a message and an author, and the tool can compare any two versions.",
+      "stage": [
+        { "type": "image", "asset": "box", "label": "One history" },
+        {
+          "type": "text",
+          "title": "Questions the history answers",
+          "text": "What changed? Who changed it? When? Why?"
+        }
+      ]
+    },
+    {
+      "id": "snapshot-model",
+      "chapter": "Snapshots, not deltas",
+      "lesson": "00-version-control-basics",
+      "caption": "A commit records a snapshot",
+      "aside": "The Git model",
+      "notes": "Explain that Git calculates a diff when asked; the stored unit is the project state.",
+      "body": "Each commit records a snapshot of the whole project at that moment. The snapshot is the project state, not a list of lines that changed.",
+      "stage": [
+        {
+          "type": "text",
+          "title": "Snapshot",
+          "text": "The whole project at one recorded point."
+        },
+        { "type": "image", "asset": "arrow", "label": "Diff on demand" }
+      ]
+    },
+    {
+      "id": "local-history",
+      "chapter": "Git is local",
+      "lesson": "00-version-control-basics",
+      "caption": "History works without a server",
+      "aside": "Local operations",
+      "notes": "Mention that a server is still useful for sharing and backup.",
+      "body": "Each clone contains the full history, so committing, comparing, and branching happen locally.",
+      "stage": [
+        { "type": "image", "asset": "marker", "label": "Local history" },
+        {
+          "type": "text",
+          "tone": "note",
+          "title": "No network needed",
+          "text": "Commit, compare, and branch on your own machine."
+        }
+      ]
+    },
+    {
+      "id": "git-is-not-github",
+      "chapter": "Git is local",
+      "lesson": "00-version-control-basics",
+      "caption": "Git is not GitHub",
+      "aside": "Warning",
+      "notes": "This is the most common mix-up. Say both names slowly.",
+      "body": "Git is a version control tool that runs on your computer. GitHub hosts Git repositories and adds collaboration features.",
+      "stage": [
+        {
+          "type": "text",
+          "tone": "warning",
+          "title": "Different things",
+          "text": "Git runs locally. GitHub is one optional place to host a copy."
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "chapter": "Recap",
+      "lesson": "00-version-control-basics",
+      "caption": "One snapshot, one history",
+      "aside": "Recap",
+      "notes": "Close by connecting the two ideas: recorded snapshots and local history.",
+      "body": "A Git commit records a snapshot of the project, not just a list of changed lines. Git can record and inspect history without a server; GitHub is one optional place to host a copy.",
+      "stage": [
+        { "type": "image", "asset": "deck-mark", "label": "Recap" }
+      ]
+    }
+  ]
+}

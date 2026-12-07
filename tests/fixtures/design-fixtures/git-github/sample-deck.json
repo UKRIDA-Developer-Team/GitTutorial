@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "id": "sample-deck",
+  "course": "sample-course",
+  "kind": "deck",
+  "title": "Sample deck",
+  "slides": [
+    {
+      "id": "one",
+      "caption": "One",
+      "stage": [{ "type": "image", "asset": "mark", "label": "A mark" }]
+    }
+  ]
+}

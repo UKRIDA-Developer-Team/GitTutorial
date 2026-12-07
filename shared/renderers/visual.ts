@@ -8,6 +8,7 @@ import type {
   VisualElement,
   VisualRef,
   VisualScene,
+  VisualState,
 } from './types';
 import { rewriteMediaPaths, renderMarkdown } from './text';
 import { builtinAssetSvg } from './visual-assets';

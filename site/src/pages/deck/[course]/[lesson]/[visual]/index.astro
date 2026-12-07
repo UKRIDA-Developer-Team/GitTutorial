@@ -1,0 +1,61 @@
+---
+import type { Visual, VisualAsset } from '@shared/renderers/types';
+import manifest from '@generated/content.json';
+import Base from '../../../../../layouts/Base.astro';
+import DeckViewer from '@shared/components/DeckViewer.svelte';
+import { resolveVisual } from '@shared/renderers/visual';
+import { deckFromVisual } from '@shared/renderers/deck';
+
+export function getStaticPaths() {
+  const visuals = (manifest as { visuals?: Visual[] }).visuals ?? [];
+
+  return visuals
+    .filter((visual) => visual.kind === 'lesson' && visual.lessons.length === 1)
+    .map((visual) => ({
+      params: {
+        course: visual.course,
+        lesson: visual.lessons[0],
+        visual: visual.id,
+      },
+      props: { visual },
+    }));
+}
+
+const { visual } = Astro.props as { visual: Visual };
+const data = manifest as { visualAssets?: VisualAsset[] };
+const base = import.meta.env.BASE_URL;
+const lesson = visual.lessons[0] ?? '';
+const deck = deckFromVisual(
+  resolveVisual(visual, {
+    assets: data.visualAssets ?? [],
+    assetBase: `${base}visuals`,
+  }),
+);
+---
+
+<Base title={`${visual.title} · Deck · ${visual.course}`}>
+  <article class="practice-page">
+    <p class="breadcrumb">
+      <a href={`${base}deck/`}>Decks</a>
+      {' / '}
+      <a href={`${base}${visual.course}/`}>{visual.course}</a>
+      {' / '}
+      <a href={`${base}deck/${visual.course}/${lesson}/`}>{lesson}</a>
+    </p>
+
+    <DeckViewer deck={deck} base={base} client:load />
+
+    <p class="deck-crosslink">
+      <a href={`${base}visual/${visual.course}/${lesson}/${visual.id}/`}>View this visual</a>
+      {' · '}
+      <a href={`${base}${visual.course}/${lesson}/`}>Read the lesson</a>
+    </p>
+  </article>
+</Base>
+
+<style>
+  .deck-crosslink {
+    margin-top: 1.5rem;
+    color: var(--muted);
+  }
+</style>

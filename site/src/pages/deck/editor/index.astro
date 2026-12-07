@@ -1,0 +1,25 @@
+---
+import type { Course, VisualAsset } from '@shared/renderers/types';
+import manifest from '@generated/content.json';
+import Base from '../../../layouts/Base.astro';
+import DeckEditor from '@shared/components/DeckEditor.svelte';
+
+const data = manifest as { courses: Course[]; visualAssets?: VisualAsset[] };
+const base = import.meta.env.BASE_URL;
+const courseIds = data.courses.map((course) => course.id);
+---
+
+<Base title="Deck editor · GitTutorial">
+  <p class="breadcrumb">
+    <a href={`${base}deck/`}>Decks</a>
+    {' / '}
+    Editor
+  </p>
+
+  <DeckEditor
+    base={base}
+    courses={courseIds}
+    assets={data.visualAssets ?? []}
+    client:load
+  />
+</Base>

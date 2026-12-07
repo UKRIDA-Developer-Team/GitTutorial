@@ -65,6 +65,7 @@ The Nutshell is the first brief. It is built from the same source as the full co
 | --- | --- |
 | `text` | Written lessons and reference pages |
 | `visual` | Base lesson sequences, authored chapter visuals, and story visualizations |
+| `deck` | Slide decks built from visuals, with a viewer, print layout, and a local draft editor |
 | `quiz` | Multiple choice and short-answer questions with feedback |
 | `flashcards` | Command and concept recall |
 | `game` | Git sandbox challenges: target graphs, broken repo repairs, conflict puzzles, PR simulations |
@@ -306,6 +307,53 @@ The player reads resolved scene data and adds only presentation. Routes are:
 | `/visual/<course>/story/<story-id>/` | Story across lessons |
 
 Arrow keys, Page Up, Page Down, Home, and End move between scenes.
+
+## Decks
+
+A deck is a flat sequence of slides built from a visual. Every base visual,
+authored visual, and story already resolves into slides, so the same content can
+be read as a visual or presented as a deck. The deck model adds speaker notes
+and a print layout but no new teaching content.
+
+Decks are data, not files. The renderer turns a visual into a `ResolvedDeck`,
+and the viewer adds presentation only. The same document shape is used by the
+local editor, and later by repo-authored decks:
+
+```json
+{
+  "version": 1,
+  "id": "version-control-basics",
+  "course": "git-github",
+  "kind": "deck",
+  "title": "Version Control Basics",
+  "slides": [
+    {
+      "id": "monday",
+      "chapter": "A project without history",
+      "caption": "Monday. You save report.docx with the first draft.",
+      "notes": "Speaker notes are hidden on the printed slide.",
+      "stage": [{ "type": "image", "asset": "document", "label": "report.docx" }]
+    }
+  ]
+}
+```
+
+The editor stores drafts in this browser with `localStorage`. The store is a
+`DesignStore` interface, so a repo-backed or database-backed adapter can replace
+it later without changing the editor. Drafts can be exported and imported as
+JSON. A malformed deck renders a readable message instead of breaking the page.
+
+| Route | Content |
+| --- | --- |
+| `/deck/` | Index of generated decks, story decks, and local drafts |
+| `/deck/<course>/<lesson>/` | Deck generated from a lesson |
+| `/deck/<course>/<lesson>/<visual-id>/` | Deck generated from an authored visual |
+| `/deck/<course>/story/<story-id>/` | Deck generated from a story |
+| `/deck/editor/` | Local deck editor |
+
+The viewer supports arrow keys, Page Up, Page Down, Home, End, `N` for speaker
+notes, and `O` for the slide overview. Printing saves one slide per page, so the
+browser print dialog produces a PDF without a separate export format.
 
 ## Architecture
 

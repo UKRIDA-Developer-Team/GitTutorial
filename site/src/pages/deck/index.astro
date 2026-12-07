@@ -1,0 +1,108 @@
+---
+import type { Course, Visual } from '@shared/renderers/types';
+import manifest from '@generated/content.json';
+import Base from '../../layouts/Base.astro';
+import LocalDecks from '@shared/components/LocalDecks.svelte';
+import { buildBaseVisuals } from '@shared/renderers/visual';
+
+const data = manifest as { courses: Course[]; visuals?: Visual[] };
+const base = import.meta.env.BASE_URL;
+const authored = data.visuals ?? [];
+
+const groups = data.courses.map((course) => ({
+  course,
+  baseVisuals: buildBaseVisuals([course]),
+  lessons: authored.filter(
+    (visual) =>
+      visual.course === course.id && visual.kind === 'lesson' && visual.lessons.length === 1,
+  ),
+  stories: authored.filter(
+    (visual) => visual.course === course.id && visual.kind === 'story',
+  ),
+}));
+---
+
+<Base title="Decks · GitTutorial">
+  <h1>Decks</h1>
+  <p class="lede">
+    Read a lesson or story one slide at a time, save it as a local draft, and edit the copy.
+    Printing a deck saves one slide per page.
+  </p>
+  <p>
+    <a class="deck-editor-link" href={`${base}deck/editor/`}>Open the deck editor</a>
+  </p>
+
+  <LocalDecks base={base} client:load />
+
+  {groups.length === 0 ? (
+    <p class="empty">No decks are published yet.</p>
+  ) : (
+    groups.map((group) => (
+      <section class="practice-group">
+        <h2>{group.course.id}</h2>
+
+        <h3>Generated from lessons</h3>
+        <p class="visual-note">
+          One deck per lesson, built from its blocks in reading order.
+        </p>
+        <ul class="card-list">
+          {group.baseVisuals.map((visual) => (
+            <li class="card">
+              <a href={`${base}deck/${visual.course}/${visual.id}/`}>
+                <h3>{visual.title}</h3>
+                <p>{visual.id}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        {group.lessons.length > 0 && (
+          <>
+            <h3>Authored lesson decks</h3>
+            <ul class="card-list">
+              {group.lessons.map((visual) => (
+                <li class="card">
+                  <a
+                    href={`${base}deck/${visual.course}/${visual.lessons[0] ?? ''}/${visual.id}/`}
+                  >
+                    <h3>{visual.title}</h3>
+                    <p>{visual.lessons.join(', ')}</p>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        {group.stories.length > 0 && (
+          <>
+            <h3>Story decks</h3>
+            <ul class="card-list">
+              {group.stories.map((visual) => (
+                <li class="card">
+                  <a href={`${base}deck/${visual.course}/story/${visual.id}/`}>
+                    <h3>{visual.title}</h3>
+                    <p>
+                      {visual.metaphor ? `${visual.metaphor} · ` : ''}
+                      {visual.chapters.length} chapters
+                    </p>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+    ))
+  )}
+</Base>
+
+<style>
+  .deck-editor-link {
+    display: inline-block;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    text-decoration: none;
+  }
+</style>

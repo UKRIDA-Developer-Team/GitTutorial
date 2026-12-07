@@ -167,9 +167,7 @@ export function buildBaseVisuals(courses: Course[]): Visual[] {
  * video renderer can consume. The result contains no file-system access.
  */
 export function resolveVisual(visual: Visual, options: ResolveVisualOptions = {}): ResolvedVisual {
-  const states = resolveVisualStates(visual.states);
-  const assets = new Map((options.assets ?? []).map((asset) => [asset.id, asset]));
-  const assetBase = trimSlash(options.assetBase ?? '');
+  const resolveStage = createStageResolver(visual.states, options);
   const mediaBase = options.mediaBase;
 
   return {
@@ -186,14 +184,27 @@ export function resolveVisual(visual: Visual, options: ResolveVisualOptions = {}
 
         return {
           ...scene,
-          stage: scene.stage.map((element) =>
-            resolveElement(element, states, assets, assetBase),
-          ),
+          stage: resolveStage(scene.stage),
           bodyHtml: body ? renderMarkdown(body) : undefined,
         };
       }),
     })),
   };
+}
+
+/**
+ * Builds a reusable stage resolver so a deck can resolve many slides without
+ * rebuilding the state and asset maps. Renderers call it with data, never files.
+ */
+export function createStageResolver(
+  stateList: VisualState[] = [],
+  options: ResolveVisualOptions = {},
+): (stage: VisualElement[]) => ResolvedVisualElement[] {
+  const states = resolveVisualStates(stateList);
+  const assets = new Map((options.assets ?? []).map((asset) => [asset.id, asset]));
+  const assetBase = trimSlash(options.assetBase ?? '');
+
+  return (stage) => stage.map((element) => resolveElement(element, states, assets, assetBase));
 }
 
 function resolveElement(

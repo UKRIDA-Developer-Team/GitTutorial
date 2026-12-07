@@ -15,6 +15,6 @@
       "@generated/*": ["site/src/generated/*"]
     }
   },
-  "include": ["shared/**/*.ts", "scripts/**/*.ts", "tests/**/*.ts"],
+  "include": ["shared/**/*.ts", "scripts/**/*.ts", "tests/**/*.ts", "workers/**/*.ts"],
   "exclude": ["node_modules", "dist", "site"]
 }

@@ -355,6 +355,48 @@ The viewer supports arrow keys, Page Up, Page Down, Home, End, `N` for speaker
 notes, and `O` for the slide overview. Printing saves one slide per page, so the
 browser print dialog produces a PDF without a separate export format.
 
+### OAuth proxy
+
+Decap's GitHub backend exchanges an authorization code for a token on a server,
+because the OAuth client secret cannot live in the browser. The proxy for that
+exchange is a Cloudflare Worker in `workers/oauth/`.
+
+The login round trip is:
+
+1. `/admin/` opens `/auth?provider=github&site_id=...` in a popup.
+2. The worker redirects to GitHub with a signed, short-lived `state` value.
+3. GitHub returns to `/callback`, and the worker exchanges the code for a token.
+4. The popup posts the token to the editor tab through Decap's
+   `authorization:github:success` handshake.
+
+The token is only posted to an origin listed in `ALLOWED_ORIGINS`. The state is
+signed with `OAUTH_STATE_SECRET`, or the client secret when that is not set, so
+the worker needs no database or KV namespace.
+
+To deploy it:
+
+1. Create a GitHub OAuth App. Use the site URL as the homepage and
+   `https://gittutorial-oauth.promised-land.workers.dev/callback` as the
+   authorization callback URL.
+2. Store the credentials as worker secrets:
+
+   ```bash
+   npx wrangler secret put GITHUB_CLIENT_ID --config workers/oauth/wrangler.toml
+   npx wrangler secret put GITHUB_CLIENT_SECRET --config workers/oauth/wrangler.toml
+   npx wrangler secret put OAUTH_STATE_SECRET --config workers/oauth/wrangler.toml
+   ```
+
+3. Check `ALLOWED_ORIGINS` and `GITHUB_SCOPE` in
+   `workers/oauth/wrangler.toml`. The default scope is `repo`; use
+   `public_repo` when every edited repository is public.
+4. Deploy with `npx wrangler deploy --config workers/oauth/wrangler.toml` and
+   open `/admin/` on the deployed site.
+
+The worker is covered by tests with mocked GitHub responses. The live OAuth
+round trip needs the OAuth App credentials and a deployed worker, so that check
+is still pending. For local work, `npx decap-server` bypasses OAuth through
+`local_backend: true`.
+
 ## Architecture
 
 Content is the source of truth, and renderers turn it into output.
@@ -362,6 +404,7 @@ Content is the source of truth, and renderers turn it into output.
 ```
 courses/   content: lessons composed of typed blocks, briefs, objectives, quizzes, scenarios
 visuals/   authored visual sequences and shared visual assets
+workers/   OAuth proxy for the Decap content manager
 shared/    code: renderers and reusable UI components (consume resolved block data)
 site/      Astro project: layout, navigation, pages, theme, build config
 dist/      generated static site (not committed)

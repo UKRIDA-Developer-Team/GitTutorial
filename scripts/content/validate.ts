@@ -2,6 +2,10 @@ import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type {
+  DeckDocument,
+  DeckSlide,
+} from '../../shared/renderers/deck';
+import type {
   Course,
   FlashcardDeck,
   Lesson,
@@ -27,8 +31,10 @@ import {
   VISUAL_ORIGINS,
   VISUAL_STORAGES,
 } from '../../shared/renderers/types';
+import { resolveVisualStates as resolveDeckStates } from '../../shared/renderers/visual-state';
 import { loadFlashcards, loadQuizzes } from './load-assessments';
 import { loadCourses } from './load';
+import { loadDesigns, type DesignDeck } from './load-designs';
 import { allVisualAssets, loadVisuals } from './load-visuals';
 
 export type IssueLevel = 'error' | 'warning';
@@ -48,6 +54,8 @@ export interface ValidationResult {
   flashcards: number;
   visuals: number;
   visualAssets: number;
+  decks: number;
+  designAssets: number;
 }
 
 export interface ValidateOptions {
@@ -57,6 +65,8 @@ export interface ValidateOptions {
   flashcards?: string;
   /** Directory holding `visuals/<course>/<id>.yaml` and `visuals/assets/`. */
   visuals?: string;
+  /** Directory holding `designs/<course>/<id>.json` and `designs/assets/`. */
+  designs?: string;
 }
 
 const COURSE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -85,10 +95,12 @@ export function validateContent(
   const flashcardRoot =
     options.flashcards ?? process.env.FLASHCARD_DIR ?? join(dirname(root), 'flashcards');
   const visualRoot = options.visuals ?? process.env.VISUAL_DIR ?? join(dirname(root), 'visuals');
+  const designRoot = options.designs ?? process.env.DESIGN_DIR ?? join(dirname(root), 'designs');
   const quizzes = loadQuizzes(quizRoot);
   const flashcards = loadFlashcards(flashcardRoot);
   const visuals = loadVisuals(visualRoot);
   const visualAssets = allVisualAssets(visualRoot);
+  const designs = loadDesigns(designRoot);
 
   let lessons = 0;
   let blocks = 0;
@@ -120,6 +132,28 @@ export function validateContent(
     validateVisual(visual, courseMap, assetIds, issues);
   }
 
+  for (const issue of designs.issues) {
+    issues.push(error('design-parse', issue));
+  }
+
+  const designAssetIds = validateVisualAssets(designs.assets, designRoot, issues, 'design asset');
+  const allAssetIds = new Set([...assetIds, ...designAssetIds]);
+
+  for (const id of designAssetIds) {
+    if (assetIds.has(id)) {
+      issues.push(
+        error(
+          'design-asset-duplicate',
+          `design asset "${id}" also exists in visuals/assets; asset IDs must be unique`,
+        ),
+      );
+    }
+  }
+
+  for (const deck of designs.decks) {
+    validateDesignDeck(deck, courseMap, allAssetIds, issues);
+  }
+
   return {
     issues,
     courses: courses.length,
@@ -129,6 +163,8 @@ export function validateContent(
     flashcards: flashcards.length,
     visuals: visuals.length,
     visualAssets: visualAssets.length,
+    decks: designs.decks.length,
+    designAssets: designs.assets.length,
   };
 }
 
@@ -280,11 +316,12 @@ function validateVisualAssets(
   assets: VisualAsset[],
   root: string,
   issues: Issue[],
+  label = 'visual asset',
 ): Set<string> {
   const ids = new Set<string>();
 
   for (const asset of assets) {
-    const where = `visual asset ${asset.id || '(no id)'}`;
+    const where = `${label} ${asset.id || '(no id)'}`;
 
     if (!BLOCK_ID.test(asset.id)) {
       issues.push(error('visual-asset-id', `${where}: asset ID must be lowercase kebab-case`));
@@ -321,10 +358,19 @@ function validateVisualAssets(
     if (asset.kind === 'image') {
       if (!asset.file) {
         issues.push(error('visual-asset-file', `${where}: image assets need a file`));
-      } else if (!existsSync(join(root, 'assets', asset.id, asset.file))) {
-        issues.push(
-          error('visual-asset-missing', `${where}: file "assets/${asset.id}/${asset.file}" does not exist`),
-        );
+      } else {
+        const filePath = asset.flat
+          ? join(root, 'assets', asset.file)
+          : join(root, 'assets', asset.id, asset.file);
+
+        if (!existsSync(filePath)) {
+          issues.push(
+            error(
+              'visual-asset-missing',
+              `${where}: file "assets/${asset.flat ? '' : `${asset.id}/`}${asset.file}" does not exist`,
+            ),
+          );
+        }
       }
     }
   }
@@ -723,6 +769,288 @@ function validateResolvedState(
   }
 }
 
+function validateDesignDeck(
+  entry: DesignDeck,
+  courses: Map<string, Course>,
+  assetIds: Set<string>,
+  issues: Issue[],
+): void {
+  const doc = entry.document;
+  const where = `deck ${doc.course}/${doc.id || '(no id)'}`;
+
+  if (!BLOCK_ID.test(doc.id)) {
+    issues.push(error('deck-id', `${where}: deck ID must be lowercase kebab-case`));
+  }
+
+  if (!doc.title.trim()) {
+    issues.push(error('deck-title', `${where}: needs a title`));
+  }
+
+  const course = courses.get(doc.course);
+
+  if (!course) {
+    issues.push(error('deck-course', `${where}: course "${doc.course}" does not exist`));
+    return;
+  }
+
+  if (course.lessons.some((lesson) => lesson.folder === doc.id)) {
+    issues.push(
+      error(
+        'deck-route-collision',
+        `${where}: the ID matches a lesson folder; decks and lesson decks share a route`,
+      ),
+    );
+  }
+
+  const fileName = entry.file.split('/').pop()?.replace(/\.json$/i, '');
+
+  if (fileName !== doc.id) {
+    issues.push(
+      warning(
+        'deck-file-name',
+        `designs/${entry.file}: file name "${fileName}" does not match deck ID "${doc.id}"`,
+      ),
+    );
+  }
+
+  if (doc.slides.length === 0) {
+    issues.push(error('deck-empty', `${where}: has no slides`));
+  }
+
+  const states = validateDeckStates(entry, issues);
+  const slideIds = new Set<string>();
+
+  for (const slide of doc.slides) {
+    validateDesignSlide(entry, course, slide, slideIds, states, assetIds, issues);
+  }
+}
+
+function validateDeckStates(entry: DesignDeck, issues: Issue[]): Map<string, ResolvedState> {
+  const doc = entry.document;
+  const where = `deck ${doc.course}/${doc.id}`;
+  const states = doc.states ?? [];
+  const byId = new Map<string, VisualState>();
+
+  for (const state of states) {
+    if (!BLOCK_ID.test(state.id)) {
+      issues.push(error('deck-state-id', `${where}: state ID "${state.id}" must be lowercase kebab-case`));
+    }
+
+    if (byId.has(state.id)) {
+      issues.push(error('deck-state-duplicate', `${where}: state "${state.id}" is defined twice`));
+    }
+    byId.set(state.id, state);
+  }
+
+  for (const state of states) {
+    if (state.extends && !byId.has(state.extends)) {
+      issues.push(
+        error(
+          'deck-state-missing',
+          `${where}: state "${state.id}" extends unknown state "${state.extends}"`,
+        ),
+      );
+    }
+  }
+
+  const visiting = new Set<string>();
+  const visited = new Set<string>();
+
+  const visit = (id: string): void => {
+    if (visited.has(id)) {
+      return;
+    }
+
+    if (visiting.has(id)) {
+      issues.push(error('deck-state-cycle', `${where}: state inheritance contains a cycle at "${id}"`));
+      return;
+    }
+
+    visiting.add(id);
+    const parent = byId.get(id)?.extends;
+    if (parent) {
+      visit(parent);
+    }
+    visiting.delete(id);
+    visited.add(id);
+  };
+
+  for (const state of states) {
+    visit(state.id);
+  }
+
+  const resolved = resolveDeckStates(states);
+  for (const [id, state] of resolved) {
+    validateDeckStateRefs(where, id, state, issues);
+  }
+
+  return resolved;
+}
+
+function validateDeckStateRefs(
+  where: string,
+  id: string,
+  state: ResolvedState,
+  issues: Issue[],
+): void {
+  const label = `${where} state ${id}`;
+  const commits = new Map<string, VisualCommit>();
+
+  for (const commit of state.commits) {
+    if (!BLOCK_ID.test(commit.id)) {
+      issues.push(error('deck-commit-id', `${label}: commit "${commit.id}" must be lowercase kebab-case`));
+    }
+
+    if (commits.has(commit.id)) {
+      issues.push(error('deck-commit-duplicate', `${label}: commit "${commit.id}" is defined twice`));
+    }
+    commits.set(commit.id, commit);
+  }
+
+  for (const commit of state.commits) {
+    for (const parent of commit.parents) {
+      if (!commits.has(parent)) {
+        issues.push(
+          error('deck-commit-parent', `${label}: commit "${commit.id}" parents unknown commit "${parent}"`),
+        );
+      }
+    }
+  }
+
+  const branchNames = new Set<string>();
+  const tagNames = new Set<string>();
+
+  for (const branch of state.branches) {
+    if (!branch.name.trim() || !branch.at.trim()) {
+      issues.push(error('deck-ref-empty', `${label}: branch refs need a name and a commit`));
+    }
+    if (branchNames.has(branch.name) || tagNames.has(branch.name)) {
+      issues.push(error('deck-ref-duplicate', `${label}: ref "${branch.name}" is defined twice`));
+    }
+    branchNames.add(branch.name);
+    if (!commits.has(branch.at)) {
+      issues.push(
+        error('deck-ref-target', `${label}: branch "${branch.name}" points at unknown commit "${branch.at}"`),
+      );
+    }
+  }
+
+  for (const tag of state.tags) {
+    if (!tag.name.trim() || !tag.at.trim()) {
+      issues.push(error('deck-ref-empty', `${label}: tag refs need a name and a commit`));
+    }
+    if (tagNames.has(tag.name) || branchNames.has(tag.name)) {
+      issues.push(error('deck-ref-duplicate', `${label}: ref "${tag.name}" is defined twice`));
+    }
+    tagNames.add(tag.name);
+    if (!commits.has(tag.at)) {
+      issues.push(
+        error('deck-ref-target', `${label}: tag "${tag.name}" points at unknown commit "${tag.at}"`),
+      );
+    }
+  }
+
+  if (!state.head) {
+    issues.push(warning('deck-head-missing', `${label}: has no head label`));
+  } else if (!branchNames.has(state.head) && !commits.has(state.head)) {
+    issues.push(
+      error('deck-head-unknown', `${label}: head "${state.head}" is neither a branch name nor a commit ID`),
+    );
+  }
+}
+
+function validateDesignSlide(
+  entry: DesignDeck,
+  course: Course,
+  slide: DeckSlide,
+  slideIds: Set<string>,
+  states: Map<string, ResolvedState>,
+  assetIds: Set<string>,
+  issues: Issue[],
+): void {
+  const doc = entry.document;
+  const where = `deck ${doc.course}/${doc.id} slide ${slide.id || '(no id)'}`;
+
+  if (!BLOCK_ID.test(slide.id)) {
+    issues.push(error('deck-slide-id', `${where}: slide ID must be lowercase kebab-case`));
+  }
+
+  if (slideIds.has(slide.id)) {
+    issues.push(error('deck-slide-duplicate', `${where}: slide ID is used twice`));
+  }
+  slideIds.add(slide.id);
+
+  if (!slide.caption.trim()) {
+    issues.push(error('deck-slide-caption', `${where}: needs a caption`));
+  }
+
+  if (slide.lesson && !course.lessons.some((lesson) => lesson.folder === slide.lesson)) {
+    issues.push(
+      error('deck-slide-lesson', `${where}: lesson "${slide.lesson}" does not exist`),
+    );
+  }
+
+  for (const [index, element] of slide.stage.entries()) {
+    validateDesignElement(element, states, assetIds, `${where} element ${index + 1}`, issues);
+  }
+}
+
+function validateDesignElement(
+  element: VisualElement,
+  states: Map<string, ResolvedState>,
+  assetIds: Set<string>,
+  where: string,
+  issues: Issue[],
+): void {
+  if (!VISUAL_ELEMENT_TYPES.includes(element.type)) {
+    issues.push(error('deck-element-type', `${where}: unknown element type "${element.type}"`));
+    return;
+  }
+
+  if (element.type === 'text') {
+    if (!element.text || !element.text.trim()) {
+      issues.push(error('deck-element-text', `${where}: text element needs text`));
+    }
+    return;
+  }
+
+  if (element.type === 'image') {
+    if (!element.asset) {
+      issues.push(error('deck-element-asset', `${where}: image element needs an asset`));
+    } else if (!assetIds.has(element.asset)) {
+      issues.push(error('deck-element-asset-unknown', `${where}: asset "${element.asset}" does not exist`));
+    }
+    return;
+  }
+
+  if (!element.state) {
+    issues.push(error('deck-element-state', `${where}: graph element needs a state`));
+    return;
+  }
+
+  const state = states.get(element.state);
+
+  if (!state) {
+    issues.push(error('deck-element-state-unknown', `${where}: state "${element.state}" does not exist`));
+    return;
+  }
+
+  const refs = new Set([
+    'head',
+    ...state.commits.map((commit) => commit.id),
+    ...state.branches.map((branch) => branch.name),
+    ...state.tags.map((tag) => tag.name),
+  ]);
+
+  for (const focus of element.focus ?? []) {
+    if (!refs.has(focus)) {
+      issues.push(
+        error('deck-element-focus-unknown', `${where}: focus "${focus}" is not in state "${element.state}"`),
+      );
+    }
+  }
+}
+
 function validateQuiz(quiz: Quiz, courses: Map<string, Course>, issues: Issue[]): void {
   const where = `quiz ${quiz.course}/${quiz.id}`;
   const course = courses.get(quiz.course);
@@ -1046,6 +1374,7 @@ if (isCli) {
   console.log(
     `content valid: ${result.courses} course(s), ${result.lessons} lesson(s), ${result.blocks} block(s), ` +
       `${result.quizzes} quiz(zes), ${result.flashcards} deck(s), ` +
-      `${result.visuals} visual(s), ${result.visualAssets} visual asset(s)`,
+      `${result.visuals} visual(s), ${result.visualAssets} visual asset(s), ` +
+      `${result.decks} authored deck(s), ${result.designAssets} design asset(s)`,
   );
 }

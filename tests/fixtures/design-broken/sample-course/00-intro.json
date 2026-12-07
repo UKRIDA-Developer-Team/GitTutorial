@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "id": "00-intro",
+  "course": "sample-course",
+  "kind": "deck",
+  "title": "Lesson ID collision",
+  "slides": [{ "id": "one", "caption": "One", "stage": [] }]
+}

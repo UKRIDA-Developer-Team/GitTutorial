@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "astro dev --root site",
     "dev:dynamic": "DEPLOY_TARGET=dynamic astro dev --root site",
-    "content:build": "tsx scripts/content/build-manifest.ts && tsx scripts/content/copy-media.ts && tsx scripts/content/copy-visuals.ts",
+    "content:build": "tsx scripts/content/build-manifest.ts && tsx scripts/content/copy-media.ts && tsx scripts/content/copy-visuals.ts && tsx scripts/content/copy-designs.ts",
     "content:watch": "tsx scripts/content/watch.ts",
     "wiki:build": "tsx scripts/wiki/export.ts",
     "validate": "tsx scripts/content/validate.ts",

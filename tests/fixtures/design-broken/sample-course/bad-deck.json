@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "Bad_Deck",
+  "course": "sample-course",
+  "kind": "deck",
+  "title": "Bad deck",
+  "slides": [
+    {
+      "id": "Bad Slide",
+      "caption": "",
+      "lesson": "99-missing",
+      "stage": [
+        { "type": "video" },
+        { "type": "text" },
+        { "type": "image" },
+        { "type": "image", "asset": "missing" },
+        { "type": "graph" },
+        { "type": "graph", "state": "missing" }
+      ]
+    },
+    { "id": "Bad Slide", "caption": "Two", "stage": [] }
+  ],
+  "states": [
+    {
+      "id": "one",
+      "extends": "nope",
+      "commits": [
+        { "id": "c1", "parents": ["c0"] },
+        { "id": "c1", "parents": [] }
+      ],
+      "branches": [
+        { "name": "main", "at": "c9" },
+        { "name": "main", "at": "c1" }
+      ],
+      "tags": [{ "name": "main", "at": "c1" }],
+      "head": "ghost"
+    },
+    { "id": "one", "extends": "two", "head": "main" },
+    { "id": "two", "extends": "one", "head": "main" }
+  ]
+}

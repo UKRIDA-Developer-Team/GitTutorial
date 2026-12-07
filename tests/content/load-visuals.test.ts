@@ -60,6 +60,7 @@ describe('loadVisualAssets', () => {
         file: 'kitchen.svg',
         origin: 'authored',
         storage: 'repo',
+        source: 'visuals',
         credit: 'Test fixture',
       },
     ]);

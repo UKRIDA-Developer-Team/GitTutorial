@@ -37,6 +37,7 @@ wiki-export/
 site/src/generated/
 site/public/media/
 site/public/visuals/
+site/public/designs/
 
 # Cloudflare local state and secrets
 .wrangler/

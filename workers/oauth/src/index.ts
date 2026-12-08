@@ -36,8 +36,10 @@ const SECURITY_HEADERS = {
 /**
  * GitHub OAuth proxy for Decap CMS.
  *
- * `/auth` redirects to GitHub; `/callback` exchanges the code and returns the
- * token to the CMS tab through the postMessage handshake Decap expects.
+ * `/auth` redirects to GitHub; `/callback` exchanges the code for a token.
+ * When `/auth` received a signed-in return address, `/callback` redirects the
+ * browser back to the content manager with the token in the URL fragment.
+ * Otherwise it keeps the popup postMessage handshake Decap expects.
  */
 export async function handleRequest(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
@@ -91,7 +93,20 @@ async function handleAuth(url: URL, config: Config): Promise<Response> {
   }
 
   const requestedScope = parseScope(url.searchParams.get('scope'));
-  const state = await createState(config.stateSecret);
+  const returnTo = parseReturnTo(url.searchParams.get('return'), config.allowedOrigins);
+
+  if (url.searchParams.has('return') && !returnTo) {
+    return html(
+      renderResultPage({
+        error:
+          'The requested return address is not allowed by this OAuth proxy. Start again from the content manager.',
+        allowedOrigins: config.allowedOrigins,
+      }),
+      400,
+    );
+  }
+
+  const state = await createState(config.stateSecret, { returnTo: returnTo ?? undefined });
   const location = buildAuthorizeUrl({
     clientId: config.clientId,
     redirectUri: `${url.origin}/callback`,
@@ -99,52 +114,42 @@ async function handleAuth(url: URL, config: Config): Promise<Response> {
     scope: requestedScope ?? config.scope,
   });
 
-  return new Response(null, {
-    status: 302,
-    headers: {
-      Location: location,
-      ...SECURITY_HEADERS,
-    },
-  });
+  return redirect(location);
 }
 
 async function handleCallback(url: URL, config: Config): Promise<Response> {
+  const state = url.searchParams.get('state');
+  const verification = await verifyState(state, config.stateSecret);
+
+  if (!verification.valid) {
+    return signInError(
+      'The sign-in session expired or was tampered with. Start again from the content manager.',
+      undefined,
+      config.allowedOrigins,
+    );
+  }
+
+  const returnTo = verification.returnTo
+    ? (parseReturnTo(verification.returnTo, config.allowedOrigins) ?? undefined)
+    : undefined;
   const failure = url.searchParams.get('error');
 
   if (failure) {
     const description = url.searchParams.get('error_description') ?? failure;
-    return html(
-      renderResultPage({
-        error: `GitHub sign-in did not complete: ${description}`,
-        allowedOrigins: config.allowedOrigins,
-      }),
-      400,
-    );
-  }
-
-  const state = url.searchParams.get('state');
-  const validState = await verifyState(state, config.stateSecret);
-
-  if (!validState) {
-    return html(
-      renderResultPage({
-        error:
-          'The sign-in session expired or was tampered with. Close this window, then start again from the content manager.',
-        allowedOrigins: config.allowedOrigins,
-      }),
-      400,
+    return signInError(
+      `GitHub sign-in did not complete: ${description}`,
+      returnTo,
+      config.allowedOrigins,
     );
   }
 
   const code = url.searchParams.get('code');
 
   if (!code) {
-    return html(
-      renderResultPage({
-        error: 'GitHub did not return a login code. Close this window and try again.',
-        allowedOrigins: config.allowedOrigins,
-      }),
-      400,
+    return signInError(
+      'GitHub did not return a login code. Start again from the content manager.',
+      returnTo,
+      config.allowedOrigins,
     );
   }
 
@@ -156,6 +161,10 @@ async function handleCallback(url: URL, config: Config): Promise<Response> {
       redirectUri: `${url.origin}/callback`,
     });
 
+    if (returnTo) {
+      return redirect(`${returnTo}#oauth_token=${encodeURIComponent(token)}`);
+    }
+
     return html(
       renderResultPage({ token, allowedOrigins: config.allowedOrigins }),
     );
@@ -163,11 +172,65 @@ async function handleCallback(url: URL, config: Config): Promise<Response> {
     const message =
       error instanceof Error ? error.message : 'GitHub sign-in failed for an unknown reason.';
 
-    return html(
-      renderResultPage({ error: message, allowedOrigins: config.allowedOrigins }),
-      502,
-    );
+    return signInError(message, returnTo, config.allowedOrigins, 502);
   }
+}
+
+/**
+ * Only an origin from `ALLOWED_ORIGINS` may receive the token. The path is
+ * restricted to the content manager so a valid origin cannot be used as an
+ * open redirect.
+ */
+function parseReturnTo(value: string | null, allowedOrigins: string[]): string | null {
+  if (!value) {
+    return null;
+  }
+
+  let url: URL;
+
+  try {
+    url = new URL(value);
+  } catch {
+    return null;
+  }
+
+  if (url.username || url.password || !allowedOrigins.includes(url.origin)) {
+    return null;
+  }
+
+  const path = url.pathname;
+
+  if (!(path.endsWith('/admin/') || path === '/admin' || path.endsWith('/admin/index.html'))) {
+    return null;
+  }
+
+  url.hash = '';
+  url.search = '';
+
+  return url.toString();
+}
+
+function redirect(location: string): Response {
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: location,
+      ...SECURITY_HEADERS,
+    },
+  });
+}
+
+function signInError(
+  message: string,
+  returnTo: string | undefined,
+  allowedOrigins: string[],
+  status = 400,
+): Response {
+  if (returnTo) {
+    return redirect(`${returnTo}#oauth_error=${encodeURIComponent(message)}`);
+  }
+
+  return html(renderResultPage({ error: message, allowedOrigins }), status);
 }
 
 function readConfig(env: Env): Config {

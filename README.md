@@ -409,21 +409,33 @@ exchange is a Cloudflare Worker in `workers/oauth/`.
 
 The login round trip is:
 
-1. `/admin/` opens `/auth?provider=github&site_id=...` in a popup.
-2. The worker redirects to GitHub with a signed, short-lived `state` value.
-3. GitHub returns to `/callback`, and the worker exchanges the code for a token.
-4. The popup posts the token to the editor tab through Decap's
-   `authorization:github:success` handshake.
+1. `/admin/` loads `oauth-bootstrap.js` before Decap.
+2. When Decap opens `/auth?provider=github&site_id=...`, the bootstrap replaces
+   the popup with a full-tab redirect and adds a `return` address.
+3. The worker validates the return address against `ALLOWED_ORIGINS`, signs it
+   into the short-lived `state`, and redirects to GitHub.
+4. GitHub returns to `/callback`, and the worker exchanges the code for a token.
+5. The worker redirects to the signed return address with the token in the URL
+   fragment.
+6. The bootstrap stores the token under Decap's `decap-cms-user` key, removes
+   the fragment, and Decap restores the session.
 
-The token is only posted to an origin listed in `ALLOWED_ORIGINS`. The state is
-signed with `OAUTH_STATE_SECRET`, or the client secret when that is not set, so
-the worker needs no database or KV namespace.
+The fragment is never sent to a server, so the token does not appear in
+Cloudflare or GitHub Pages logs. The worker only redirects to an origin in
+`ALLOWED_ORIGINS`, and only to a path under `/admin/`. Requests without a
+`return` address keep Decap's original popup handshake, so an older cached
+admin page still works.
+
+The state is signed with `OAUTH_STATE_SECRET`, or the client secret when that is
+not set, so the worker needs no database or KV namespace.
 
 To deploy it:
 
 1. Create a GitHub OAuth App. Use the site URL as the homepage and
    `https://gittutorial-oauth.promised-land.workers.dev/callback` as the
-   authorization callback URL.
+   authorization callback URL. The homepage URL is only a link on GitHub's
+   consent screen; the same app and worker serve the development, production,
+   Pages, and localhost origins, so production does not need a second app.
 2. Store the credentials as worker secrets:
 
    ```bash
@@ -438,10 +450,11 @@ To deploy it:
 4. Deploy with `npx wrangler deploy --config workers/oauth/wrangler.toml` and
    open `/admin/` on the deployed site.
 
-The worker is covered by tests with mocked GitHub responses. The live OAuth
-round trip needs the OAuth App credentials and a deployed worker, so that check
-is still pending. For local work, `npx decap-server` bypasses OAuth through
-`local_backend: true`.
+The worker is covered by tests with mocked GitHub responses. After changing the
+worker, redeploy it with
+`npx wrangler deploy --config workers/oauth/wrangler.toml`; the site deploy only
+ships the admin bootstrap. For local work, `npx decap-server` bypasses OAuth
+through `local_backend: true`.
 
 ## Architecture
 

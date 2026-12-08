@@ -1,0 +1,38 @@
+title: Review and Merge at Scale
+lesson: 18-review-and-merge-at-scale
+
+cards:
+  - id: merge-gates
+    objective: git.review.policy
+    front: What gates must a pull request pass before it reaches a protected base branch?
+    back: Required review, required checks, and the merge queue, all evaluated against the current base. A failure at any gate sends the pull request back to the author.
+
+  - id: rules-are-not-suggestions
+    objective: git.review.policy
+    front: A reviewer approved and the checks are green. Can the platform still block the merge?
+    back: Yes. Every applicable rule must be satisfied, including a required code-owner review, an up-to-date branch, or a merge queue. Administrators may have a bypass, but using it skips the agreed safety.
+
+  - id: codeowners-purpose
+    objective: git.review.codeowners
+    front: What does a CODEOWNERS file do?
+    back: It maps paths to users or teams so a pull request touching those paths requests their review. It grants no permission and blocks nothing by itself.
+
+  - id: merge-queue-problem
+    objective: git.review.queue
+    front: What problem does a merge queue solve?
+    back: It tests the combination that will actually land, one pull request at a time against the latest base and the ones ahead of it, so changes that pass alone cannot break the base when combined.
+
+  - id: choosing-a-strategy
+    objective: git.review.strategy
+    front: Which merge strategy keeps the base linear and preserves individual commits?
+    back: A rebase merge replays the commits with no merge commit. A squash collapses them into one commit, and a merge commit records the integration as a second parent.
+
+  - id: inspect-the-rules
+    objective: git.review.policy
+    front: Which command shows the rules that apply to main?
+    back: gh ruleset check main
+
+  - id: read-the-merge-state
+    objective: git.review.scale
+    front: Which command reports reviewDecision, mergeStateStatus, and mergeable for a pull request?
+    back: gh pr view --json reviewDecision,mergeStateStatus,mergeable

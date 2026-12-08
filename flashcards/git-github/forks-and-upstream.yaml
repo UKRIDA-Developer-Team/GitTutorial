@@ -1,0 +1,33 @@
+title: Forks and Upstream
+lesson: 16-forks-and-upstream
+
+cards:
+  - id: fork-definition-and-choice
+    objective: git.fork.choose
+    front: What is a fork, and when do you use one instead of a branch?
+    back: A fork is your own server-side copy of someone else's repository. Use one when you lack write access to the source, when a public project accepts outside contributions, or when you need an independent copy; use a branch when the work belongs in the same repository.
+
+  - id: fork-and-clone-command
+    objective: git.fork.setup
+    front: Which command forks a repository under your account and clones it with both remotes set up?
+    back: gh repo fork OWNER/REPO --clone
+
+  - id: two-remotes
+    objective: git.fork.setup
+    front: What do origin and upstream point at in a fork clone?
+    back: origin is your fork, where you push, and upstream is the source repository, where you may have no write access at all.
+
+  - id: sync-the-fork
+    objective: git.fork.sync
+    front: You run gh repo sync. What still needs to happen in your local clone?
+    back: gh repo sync updates the fork on GitHub. Switch to your local main and pull from origin, or the clone stays where it was.
+
+  - id: force-sync-risk
+    objective: git.fork.sync
+    front: What does gh repo sync --force do, and when is it dangerous?
+    back: It hard resets the fork branch to match the source, discarding fork commits that are not in the source. Do not use it on a branch you need, including the head branch of an open pull request.
+
+  - id: pull-request-from-fork
+    objective: git.fork.contribute
+    front: How do you open a pull request from a fork to its upstream with gh?
+    back: Run gh pr create --repo OWNER/REPO --base main --head USER:BRANCH. --repo and --base select the upstream repository and branch, and --head names your fork's branch.

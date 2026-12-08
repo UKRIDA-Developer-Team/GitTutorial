@@ -1,0 +1,78 @@
+title: Review and Merge at Scale
+lesson: 18-review-and-merge-at-scale
+mode: practice
+
+questions:
+  - id: up-to-date-rule-gap
+    type: multiple-choice
+    objective: git.review.policy
+    prompt: What problem does a ruleset rule that requires a branch to be up to date before merging solve?
+    options:
+      - A pull request can pass against an old base while the same changes fail against the current base
+      - A pull request can be merged without any description
+      - A reviewer can approve code they did not read
+      - A branch can be merged without the commits being squashed
+    answers: [0]
+    explanation: A check run only tests the base it ran against. Requiring an up-to-date branch makes the author update and rerun checks after the base moves, at the cost of extra work on every base update.
+
+  - id: codeowners-requests-review
+    type: multiple-choice
+    objective: git.review.codeowners
+    prompt: A CODEOWNERS line maps `*.js` to `@frontend-team`. What does that line do?
+    options:
+      - It grants the team write access to JavaScript files
+      - It requests a review from the team when a pull request changes a JavaScript file
+      - It blocks every merge that changes a JavaScript file
+      - It assigns every JavaScript issue to the team
+    answers: [1]
+    explanation: CODEOWNERS only produces a review request. The block comes from a branch protection rule or ruleset that requires review from code owners, and owners need write access before GitHub can request them.
+
+  - id: queue-tests-the-combination
+    type: multiple-choice
+    objective: git.review.queue
+    prompt: What does a merge queue test before a pull request lands?
+    options:
+      - Each pull request alone against the branch it started from
+      - A temporary merge of the pull request with the latest base and the pull requests ahead of it
+      - The fork's default branch after a sync
+      - Every open pull request together on the reviewer's machine
+    answers: [1]
+    explanation: The queue serializes merges and runs the required checks on the combination that will actually land. Two pull requests can each pass alone and still break the base when combined.
+
+  - id: green-checks-are-not-permission
+    type: true-false
+    objective: git.review.scale
+    prompt: A green run of the required checks means the pull request is allowed to merge.
+    answer: false
+    explanation: Checks prove only what they were written to prove. Policy can still require an approval, a code-owner review, an up-to-date branch, or a queue pass, and a draft cannot merge at all.
+
+  - id: rebase-merge-keeps-commits
+    type: short-answer
+    objective: git.review.strategy
+    prompt: Which merge strategy replays the branch's commits onto the base, keeps history linear, and adds no merge commit?
+    accept:
+      - rebase
+      - rebase merge
+      - a rebase merge
+      - rebase merge strategy
+    explanation: A rebase merge preserves the individual commits without a merge commit, but it rewrites them. A squash collapses the branch into one commit, and a merge commit records the integration as a second parent.
+
+  - id: read-the-review-decision
+    type: fill-blank
+    objective: git.review.scale
+    prompt: When gh pr view --json reviewDecision reports {{1}}, an approval is still needed before the pull request can merge.
+    blanks:
+      - accept: [REVIEW_REQUIRED, REVIEW REQUIRED]
+    explanation: reviewDecision reports whether review is required or approved. mergeStateStatus separately reports whether the pull request is clean, blocked, behind, or unstable.
+
+  - id: diagnose-a-blocked-merge
+    type: short-essay
+    objective: git.review.scale
+    prompt: A pull request's required checks are green and gh pr view reports mergeable as MERGEABLE, yet the merge button is disabled. How would you find the missing gate, what are two possible causes, and why does a green check alone not permit a merge?
+    model: MERGEABLE only means Git can combine the branches without a conflict, so policy can still block the merge. Read the state with gh pr view --json reviewDecision,mergeStateStatus,mergeable and list the rules with gh ruleset check main, then fix the gate they name. Likely causes include a missing or stale approval, a code-owner review that never arrived, a draft pull request, a branch behind the base, or a queue rejection; an administrator bypass is not a diagnosis.
+    rubric:
+      - Explains that mergeable only means there is no conflict, while policy can still block
+      - Names the commands that report review state and the applicable rules
+      - Gives at least two concrete blocking causes and says to fix that gate rather than bypass it
+    minWords: 30
+    explanation: mergeStateStatus names the state, reviewDecision names a missing review, and the ruleset lists the checks and reviews the base requires. Fix the gate that is actually missing.

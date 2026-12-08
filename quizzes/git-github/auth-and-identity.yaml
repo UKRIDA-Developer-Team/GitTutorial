@@ -1,0 +1,76 @@
+title: Authentication and Identity
+lesson: 15-auth-and-identity
+mode: practice
+
+questions:
+  - id: commit-identity-vs-authentication
+    type: multiple-choice
+    objective: git.auth.identity
+    prompt: How do commit identity and authentication differ?
+    options:
+      - Commit identity is the credential that proves your account, and authentication is the author label in history
+      - Commit identity is the author name and email written into a commit, and authentication is the credential that proves which account is acting
+      - Both come from user.email, so one setting controls the author and the push
+      - Commit identity is checked by GitHub before a push, and authentication is only a local label
+    answers: [1]
+    explanation: Git writes user.name and user.email into each commit as the author and does not verify them. Authentication is the token, SSH key, or credential helper that proves which account is talking to the remote.
+
+  - id: https-password-position
+    type: multiple-choice
+    objective: git.auth.https
+    prompt: GitHub no longer accepts an account password for Git operations over HTTPS. What goes in the password position instead?
+    options:
+      - Your GitHub password, typed twice for confirmation
+      - A personal access token, or a credential helper that supplies one
+      - The private half of an SSH key pair
+      - The hash of your latest commit
+    answers: [1]
+    explanation: An HTTPS remote asks for a username and password, but the password position takes a personal access token. A credential helper can store that token and supply it for you.
+
+  - id: ssh-public-key-is-uploaded
+    type: multiple-choice
+    objective: git.auth.ssh
+    prompt: When you authenticate with an SSH key pair, which file is added to your GitHub account?
+    options:
+      - The private key, so GitHub can decrypt the connection
+      - The public key, the file ending in .pub
+      - The passphrase that unlocks the key
+      - The comment you passed to ssh-keygen
+    answers: [1]
+    explanation: The private key never leaves your machine, and Git proves you hold it without sending it. The public key goes to GitHub; the comment is only a label and the passphrase only protects the private key at rest.
+
+  - id: what-setup-git-does
+    type: multiple-choice
+    objective: git.auth.gh
+    prompt: What does gh auth setup-git do?
+    options:
+      - Signs you in again and stores a new token
+      - Configures Git to use gh as its credential helper for authenticated GitHub hosts
+      - Sets user.name and user.email for the current repository
+      - Uploads your SSH public key to GitHub
+    answers: [1]
+    explanation: setup-git is the bridge between the two tools, so git push and gh pr create use the same account. It does not sign in, set the commit author, or touch SSH keys.
+
+  - id: gh-working-does-not-mean-git-works
+    type: true-false
+    objective: git.auth.troubleshoot
+    prompt: If gh commands work, then git push must be using the same credential.
+    answer: false
+    explanation: gh reads its own stored token, while Git reads the credential helper configured for the remote's protocol. The helper can still hold a token for an old account, so the two tools disagree.
+
+  - id: token-in-password-slot
+    type: fill-blank
+    objective: git.auth.https
+    prompt: Over HTTPS, GitHub no longer accepts an account {{1}} for Git operations, so the password position takes a personal access token.
+    blanks:
+      - accept: [password, account password]
+    explanation: The remote still prompts for a username and password, but the second value must be a token. Typing the account password produces an authentication failure.
+
+  - id: fix-a-denied-push
+    type: short-answer
+    objective: git.auth.troubleshoot
+    prompt: A push reports "Permission to team/recipes.git denied to olduser", yet gh pr list still works. Which command tells Git to use the credential that gh already stores?
+    accept:
+      - gh auth setup-git
+      - setup-git
+    explanation: gh auth setup-git configures Git to ask gh for credentials on authenticated hosts. If the stored account itself is wrong, gh auth switch changes the account, and the remote URL may also need updating.

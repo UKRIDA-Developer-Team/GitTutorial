@@ -1,0 +1,72 @@
+title: Remotes are Copies
+lesson: 07-remotes-are-copies
+mode: practice
+
+questions:
+  - id: what-clone-creates
+    type: multiple-choice
+    objective: git.remote.clone
+    prompt: What does git clone create on your machine?
+    options:
+      - A backup that contains every branch, tag, and uncommitted change in the remote repository
+      - A new local repository with the remote's commits and tags, an origin remote, and a local branch that tracks the default branch
+      - A read-only copy that cannot receive new commits
+      - A pull request that compares your work with the remote's default branch
+    answers: [1]
+    explanation: A clone copies recorded history, records the remote as origin, and checks out the default branch as a local branch that tracks its remote-tracking branch. Uncommitted changes and untracked files are not copied.
+
+  - id: remote-add-only-records
+    type: multiple-choice
+    objective: git.remote.manage
+    prompt: What happens when you run git remote add upstream <url>?
+    options:
+      - Git downloads the remote's commits and creates its remote-tracking branches
+      - Git records a name and a URL; the commits arrive when you fetch that remote
+      - Git replaces origin with the new remote
+      - Git deletes the local branches that came from origin
+    answers: [1]
+    explanation: Adding a remote only stores a name and a URL. Run git fetch upstream to download its commits and create its remote-tracking branches.
+
+  - id: remote-tracking-branch-term
+    type: fill-blank
+    objective: git.remote.tracking
+    prompt: "`origin/main` is a {{1}} branch: a local ref that records where `main` was on `origin` at the last fetch."
+    blanks:
+      - accept: [remote-tracking, remote tracking, remote-tracking branch]
+    explanation: A remote-tracking branch is local but not yours to commit to. It moves when you fetch or push, not when you commit.
+
+  - id: push-does-not-send-tags
+    type: true-false
+    objective: git.remote.push
+    prompt: A plain git push sends your tags along with the branch.
+    answer: false
+    explanation: A normal branch push sends commits only. Use git push --tags, or git push --follow-tags for annotated tags reachable from the pushed commits.
+
+  - id: list-remotes-command
+    type: short-answer
+    objective: git.remote.manage
+    prompt: Which command lists your remotes together with their URLs?
+    accept:
+      - git remote -v
+      - remote -v
+      - git remote --verbose
+    explanation: git remote -v prints each remote name next to its fetch and push URLs. Plain git remote lists only the names.
+
+  - id: rejected-push-next-step
+    type: multiple-choice
+    objective: git.remote.diverged
+    prompt: Your push is rejected as non-fast-forward because someone else pushed to the same branch. What is the right next step?
+    options:
+      - Force the push so the remote matches your branch
+      - Fetch, inspect the commits you are missing, integrate them, then push again
+      - Delete the remote branch so the push has nothing to compare against
+      - Re-clone the repository and copy your commits into the new copy by hand
+    answers: [1]
+    explanation: The remote refuses to drop commits it has and you do not. Fetch, inspect with git log HEAD..origin/main, then merge or rebase before pushing.
+
+  - id: fetch-moves-only-tracking-ref
+    type: true-false
+    objective: git.remote.tracking
+    prompt: After git fetch downloads new commits, origin/main moves to them but your local main stays where it was.
+    answer: true
+    explanation: Fetch updates the remote-tracking branch only. Your local branch moves when you merge, rebase, or otherwise integrate the fetched commits.

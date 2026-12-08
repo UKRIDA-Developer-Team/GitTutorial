@@ -1,0 +1,82 @@
+title: Issues and Planning
+lesson: 17-issues-and-planning
+mode: practice
+
+questions:
+  - id: issue-is-platform-metadata
+    type: multiple-choice
+    objective: git.issue.track
+    prompt: What is a GitHub issue?
+    options:
+      - A Git object stored in the repository next to the commits
+      - A tracked conversation on the platform, with a title, description, comments, labels, and an open or closed state
+      - A branch that holds the discussion about a change
+      - A local note that Git reads from your clone
+    answers: [1]
+    explanation: GitHub stores an issue's fields in its database; they are not commits, refs, or files in the repository. Closing the issue changes only its state and leaves the code and history alone.
+
+  - id: read-the-discussion
+    type: multiple-choice
+    objective: git.issue.commands
+    prompt: Which command shows issue 42 together with its comments, without opening a browser?
+    options:
+      - gh issue list 42
+      - gh issue view 42 --comments
+      - gh issue comment 42
+      - gh issue edit 42 --comments
+    answers: [1]
+    explanation: gh issue view prints one issue, and --comments includes the discussion. gh issue list shows many issues, and gh issue comment adds a new comment instead of reading them.
+
+  - id: closing-keyword-in-body
+    type: multiple-choice
+    objective: git.issue.link
+    prompt: Which text in a pull request description closes issue 42 when the pull request merges into the default branch?
+    options:
+      - "Related to #42"
+      - "Closes #42"
+      - "See #42 for background"
+      - "Issue #42"
+    answers: [1]
+    explanation: Closes, Fixes, and Resolves are closing keywords. Related to and See only reference the issue, so the tracker stays open after the merge.
+
+  - id: milestone-is-a-planning-bucket
+    type: multiple-choice
+    objective: git.issue.plan
+    prompt: What does a milestone do?
+    options:
+      - It grants the assignees write access to the repository
+      - It groups issues toward a target such as a release or a sprint, with an optional due date
+      - It closes every issue it contains when the milestone closes
+      - It replaces labels as the only way to categorize an issue
+    answers: [1]
+    explanation: A milestone is a planning bucket for a target. Closing it does not close its issues automatically, and no planning field grants permission or changes code.
+
+  - id: security-reports-are-private
+    type: true-false
+    objective: git.issue.hygiene
+    prompt: You should report a security vulnerability in a public issue so the whole team can follow the discussion.
+    answer: false
+    explanation: A public issue exposes the vulnerability to everyone. Use the repository's security policy or private vulnerability reporting, and keep tokens and personal data out of issues.
+
+  - id: link-a-branch-command
+    type: fill-blank
+    objective: git.issue.link
+    prompt: gh issue {{1}} 42 --name fix-install-command --base main --checkout creates a branch from main, records it as a linked branch for issue 42, and checks it out.
+    blanks:
+      - accept: [develop]
+    explanation: gh issue develop creates and links the branch, but the branch is still an ordinary Git branch. The link itself is platform metadata stored by GitHub.
+
+  - id: avoid-duplicate-issues
+    type: short-answer
+    objective: git.issue.hygiene
+    prompt: What should you do before opening a new issue, so you do not split the discussion or hide the people already working on the problem?
+    accept:
+      - search for an existing issue
+      - search existing issues
+      - search for existing issues
+      - search
+      - look for an existing issue
+      - check for an existing issue
+      - check for duplicates
+      - search for duplicates
+    explanation: Searching first turns up the existing issue, its discussion, and whoever is already assigned. A duplicate splits the conversation and hides that work.

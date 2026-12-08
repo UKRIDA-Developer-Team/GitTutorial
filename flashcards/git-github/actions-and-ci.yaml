@@ -1,0 +1,38 @@
+title: Actions and CI
+lesson: 19-actions-and-ci
+
+cards:
+  - id: workflow-anatomy
+    objective: git.ci.workflow
+    front: What does a GitHub Actions workflow contain?
+    back: A YAML file in .github/workflows/ with a name, one or more triggering events, optional permissions and environment variables, and one or more jobs.
+
+  - id: runner-starts-clean
+    objective: git.ci.workflow
+    front: Why must a workflow check out the repository and install its own dependencies?
+    back: Each job gets a fresh runner with no uncommitted files, local environment variables, or installed tools, so the workflow has to put everything it needs there.
+
+  - id: manual-trigger
+    objective: git.ci.triggers
+    front: Which event adds a manual run button that can accept typed inputs?
+    back: workflow_dispatch. The workflow must exist on the default branch, though a manual run can target another branch with --ref.
+
+  - id: event-filters
+    objective: git.ci.triggers
+    front: What do the branches and paths filters decide?
+    back: Whether a push or pull request qualifies to start the workflow. A narrow filter saves runner time but can skip a check that branch protection expects.
+
+  - id: failed-step-logs
+    objective: git.ci.run
+    front: Which command shows the logs for only the failed steps of a run?
+    back: gh run view --log-failed, which prints the failed steps instead of every job's full log.
+
+  - id: token-permissions
+    objective: git.ci.secrets
+    front: What is GITHUB_TOKEN and how do you limit it?
+    back: A token created for each workflow run, scoped to the repository and expiring when the run ends. The permissions key grants the narrowest scopes the job needs.
+
+  - id: debug-order
+    objective: git.ci.debug
+    front: Where do you start when a workflow fails in CI?
+    back: With the failing job and step, using gh run view and gh run view --log-failed. Then compare the runner's environment, permissions, and secrets with your machine.

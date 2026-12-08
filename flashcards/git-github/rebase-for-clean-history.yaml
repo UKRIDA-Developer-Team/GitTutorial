@@ -1,0 +1,38 @@
+title: Rebase for Clean History
+lesson: 09-rebase-for-clean-history
+
+cards:
+  - id: rebase-definition
+    objective: git.rebase.perform
+    front: What does a rebase do to your branch?
+    back: "It replays the commits unique to your branch onto a new base, so history is linear but every replayed commit has a new hash. Run `git rebase main` while on the branch."
+
+  - id: interactive-rebase
+    objective: git.rebase.interactive
+    front: What does git rebase -i HEAD~3 open?
+    back: A todo list of the last three commits that you can reorder, edit, or change commands on before Git replays them.
+
+  - id: squash-vs-fixup
+    objective: git.rebase.interactive
+    front: How do squash and fixup differ in an interactive rebase?
+    back: Both combine a commit with the previous one. Squash opens an editor for the combined message; fixup discards the commit's message.
+
+  - id: rebase-conflict-steps
+    objective: git.rebase.conflict
+    front: What do you do when a rebase stops on a conflict?
+    back: Edit the file, remove the markers, stage the resolved file, then run `git rebase --continue`. Use --skip to drop the commit or --abort to stop.
+
+  - id: rebase-ours-and-theirs
+    objective: git.rebase.conflict
+    front: During a rebase, which side is "ours"?
+    back: The new base you are rebasing onto. "Theirs" is the commit from your branch being replayed, which is the reverse of a merge.
+
+  - id: recover-with-orig-head
+    objective: git.rebase.recover
+    front: How do you undo a rebase that already finished?
+    back: Run `git reset --hard ORIG_HEAD`, or find the old tip with `git reflog` and reset to that entry. `git rebase --abort` no longer works once the rebase is done.
+
+  - id: when-rebasing-is-safe
+    objective: git.rebase.policy
+    front: When is it safe to rebase?
+    back: On your own unpublished work. Merge shared history or coordinate first, never force-push main or a protected branch, and prefer `--force-with-lease` to `--force`.

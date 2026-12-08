@@ -1,0 +1,38 @@
+title: Pull Requests
+lesson: 08-pull-requests
+
+cards:
+  - id: pull-request-definition
+    objective: git.pr.concept
+    front: What is a pull request?
+    back: A platform conversation about a branch that compares a head branch with a base branch and records review, checks, and the merge.
+
+  - id: pull-requests-not-cloned
+    objective: git.pr.concept
+    front: Does cloning a repository copy its pull requests?
+    back: No. Pull requests, comments, reviews, and checks live on the platform, not in the Git history. Only the commits are cloned.
+
+  - id: open-a-pull-request
+    objective: git.pr.open
+    front: Which command opens a pull request from feature into main?
+    back: "`gh pr create --base main --head feature --title \"...\" --body \"...\"`. The base is the destination and the head holds the work."
+
+  - id: draft-pull-request
+    objective: git.pr.open
+    front: What is a draft pull request good for?
+    back: It is visible but marked not ready for review. It still runs checks and accepts comments, which suits early feedback.
+
+  - id: update-a-pull-request
+    objective: git.pr.review
+    front: How do you update a pull request with new code?
+    back: Commit and push to the head branch. The pull request tracks that branch, so the diff, commits, and checks update with no separate command.
+
+  - id: checks-and-merge-gate
+    objective: git.pr.checks
+    front: What does a failing check do to a pull request?
+    back: It marks the job as failed, and branch protection can block the merge until the check passes. `gh pr checks` shows the state.
+
+  - id: merge-strategies
+    objective: git.pr.merge
+    front: How do a merge commit, a squash, and a rebase differ when merging a pull request?
+    back: A merge commit preserves the branch as a second parent, a squash puts the combined changes in one commit on the base, and a rebase replays the branch's commits onto the base without a merge commit.

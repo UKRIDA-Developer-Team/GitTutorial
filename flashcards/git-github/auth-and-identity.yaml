@@ -1,0 +1,38 @@
+title: Authentication and Identity
+lesson: 15-auth-and-identity
+
+cards:
+  - id: commit-identity
+    objective: git.auth.identity
+    front: What is commit identity, and does Git verify it?
+    back: Git writes the author name and email from user.name and user.email into each new commit. Nothing verifies them, so anyone can set any value.
+
+  - id: identity-versus-auth
+    objective: git.auth.identity
+    front: What does authentication prove that a commit identity does not?
+    back: Authentication proves which account is acting, using a token, an SSH key, or a credential helper. A commit author is only a label in history, and neither one grants permission by itself.
+
+  - id: https-credential
+    objective: git.auth.https
+    front: What does GitHub accept in the password position for Git over HTTPS?
+    back: A personal access token, supplied by you or by a credential helper. An account password is no longer accepted.
+
+  - id: credential-helper-role
+    objective: git.auth.https
+    front: What does a credential helper do?
+    back: It stores the token in the operating system's keychain or a protected file and supplies it, so you do not type it for every push. Keep the token out of the remote URL.
+
+  - id: ssh-key-pair
+    objective: git.auth.ssh
+    front: In SSH authentication, which key stays local and which is uploaded?
+    back: The private key stays on your machine; the public key (the file ending in .pub) is added to your GitHub account.
+
+  - id: setup-git-command
+    objective: git.auth.gh
+    front: What does gh auth setup-git do?
+    back: Configures Git to use gh as its credential helper for authenticated GitHub hosts, so git push and gh commands use the same account.
+
+  - id: wrong-account-push
+    objective: git.auth.troubleshoot
+    front: gh works but git push is denied to an old user. What do you check, and what do you run?
+    back: Compare gh auth status, git remote -v, and the configured credential.helper, then run gh auth setup-git or switch to the correct account. A 403 means the account authenticated but is not allowed to do the action.

@@ -1,0 +1,38 @@
+title: Releases, Tags, and Security
+lesson: 20-releases-tags-and-security
+
+cards:
+  - id: semantic-version-parts
+    objective: git.release.version
+    front: What do the three numbers in MAJOR.MINOR.PATCH mean?
+    back: Major allows an incompatible change, minor adds a backward-compatible feature, and patch is a backward-compatible fix.
+
+  - id: tag-the-tested-commit
+    objective: git.release.version
+    front: Which commit should you tag for a release?
+    back: The commit that passed CI on the branch you intend to release. Choose it before tagging rather than picking a later commit on main or a dirty local state.
+
+  - id: release-versus-tag
+    objective: git.release.publish
+    front: How does a GitHub Release differ from its Git tag?
+    back: The tag is the Git object that names the commit. The release is the platform record around it, adding a title, notes, assets, and draft or pre-release state.
+
+  - id: verify-tag-before-create
+    objective: git.release.publish
+    front: Why pass --verify-tag to gh release create?
+    back: It makes the command fail when the tag is not already on the remote, instead of silently creating a tag from the default branch.
+
+  - id: signing-proves-what
+    objective: git.release.sign
+    front: What does a signed tag prove, and does it cover the commits it points at?
+    back: It is cryptographic proof that the holder of a private key approved the tag object. It does not sign the commits, so sign those too and verify with git verify-tag or git verify-commit.
+
+  - id: dependabot-kinds
+    objective: git.release.dependencies
+    front: What are the two kinds of pull requests Dependabot opens?
+    back: A security update opened when an advisory affects a dependency, and a version update opened on a schedule when a newer version is available.
+
+  - id: leaked-secret-first-step
+    objective: git.release.scan
+    front: A secret was committed and then deleted in a later commit. What is the first step?
+    back: Revoke or rotate the secret. It remains in history, forks, caches, and logs, so removing the file in a later commit was not enough.

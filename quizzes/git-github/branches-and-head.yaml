@@ -1,0 +1,62 @@
+title: Branches and HEAD
+lesson: 04-branches-and-head
+mode: practice
+
+questions:
+  - id: create-and-switch
+    type: multiple-choice
+    objective: git.branch.create
+    prompt: What does git switch -c add-greeting do?
+    options:
+      - Creates the branch add-greeting at the current commit and switches to it
+      - Switches to an existing branch named add-greeting
+      - Creates the branch add-greeting without switching to it
+      - Deletes the branch named add-greeting
+    answers: [0]
+    explanation: "`git switch -c` creates the label at the current commit and moves `HEAD` to it in one step. `git switch` alone only switches to a branch that already exists."
+
+  - id: switching-changes
+    type: multiple-choice
+    objective: git.branch.switch
+    prompt: When you switch from one branch to another, what changes?
+    options:
+      - The commits move to the target branch and the previous branch is deleted
+      - HEAD moves to the target branch, and the index and working tree update to match its commit
+      - Only the branch label moves, while the files on disk stay the same
+      - The working tree is replaced, but HEAD stays on the previous branch
+    answers: [1]
+    explanation: Switching moves HEAD and checks out the target branch's snapshot into the working tree and index. The commits themselves stay where they are.
+
+  - id: safe-check-before-deleting
+    type: multiple-choice
+    objective: git.branch.manage
+    prompt: Which command lists branches whose commits are already reachable from the current branch?
+    options:
+      - git branch --merged
+      - git branch --no-merged
+      - git branch --contains <commit>
+      - git branch -vv
+    answers: [0]
+    explanation: git branch --merged is a safe check before deleting a label, because a listed branch has no commits that the current branch lacks. --no-merged lists branches with work you would lose from the current line of history.
+
+  - id: deleting-branch-erases-commits
+    type: true-false
+    objective: git.branch.manage
+    prompt: Deleting a branch with git branch -d erases its commits from the repository immediately.
+    answer: false
+    explanation: Deleting a branch removes the label, not the commits. The commits remain reachable through another branch, a tag, or the reflog until garbage collection removes them.
+
+  - id: create-in-one-step
+    type: fill-blank
+    objective: git.branch.create
+    prompt: To create a branch and switch to it in one step, run git switch {{1}} <name>.
+    blanks:
+      - accept: [-c]
+    explanation: The -c flag tells git switch to create the branch before moving to it.
+
+  - id: find-lost-detached-commit
+    type: short-answer
+    objective: git.head.recover
+    prompt: You committed while HEAD was detached, then switched back to main. Which command shows the recent positions of HEAD so you can find the commit?
+    accept: [git reflog, reflog, git reflog show, git reflog show head]
+    explanation: The reflog records where HEAD has pointed. Find the commit's hash there, then create a branch at it with git branch rescue <hash>.

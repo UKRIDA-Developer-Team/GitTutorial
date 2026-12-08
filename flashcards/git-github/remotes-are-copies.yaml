@@ -1,0 +1,38 @@
+title: Remotes are Copies
+lesson: 07-remotes-are-copies
+
+cards:
+  - id: remote-definition
+    objective: git.remote.clone
+    front: What is a remote?
+    back: Another copy of the repository that you synchronize with push, fetch, and pull.
+
+  - id: clone-is-not-a-backup
+    objective: git.remote.clone
+    front: Does a clone copy uncommitted changes and untracked files?
+    back: No. It copies recorded history, commits and tags, so a clone contains only what has been pushed.
+
+  - id: manage-remotes
+    objective: git.remote.manage
+    front: How do you list your remotes with their URLs?
+    back: "Run `git remote -v`. Adding one with `git remote add` records only a name and a URL until you fetch."
+
+  - id: remote-tracking-branch
+    objective: git.remote.tracking
+    front: What is origin/main?
+    back: A local remote-tracking ref that records where the remote's main was at the last fetch or push. You never commit to it.
+
+  - id: ahead-and-behind
+    objective: git.remote.tracking
+    front: What do the ahead and behind counts mean?
+    back: Ahead counts commits on your branch that the remote lacks; behind counts commits on the remote that your branch lacks.
+
+  - id: push-and-set-upstream
+    objective: git.remote.push
+    front: Which command pushes main and sets origin/main as its upstream?
+    back: "`git push -u origin main`. After that, a plain `git push` knows where to go."
+
+  - id: rejected-push-recovery
+    objective: git.remote.diverged
+    front: What should you do when a push is rejected as non-fast-forward?
+    back: Fetch, inspect the missing commits, merge or rebase them into your branch, then push again. Do not force a shared branch.

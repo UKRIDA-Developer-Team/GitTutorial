@@ -1,0 +1,74 @@
+title: Merging and Conflicts
+lesson: 05-merging-and-conflicts
+mode: practice
+
+questions:
+  - id: merge-into-current-branch
+    type: multiple-choice
+    objective: git.merge.perform
+    prompt: You are on feature and want to bring in main. Which command merges main into feature?
+    options:
+      - git merge main
+      - git merge feature
+      - git switch main, then git merge feature
+      - git merge --abort
+    answers: [0]
+    explanation: You merge into the branch you are on, so on feature the command is git merge main. The third option would switch to main and merge feature into it instead.
+
+  - id: when-fast-forward
+    type: multiple-choice
+    objective: git.merge.fast-forward
+    prompt: When does Git perform a fast-forward merge?
+    options:
+      - When the receiving branch has not moved since the other branch split from it
+      - When both branches have new commits since they split
+      - When the merge produces a conflict
+      - When you pass --no-ff
+    answers: [0]
+    explanation: A fast-forward moves the receiving label to the other branch's commit without creating a merge commit. When both branches have moved, Git creates a true merge commit with two parents instead.
+
+  - id: why-a-conflict-stops
+    type: multiple-choice
+    objective: git.merge.conflict
+    prompt: Why does Git stop a merge with a conflict?
+    options:
+      - The branch being merged is newer than the current branch
+      - Both sides changed the same region differently, so Git cannot choose a result
+      - The repository has no common ancestor
+      - The working tree contains untracked files
+    answers: [1]
+    explanation: A conflict is about overlapping edits, not which branch is newer or which commit came first. When only one side changes a region, Git takes that change without a conflict.
+
+  - id: abort-restores-pre-merge
+    type: true-false
+    objective: git.merge.abort
+    prompt: While a merge is in progress, git merge --abort restores the working tree and index to the state before the merge started.
+    answer: true
+    explanation: Abort works only during a merge and restores the pre-merge state. Uncommitted work from before the merge is preserved, while changes made during the resolution are discarded.
+
+  - id: finish-the-merge
+    type: fill-blank
+    objective: git.merge.resolve
+    prompt: After you resolve a conflict and stage the file, you can finish the merge by running git {{1}}.
+    blanks:
+      - accept: [commit, merge --continue]
+    explanation: git commit records the merge commit with its prepared message. git merge --continue does the same and also checks that no unmerged paths remain.
+
+  - id: stop-a-merge
+    type: short-answer
+    objective: git.merge.abort
+    prompt: Which command stops a merge in progress and restores the pre-merge state?
+    accept: [git merge --abort, merge --abort]
+    explanation: git merge --abort restores the working tree and index from before the merge. It only works while a merge is in progress.
+
+  - id: resolve-a-greeting-conflict
+    type: short-essay
+    objective: git.merge.resolve
+    prompt: You are on main and merge feature, and greeting.txt conflicts because both branches changed the same line. Describe what Git wrote into the file and the steps you take to complete the merge.
+    model: "Git writes both versions into greeting.txt: the current branch's text sits between <<<<<<< HEAD and =======, and the merged branch's text sits between ======= and >>>>>>> feature. I edit the file to the content I want, remove all three marker lines, stage it with git add, and commit to finish the merge. If I am unsure about the result, I can run git merge --abort instead."
+    rubric:
+      - Mentions that both versions are written into the file with conflict markers
+      - Says to edit the content and remove all marker lines
+      - Says to stage the file and commit, or abort the merge
+    minWords: 30
+    explanation: The markers separate the two versions. Staging the resolved file and committing records the merge commit with two parents.

@@ -1,0 +1,38 @@
+title: Merging and Conflicts
+lesson: 05-merging-and-conflicts
+
+cards:
+  - id: merge-into-current
+    objective: git.merge.perform
+    front: You are on main and run git merge feature. Which branch receives the merge?
+    back: main, the branch you are on. The named branch, feature, is the source and does not change.
+
+  - id: fast-forward-merge
+    objective: git.merge.fast-forward
+    front: What is a fast-forward merge?
+    back: The receiving branch has not moved since the split, so Git moves its label to the other branch's commit. No merge commit is created.
+
+  - id: no-ff-flag
+    objective: git.merge.fast-forward
+    front: What does git merge --no-ff do?
+    back: It always creates a merge commit, even when a fast-forward is possible, so the record shows that a branch existed.
+
+  - id: conflict-cause
+    objective: git.merge.conflict
+    front: What causes a merge conflict?
+    back: Both branches changed the same region of a file differently, so Git cannot choose a result and stops the merge.
+
+  - id: conflict-markers
+    objective: git.merge.resolve
+    front: What do the conflict markers in a file show?
+    back: The current branch's version sits between <<<<<<< HEAD and =======, and the merged branch's version sits between ======= and >>>>>>> <branch>.
+
+  - id: complete-a-merge
+    objective: git.merge.resolve
+    front: How do you complete a merge after resolving a conflict?
+    back: Edit the file, remove all marker lines, stage it with git add, then commit or run git merge --continue.
+
+  - id: abort-a-merge
+    objective: git.merge.abort
+    front: Which command aborts a merge in progress, and what does it restore?
+    back: git merge --abort restores the working tree and index to their pre-merge state. It only works while a merge is in progress.

@@ -1,0 +1,72 @@
+title: Actions and CI
+lesson: 19-actions-and-ci
+mode: practice
+
+questions:
+  - id: workflow-jobs-and-steps
+    type: multiple-choice
+    objective: git.ci.workflow
+    prompt: Which statement about a workflow, its jobs, and its steps is correct?
+    options:
+      - Steps run in order inside a job, and separate jobs are independent by default
+      - Jobs run in order and share one runner
+      - Steps and jobs both run in parallel with no defined order
+      - A workflow can contain only one job
+    answers: [0]
+    explanation: A job contains steps that run in order on a runner. Separate jobs get their own runner and can run in parallel unless a `needs` dependency makes one wait.
+
+  - id: path-filter-skips-check
+    type: multiple-choice
+    objective: git.ci.triggers
+    prompt: "A push workflow declares paths: ['src/**']. What does that filter do?"
+    options:
+      - It runs the workflow only when the push changes a file under src/
+      - It runs the workflow only when the push changes a file outside src/
+      - It runs the workflow for every push but skips the steps that touch src/
+      - It blocks pushes that change files under src/
+    answers: [0]
+    explanation: The paths filter decides whether the push qualifies to start the workflow. A narrow filter saves runner time but can also skip a check that branch protection expects, leaving a pull request stuck.
+
+  - id: dispatch-needs-trigger
+    type: true-false
+    objective: git.ci.run
+    prompt: "`gh workflow run` only works when the workflow file declares the `workflow_dispatch` trigger."
+    answer: true
+    explanation: Without `workflow_dispatch` there is nothing for the command to dispatch. The trigger also requires the workflow to exist on the default branch, though a manual run can target another branch with `--ref`.
+
+  - id: fork-token-read-only
+    type: fill-blank
+    objective: git.ci.secrets
+    prompt: "A workflow triggered by a pull request from a fork receives a {{1}} token and no repository secrets."
+    blanks:
+      - accept: [read-only, read only, readonly]
+    explanation: Untrusted code from a fork must not be able to read secrets or write to the base repository, so the token is limited to reads.
+
+  - id: find-failed-step-logs
+    type: short-answer
+    objective: git.ci.debug
+    prompt: Which command prints the logs for only the failed steps of a workflow run?
+    accept:
+      - gh run view --log-failed
+      - run view --log-failed
+      - --log-failed
+    explanation: "`--log-failed` narrows the output to the steps that failed. Start from that step and read the first real error instead of the whole log."
+
+  - id: pull-request-target-risk
+    type: multiple-choice
+    objective: git.ci.secrets
+    prompt: "Why is `pull_request_target` dangerous when the workflow checks out and runs the pull request's code?"
+    options:
+      - It runs with the base repository's secrets and a token that may write
+      - It runs without a token, so the job cannot check out any code
+      - It only runs on the default branch and ignores pull requests
+      - It deletes the contributor's fork after the run
+    answers: [0]
+    explanation: The code comes from the contributor while the secrets and token belong to the base repository, so an unreviewed pull request could read secrets or use the token. `pull_request` instead gives untrusted code a read-only token and no secrets.
+
+  - id: jobs-do-not-share-files
+    type: true-false
+    objective: git.ci.workflow
+    prompt: A file created by one job is available to the next job only if it is uploaded as an artifact or committed.
+    answer: true
+    explanation: Each job gets a fresh runner, so its filesystem is discarded when the job ends. An artifact or a commit is how a file crosses a job boundary.

@@ -1,0 +1,78 @@
+title: Rebase for Clean History
+lesson: 09-rebase-for-clean-history
+mode: practice
+
+questions:
+  - id: rebase-replays-onto-base
+    type: multiple-choice
+    objective: git.rebase.perform
+    prompt: While you are on feature, what does git rebase main do?
+    options:
+      - Copies main's commits onto feature and keeps feature's original commits and hashes
+      - Replays the commits unique to feature onto main, creating new commits with new hashes
+      - Moves main to feature's tip
+      - Merges main into feature with a merge commit
+    answers: [1]
+    explanation: Rebase takes the commits after the common ancestor and reapplies them on top of main. Each replayed commit gets a new hash because its parent changed, and main does not move.
+
+  - id: squash-in-interactive-rebase
+    type: multiple-choice
+    objective: git.rebase.interactive
+    prompt: In a git rebase -i todo list, what does the squash command do?
+    options:
+      - Keeps the commit as it is
+      - Combines the commit with the previous one and opens an editor for the combined message
+      - Stops after applying the commit so you can amend it
+      - Removes the commit from the branch
+    answers: [1]
+    explanation: Squash merges the change and the message into the previous commit. Fixup does the same but discards the message, pick keeps a commit, and drop removes it.
+
+  - id: continue-after-conflict
+    type: fill-blank
+    objective: git.rebase.conflict
+    prompt: After you edit a conflicted file and stage the resolution during a rebase, run `git rebase {{1}}` to move on to the next commit.
+    blanks:
+      - accept: [--continue, continue]
+    explanation: A rebase applies commits one at a time, so each stop is one commit's conflict. Use --skip to drop that commit instead, or --abort to return to the original branch.
+
+  - id: abort-after-finish
+    type: true-false
+    objective: git.rebase.recover
+    prompt: git rebase --abort restores the original branch even after the rebase has already finished.
+    answer: false
+    explanation: --abort only works while the rebase is in progress. Once it completes, the branch has moved and you recover with ORIG_HEAD or a reflog entry.
+
+  - id: safer-force-push
+    type: short-answer
+    objective: git.rebase.policy
+    prompt: Which push option is safer than git push --force when you must replace a branch you rewrote?
+    accept:
+      - --force-with-lease
+      - git push --force-with-lease
+      - force-with-lease
+      - push --force-with-lease
+    explanation: --force-with-lease refuses the push if the remote moved since your last fetch, so it cannot overwrite commits you have not seen.
+
+  - id: theirs-during-rebase
+    type: multiple-choice
+    objective: git.rebase.conflict
+    prompt: During a rebase, a conflict shows HEAD against the commit being replayed. Which side is "theirs"?
+    options:
+      - The new base you are rebasing onto
+      - The commit from your branch that is being replayed
+      - The remote-tracking branch at its last fetch
+      - The commit where your branch originally started
+    answers: [1]
+    explanation: Rebase puts HEAD on the new base, so "ours" is the base and "theirs" is the commit being replayed. That is the reverse of a merge, where "ours" is the branch you are on.
+
+  - id: rebasing-a-shared-branch
+    type: short-essay
+    objective: git.rebase.policy
+    prompt: A teammate has already fetched your feature branch and committed on top of it. You want to rebase the branch onto the latest main to tidy it up. What does the rewrite do to your teammate's work, and what should you do instead?
+    model: A rebase replaces the branch's commits with new ones that have new hashes, so the commits your teammate built on are no longer on your branch and the two copies diverge. Their branch has to be reset or rebased onto the new history, and your push would need a force-push. Because the branch is shared, merge main into it instead, or coordinate with the teammate before rewriting and tell them to update their copy.
+    rubric:
+      - Explains that a rebase creates new commits with new hashes
+      - Notes that the teammate's history no longer matches the rewritten branch
+      - Recommends merging the shared branch or coordinating before rewriting
+    minWords: 30
+    explanation: Rebase is safe on your own unpublished work. Shared history should be merged, or rewritten only after everyone who uses it agrees.

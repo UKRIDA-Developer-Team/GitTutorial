@@ -1,0 +1,38 @@
+title: Undo and Recovery
+lesson: 06-undo-and-recovery
+
+cards:
+  - id: revert-shared-commit
+    objective: git.undo.revert
+    front: How do you undo a shared commit without rewriting history?
+    back: Run git revert <commit>. It adds a new commit that reverses the change, so anyone who already pulled keeps a consistent history.
+
+  - id: reset-modes
+    objective: git.undo.reset-modes
+    front: What do the soft, mixed, and hard reset modes change?
+    back: "--soft moves the branch and keeps the index and working tree; --mixed also resets the index; --hard also overwrites tracked files in the working tree."
+
+  - id: hard-reset-drops-edits
+    objective: git.undo.reset-modes
+    front: What can a hard reset discard that the reflog cannot recover?
+    back: Uncommitted edits to tracked files. The reflog recovers commits, not changes that were never committed.
+
+  - id: unstage-a-file
+    objective: git.undo.restore
+    front: Which command unstages a file while keeping its working-tree content?
+    back: git restore --staged <file> removes the change from the index and leaves the file on disk alone.
+
+  - id: what-is-reflog
+    objective: git.undo.reflog
+    front: What is the reflog?
+    back: A local record of where HEAD and branch references have pointed. It can recover commits that lost their labels, but it is not pushed and cannot recover uncommitted changes.
+
+  - id: recover-after-hard-reset
+    objective: git.undo.reflog
+    front: After a hard reset, how do you keep the commit you moved away from?
+    back: Find its hash with git reflog, then run git switch -c rescue <hash> to keep the current branch in place, or git reset --hard <hash> to move back.
+
+  - id: amend-last-commit
+    objective: git.undo.amend
+    front: How do you add a staged change to the last commit?
+    back: Run git commit --amend, or git commit --amend --no-edit to keep the message. Amend only a commit you have not pushed, or one you can safely force-push.

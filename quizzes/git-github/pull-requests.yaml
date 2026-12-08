@@ -1,0 +1,74 @@
+title: Pull Requests
+lesson: 08-pull-requests
+mode: practice
+
+questions:
+  - id: pull-request-definition
+    type: multiple-choice
+    objective: git.pr.concept
+    prompt: What is a pull request?
+    options:
+      - A Git object stored in the repository that records a merge
+      - A platform record that compares a head branch with a base branch and collects review and checks
+      - A Git command that merges two branches without a commit
+      - A backup copy of the repository kept by the hosting platform
+    answers: [1]
+    explanation: A pull request lives in the platform's database and names two branches. Its reviews, comments, and check results are not part of the Git history.
+
+  - id: base-means-destination
+    type: multiple-choice
+    objective: git.pr.open
+    prompt: In gh pr create --base main --head add-greeting, what does --base name?
+    options:
+      - The branch that contains the proposed work
+      - The branch where the merge would land
+      - The remote repository that hosts the branches
+      - The commit where the branch started
+    answers: [1]
+    explanation: The base is the destination branch, here main, and the head is the branch with the work. Reversing them would propose the wrong change.
+
+  - id: pull-request-tracks-head
+    type: fill-blank
+    objective: git.pr.review
+    prompt: A pull request follows its {{1}} branch, so pushing more commits to that branch updates the review automatically.
+    blanks:
+      - accept: [head, head branch, feature]
+    explanation: There is no separate command to update code in a pull request. Push a new commit to the head branch and the diff, commit list, and checks refresh.
+
+  - id: checks-can-block-merge
+    type: true-false
+    objective: git.pr.checks
+    prompt: Branch protection can block a merge while a required check is failing.
+    answer: true
+    explanation: Checks are CI jobs attached to the pull request. A red check means a job failed, and the platform can refuse the merge until it passes.
+
+  - id: sync-local-base-branch
+    type: short-answer
+    objective: git.pr.merge
+    prompt: After a pull request is merged on GitHub, what must you do to your local base branch to receive the merge?
+    accept:
+      - pull
+      - git pull
+      - git pull --ff-only
+      - switch to main and pull
+      - check out main and pull
+    explanation: The platform merges on the remote, so your local base branch does not move by itself. Switch to it and pull to bring the new commit down.
+
+  - id: squash-combines-commits
+    type: multiple-choice
+    objective: git.pr.merge
+    prompt: Which merge strategy combines the branch's commits into one new commit on the base branch?
+    options:
+      - A merge commit
+      - A squash
+      - A rebase
+      - A draft pull request
+    answers: [1]
+    explanation: A squash puts the branch's combined changes in a single commit, keeping the base linear. A merge commit keeps the branch as a second parent, and a rebase replays the commits without a merge commit.
+
+  - id: authors-cannot-self-approve
+    type: true-false
+    objective: git.pr.review
+    prompt: GitHub lets an author approve their own pull request.
+    answer: false
+    explanation: Approval is a reviewer action. The author's job is to push updates and answer comments, so the review commands are for someone else's work.

@@ -1,0 +1,77 @@
+title: Releases, Tags, and Security
+lesson: 20-releases-tags-and-security
+mode: practice
+
+questions:
+  - id: patch-version-for-fix
+    type: multiple-choice
+    objective: git.release.version
+    prompt: A backward-compatible bug fix is ready to release. Which part of MAJOR.MINOR.PATCH increases?
+    options:
+      - Major
+      - Minor
+      - Patch
+      - None; the version stays the same
+    answers: [2]
+    explanation: A patch release fixes something without breaking the public interface. A minor version adds a backward-compatible feature, and a major version allows an incompatible change.
+
+  - id: tag-tested-commit
+    type: multiple-choice
+    objective: git.release.version
+    prompt: Which commit should a release tag name?
+    options:
+      - The newest commit on main, even if it has not run CI
+      - The commit that passed CI on the branch you intend to release
+      - The tip of your local branch, including uncommitted work
+      - Any commit left over from the previous release
+    answers: [1]
+    explanation: The tag is the promise that users get a specific tested commit. Tagging a later commit that happens to be on main, or a dirty local state, breaks that promise.
+
+  - id: deleting-release-keeps-tag
+    type: true-false
+    objective: git.release.publish
+    prompt: Deleting a GitHub Release also deletes the Git tag it points at.
+    answer: false
+    explanation: The tag is the Git object and the release is the platform record built around it. Deleting a release leaves the tag in place, and deleting a tag can break the release that points at it.
+
+  - id: push-tags-explicitly
+    type: fill-blank
+    objective: git.release.publish
+    prompt: "By default, git push publishes branches but not {{1}}, so a release tag must be pushed explicitly."
+    blanks:
+      - accept: [tags, tag]
+    explanation: Only a named tag such as git push origin v1.4.0 sends one tag. Naming the tag is safer than git push --tags, which publishes every local tag.
+
+  - id: verify-signed-tag
+    type: short-answer
+    objective: git.release.sign
+    prompt: Which command verifies the signature on a tag?
+    accept:
+      - git verify-tag
+      - git verify-tag v1.4.0
+      - verify-tag
+    explanation: "`git verify-tag` checks a tag's signature. `git verify-commit` checks a commit, and `git log --show-signature` shows signatures in history."
+
+  - id: dependabot-security-update
+    type: multiple-choice
+    objective: git.release.dependencies
+    prompt: What does Dependabot do when an advisory affects one of the repository's dependencies?
+    options:
+      - It opens a pull request with a security update
+      - It rewrites the lockfile on main without review
+      - It deletes the affected dependency from the repository
+      - It blocks every push until the dependency is upgraded
+    answers: [0]
+    explanation: A security update arrives as an ordinary pull request, which runs CI and needs review. A version update instead opens a pull request on a schedule when a newer version exists.
+
+  - id: revoke-leaked-secret-first
+    type: multiple-choice
+    objective: git.release.scan
+    prompt: A token was committed, then deleted in the next commit and pushed. What should you do first?
+    options:
+      - Revoke or rotate the token
+      - Rewrite history to remove the commit
+      - Delete the repository and recreate it
+      - Wait to see whether anyone uses the token
+    answers: [0]
+    explanation: The token is still in the earlier commit and may be in forks, clones, caches, and logs. Revoking it makes the exposed value useless; cleaning history is a later step.

@@ -1,0 +1,74 @@
+title: Undo and Recovery
+lesson: 06-undo-and-recovery
+mode: practice
+
+questions:
+  - id: undo-shared-commit
+    type: multiple-choice
+    objective: git.undo.revert
+    prompt: A commit is already pushed, and teammates may have pulled it. Which command undoes it without rewriting shared history?
+    options:
+      - git revert <commit>
+      - git reset --hard <commit>
+      - git commit --amend
+      - git restore <file>
+    answers: [0]
+    explanation: Revert adds a new commit that reverses the change, so the original commit stays in history. Reset and amend rewrite commits that others may already have.
+
+  - id: which-reset-mode
+    type: multiple-choice
+    objective: git.undo.reset-modes
+    prompt: Which reset mode moves the branch label and resets the index, but leaves the working tree alone?
+    options:
+      - "--soft"
+      - "--mixed (the default)"
+      - "--hard"
+      - No reset mode leaves the working tree alone
+    answers: [1]
+    explanation: --mixed is the default and resets the index while keeping working-tree edits as unstaged changes. --soft keeps the index too, and --hard also overwrites tracked files.
+
+  - id: what-reflog-records
+    type: multiple-choice
+    objective: git.undo.reflog
+    prompt: What does the reflog record?
+    options:
+      - A local history of where HEAD and branch references have pointed
+      - A copy of every uncommitted edit in the working tree
+      - The list of branches on the remote
+      - The contents of the index at each commit
+    answers: [0]
+    explanation: The reflog is a local record of positions that commits, switches, merges, and resets produced. It can recover commits, but not uncommitted edits.
+
+  - id: hard-reset-loses-edits
+    type: true-false
+    objective: git.undo.reset-modes
+    prompt: git reset --hard overwrites tracked files in the working tree, and the reflog cannot recover uncommitted edits that it discards.
+    answer: true
+    explanation: The reflog recovers commits. Uncommitted edits to tracked files were never recorded, so a hard reset loses them permanently.
+
+  - id: unstage-keep-content
+    type: fill-blank
+    objective: git.undo.restore
+    prompt: To unstage a file while keeping its working-tree content, run git restore {{1}} <file>.
+    blanks:
+      - accept: [--staged, staged]
+    explanation: --staged removes the change from the index but leaves the working-tree version alone. Plain git restore does the opposite and discards unstaged edits.
+
+  - id: amend-last-commit
+    type: short-answer
+    objective: git.undo.amend
+    prompt: Which command replaces the last commit with a new one that includes the currently staged changes?
+    accept: [git commit --amend, commit --amend, git commit --amend --no-edit]
+    explanation: git commit --amend replaces the last commit, and the replacement gets a new hash. Amend only a commit you have not pushed, or one you can safely force-push.
+
+  - id: hard-reset-a-shared-branch
+    type: short-essay
+    objective: git.undo.revert
+    prompt: A teammate runs git reset --hard on a branch that was already pushed and shared. Explain why this is risky and which command they should have used to undo the commit.
+    model: A hard reset moves the branch label and rewrites its history, so anyone who already pulled the branch now has a copy that diverges from the teammate's. It can also discard uncommitted edits to tracked files, which the reflog cannot recover. For a shared commit the teammate should use git revert, which adds a new commit that reverses the change without rewriting history.
+    rubric:
+      - Explains that a hard reset rewrites shared history
+      - Notes that other people's copies now diverge
+      - Recommends git revert for a commit others already have
+    minWords: 30
+    explanation: The dividing line is shared history. Revert adds a correcting commit, while reset moves a local branch and rewrites it.

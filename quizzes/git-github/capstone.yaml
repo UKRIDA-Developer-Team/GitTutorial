@@ -1,0 +1,65 @@
+title: "Capstone: Ship a Feature"
+lesson: 21-capstone
+mode: practice
+
+questions:
+  - id: issue-defines-done
+    type: multiple-choice
+    objective: git.capstone.plan
+    prompt: What should the feature issue contain?
+    options:
+      - The acceptance criteria that define when the work is done
+      - The complete implementation, pasted for the reviewer
+      - Every commit message planned for the branch
+      - A list of unrelated fixes to make along the way
+    answers: [0]
+    explanation: The issue is the definition of done, not the implementation. Concrete acceptance criteria make it closable and give the pull request something to satisfy.
+
+  - id: rebase-head-is-new-base
+    type: multiple-choice
+    objective: git.capstone.history
+    prompt: A rebase stops on a conflict in README.md. Which side of the conflict markers is HEAD?
+    options:
+      - The new base, here origin/main
+      - Your commit that is being replayed
+      - The commit from the previous release
+      - The merge commit created by the pull request
+    answers: [0]
+    explanation: During a rebase HEAD is the new base, and the other side is your commit being replayed. Keep both sections when both changes matter, remove the markers, stage the file, and continue.
+
+  - id: no-admin-merge
+    type: true-false
+    objective: git.capstone.collaborate
+    prompt: Merging with --admin is acceptable when the change is small and the failing check looks unrelated.
+    answer: false
+    explanation: Review approval and required checks are the gate. Bypassing them because the change looks small is exactly the habit the gate exists to stop.
+
+  - id: release-verify-tag
+    type: fill-blank
+    objective: git.capstone.release
+    prompt: "In the capstone release command, gh release create v1.1.0 --{{1}} makes the command fail when the tag is not already on the remote."
+    blanks:
+      - accept: [verify-tag, verify tag]
+    explanation: --verify-tag prevents a typo from creating a new tag from the default branch, so the release points at the tag that was pushed.
+
+  - id: branch-linked-to-issue
+    type: short-answer
+    objective: git.capstone.plan
+    prompt: Which command creates a branch from main and links it to an issue while checking it out?
+    accept:
+      - gh issue develop 42 --name add-vegetarian-filter --base main --checkout
+      - gh issue develop
+      - gh issue develop 42
+    explanation: gh issue develop creates the branch from the base and links it to the issue. Creating the branch with git switch -c also works, but then the link comes from the pull request body.
+
+  - id: pull-before-tagging
+    type: multiple-choice
+    objective: git.capstone.release
+    prompt: After the pull request is squash-merged, why must you pull before tagging?
+    options:
+      - Because local main still points at the commit before the merge
+      - Because pulling deletes the tag
+      - Because the squash merge creates the tag for you
+      - Because pulling signs the tag automatically
+    answers: [0]
+    explanation: The platform merge moves origin/main, not your local branch. Tagging before pulling would name the old commit instead of the merged feature.

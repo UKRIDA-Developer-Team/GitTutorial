@@ -1,0 +1,33 @@
+title: Branches and HEAD
+lesson: 04-branches-and-head
+
+cards:
+  - id: branch-is-a-label
+    objective: git.branch.create
+    front: What is a branch?
+    back: A movable label that points to a commit. Creating one writes a reference and does not copy files or commits.
+
+  - id: create-and-switch-command
+    objective: git.branch.create
+    front: Which command creates a branch and switches to it in one step?
+    back: git switch -c <name> creates the label at the current commit and moves HEAD to it.
+
+  - id: switching-changes
+    objective: git.branch.switch
+    front: What does switching branches change?
+    back: HEAD moves to the target branch, and the index and working tree update to match that branch's commit. The commits do not move.
+
+  - id: uncommitted-across-switch
+    objective: git.branch.switch
+    front: What happens to uncommitted changes when you switch branches?
+    back: Git carries them across when it can. It refuses the switch if an edit would be overwritten, and staged changes can remain staged.
+
+  - id: rename-and-delete
+    objective: git.branch.manage
+    front: How do you rename or delete a branch?
+    back: git branch -m <new-name> renames the current branch. git branch -d <name> deletes a merged branch and refuses when it has unmerged commits; -D overrides the check.
+
+  - id: recover-detached-work
+    objective: git.head.recover
+    front: How do you keep a commit made on a detached HEAD?
+    back: Before switching away, run git switch -c rescue. If you already switched, find the commit with git reflog and create a branch at its hash.

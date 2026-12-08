@@ -1,0 +1,38 @@
+title: Issues and Planning
+lesson: 17-issues-and-planning
+
+cards:
+  - id: issue-definition
+    objective: git.issue.track
+    front: What is a GitHub issue?
+    back: A tracked conversation about work, with a title, description, comments, labels, assignees, a milestone, and an open or closed state. It lives in GitHub's database, not in Git.
+
+  - id: closing-an-issue
+    objective: git.issue.track
+    front: Does closing an issue delete its branch or revert a commit?
+    back: No. Closing changes only the issue's state. The branch, the commits, and the pull request remain where they were, and reopening restores the state.
+
+  - id: create-issue-command
+    objective: git.issue.commands
+    front: Which command opens an issue with a title and a body?
+    back: gh issue create --title "..." --body "..."
+
+  - id: close-with-reason
+    objective: git.issue.commands
+    front: Which command closes issue 42 as work the team decided not to do?
+    back: gh issue close 42 --reason "not planned"
+
+  - id: closing-keywords
+    objective: git.issue.link
+    front: How does a pull request close issue 42 when it merges?
+    back: Put a closing keyword in the description, such as Closes #42, Fixes #42, or Resolves #42. The issue closes when the merge reaches the default branch.
+
+  - id: planning-fields
+    objective: git.issue.plan
+    front: What do labels, assignees, and milestones each do?
+    back: Labels categorize an issue, an assignee is the person expected to do the work, and a milestone groups issues toward a target. None of them grants permission or changes code.
+
+  - id: issue-hygiene
+    objective: git.issue.hygiene
+    front: What makes a bug report actionable for a reader who was not in the conversation?
+    back: A specific title plus what happened, what was expected, how to reproduce it, and what would count as done. Include versions or a minimal example when they matter, and never paste secrets.

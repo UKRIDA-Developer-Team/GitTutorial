@@ -1,0 +1,28 @@
+title: "Capstone: Ship a Feature"
+lesson: 21-capstone
+
+cards:
+  - id: issue-definition
+    objective: git.capstone.plan
+    front: What makes a feature issue closable?
+    back: Concrete acceptance criteria that state the definition of done. The implementation belongs on the branch and in the pull request, not in the issue.
+
+  - id: focused-history
+    objective: git.capstone.history
+    front: How should the capstone feature be split into commits?
+    back: Code and its tests together in one coherent commit, and documentation in a separate focused commit. Do not mix a refactor or dependency upgrade into the feature.
+
+  - id: rebase-conflict-sides
+    objective: git.capstone.history
+    front: During a rebase conflict, which side is HEAD and which is your work?
+    back: HEAD is the new base, such as origin/main. The other side is the commit being replayed onto it.
+
+  - id: merge-gates
+    objective: git.capstone.collaborate
+    front: What must be true before the capstone pull request is merged?
+    back: A reviewer has approved it and the required checks pass. A requested change comes back as a new commit on the branch, not as an admin override.
+
+  - id: tag-after-sync
+    objective: git.capstone.release
+    front: What must you do before tagging the merged commit?
+    back: Switch to main, pull --ff-only so local main matches origin/main, then tag that commit and confirm with git show that the tag and the release name it.

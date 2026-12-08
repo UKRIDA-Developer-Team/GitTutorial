@@ -1,0 +1,65 @@
+title: Forks and Upstream
+lesson: 16-forks-and-upstream
+mode: practice
+
+questions:
+  - id: fork-or-branch-decision
+    type: multiple-choice
+    objective: git.fork.choose
+    prompt: When is a fork the right choice instead of a branch?
+    options:
+      - When you have write access and the change belongs in the same repository
+      - When you lack write access to the source, or you need an independent copy the source cannot change
+      - When you want a local copy of the repository to edit
+      - When you want to compare two branches inside one repository
+    answers: [1]
+    explanation: A branch is a ref inside one repository and assumes write access there. A fork is a separate repository under your account, so it works for outside contributions and for independent copies.
+
+  - id: origin-and-upstream-default
+    type: multiple-choice
+    objective: git.fork.setup
+    prompt: In a clone made by gh repo fork OWNER/REPO --clone, what do origin and upstream point at?
+    options:
+      - origin is the source repository and upstream is your fork
+      - origin is your fork and upstream is the source repository
+      - Both origin and upstream point at your fork
+      - origin points at your fork and no upstream remote is created
+    answers: [1]
+    explanation: The clone's default branch tracks origin, so a push goes to your fork, while upstream is the source you read from. The names are conventions, so git remote -v is the way to confirm the URLs.
+
+  - id: what-sync-changes
+    type: multiple-choice
+    objective: git.fork.sync
+    prompt: What does gh repo sync update?
+    options:
+      - Your local clone's main branch
+      - The fork's default branch on GitHub
+      - Both the fork on GitHub and your local clone
+      - The head branch of every open pull request from the fork
+    answers: [1]
+    explanation: gh repo sync changes the fork on GitHub, not your clone. Afterward you switch to your local default branch and pull from origin to bring the clone up to date.
+
+  - id: sync-does-not-update-pull-request
+    type: true-false
+    objective: git.fork.sync
+    prompt: Running gh repo sync on the fork's main branch also brings an open pull request's feature branch up to date with upstream.
+    answer: false
+    explanation: The feature branch is a different branch and still starts from the old commit. Bring upstream in explicitly by rebasing or merging upstream/main into it, then push again.
+
+  - id: which-remote-is-the-fork
+    type: fill-blank
+    objective: git.fork.setup
+    prompt: In a fork clone, {{1}} points at your fork and upstream points at the source repository.
+    blanks:
+      - accept: [origin]
+    explanation: The clone pushes to origin, your fork, and reads the source through upstream. A fork's pull request targets upstream, not origin.
+
+  - id: name-the-fork-branch
+    type: short-answer
+    objective: git.fork.contribute
+    prompt: You pushed a branch named fix-typo to your fork. In gh pr create against the upstream repository, which flag names your fork's branch as USER:BRANCH?
+    accept:
+      - --head
+      - head
+      - "--head ada:fix-typo"
+    explanation: In gh pr create, --repo selects the upstream repository, --base selects its branch, and --head names your fork's branch as USER:BRANCH. Later commits to that branch update the pull request automatically.

@@ -40,6 +40,47 @@ describe('GET /auth', () => {
     expect(location.searchParams.get('scope')).toBe('public_repo');
   });
 
+  it('signs an allowed return address into the state', async () => {
+    const response = await handleRequest(
+      request('/auth?return=https%3A%2F%2Fcms.example.com%2Fadmin%2F'),
+      env,
+    );
+
+    expect(response.status).toBe(302);
+    const location = new URL(response.headers.get('Location') ?? '');
+    expect(location.searchParams.get('state')).toBeTruthy();
+  });
+
+  it('allows a base-path content manager', async () => {
+    const response = await handleRequest(
+      request('/auth?return=https%3A%2F%2Fcms.example.com%2FGitTutorial%2Fadmin%2F'),
+      env,
+    );
+
+    expect(response.status).toBe(302);
+  });
+
+  it('rejects a return address outside the allow list', async () => {
+    const response = await handleRequest(
+      request('/auth?return=https%3A%2F%2Fevil.example.com%2Fadmin%2F'),
+      env,
+    );
+    const body = await response.text();
+
+    expect(response.status).toBe(400);
+    expect(body).toContain('return address is not allowed');
+    expect(body).not.toContain('github.com/login/oauth');
+  });
+
+  it('rejects a return address outside the content manager', async () => {
+    const response = await handleRequest(
+      request('/auth?return=https%3A%2F%2Fcms.example.com%2Fother'),
+      env,
+    );
+
+    expect(response.status).toBe(400);
+  });
+
   it('rejects unsupported providers before redirecting', async () => {
     const response = await handleRequest(request('/auth?provider=gitlab'), env);
     const body = await response.text();
@@ -106,6 +147,98 @@ describe('GET /callback', () => {
     expect(form.get('redirect_uri')).toBe('https://oauth.example.com/callback');
   });
 
+  it('redirects back to the content manager with the token in the fragment', async () => {
+    const state = await createState(SECRET, { returnTo: 'https://cms.example.com/admin/' });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        new Response(JSON.stringify({ access_token: 'github-token' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      ),
+    );
+
+    const response = await handleRequest(
+      request(`/callback?code=abc&state=${encodeURIComponent(state)}`),
+      env,
+    );
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get('Location')).toBe(
+      'https://cms.example.com/admin/#oauth_token=github-token',
+    );
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    await expect(response.text()).resolves.toBe('');
+  });
+
+  it('round-trips the return address from /auth to /callback', async () => {
+    const auth = await handleRequest(
+      request('/auth?return=https%3A%2F%2Fcms.example.com%2Fadmin%2F'),
+      env,
+    );
+    const state = new URL(auth.headers.get('Location') ?? '').searchParams.get('state') ?? '';
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        new Response(JSON.stringify({ access_token: 'github-token' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      ),
+    );
+
+    const response = await handleRequest(
+      request(`/callback?code=abc&state=${encodeURIComponent(state)}`),
+      env,
+    );
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get('Location')).toBe(
+      'https://cms.example.com/admin/#oauth_token=github-token',
+    );
+  });
+
+  it('redirects errors back to the content manager when a return address is signed', async () => {
+    const state = await createState(SECRET, { returnTo: 'https://cms.example.com/admin/' });
+    const response = await handleRequest(
+      request(`/callback?state=${encodeURIComponent(state)}`),
+      env,
+    );
+
+    expect(response.status).toBe(302);
+    const location = response.headers.get('Location') ?? '';
+
+    expect(location.startsWith('https://cms.example.com/admin/#oauth_error=')).toBe(true);
+    expect(decodeURIComponent(location.split('#oauth_error=')[1] ?? '')).toContain(
+      'did not return a login code',
+    );
+  });
+
+  it('ignores a signed return address that is no longer allowed', async () => {
+    const state = await createState(SECRET, { returnTo: 'https://evil.example.com/admin/' });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        new Response(JSON.stringify({ access_token: 'github-token' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      ),
+    );
+
+    const response = await handleRequest(
+      request(`/callback?code=abc&state=${encodeURIComponent(state)}`),
+      env,
+    );
+    const body = await response.text();
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Location')).toBeNull();
+    expect(body).toContain('authorization:github:success:');
+  });
+
   it('rejects a missing state before calling GitHub', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
@@ -119,7 +252,7 @@ describe('GET /callback', () => {
   });
 
   it('rejects an expired state', async () => {
-    const state = await createState(SECRET, Date.now() - 11 * 60 * 1000);
+    const state = await createState(SECRET, { now: Date.now() - 11 * 60 * 1000 });
     const response = await handleRequest(
       request(`/callback?code=abc&state=${encodeURIComponent(state)}`),
       env,

@@ -7,6 +7,10 @@
     <title>Content manager · GitTutorial</title>
   </head>
   <body>
+    <!-- Loaded before Decap so a token returned in the URL fragment is stored
+         before the CMS restores the session, and so the OAuth popup is
+         replaced with a full-tab redirect. -->
+    <script src="oauth-bootstrap.js"></script>
     <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
   </body>
 </html>

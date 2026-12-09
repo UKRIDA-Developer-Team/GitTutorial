@@ -59,7 +59,7 @@ A course may have any number of briefs. A brief may cover the whole course, a su
 
 | Brief | Course | Status | Description |
 | --- | --- | --- | --- |
-| `nutshell` | `git-github` | Planned | The practical path: lessons 00–09 and 15–20 in one brief |
+| `nutshell` | `git-github` | Available | The practical path: lessons 00–09 and 15–20 in one brief |
 
 The Nutshell is the first brief. It is built from the same source as the full course, so a fix to a lesson propagates to the brief. Splitting it later into parts such as `nutshell-essentials` and `nutshell-team` is a composition change, not a schema change, and the combined brief can coexist with those parts.
 

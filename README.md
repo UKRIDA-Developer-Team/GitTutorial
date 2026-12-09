@@ -75,9 +75,9 @@ The Nutshell is the first brief. It is built from the same source as the full co
 | `game` | Git sandbox challenges: target graphs, broken repo repairs, conflict puzzles, PR simulations |
 | `video-audio` | Embedded video and audio with synced scripts |
 | `wiki` | Exports text content to the repository's GitHub Wiki |
-| `brief` | Planned. Presents a composition of content blocks as simple teaching material |
+| `brief` | Presents a composition of content blocks as a short path through a course |
 
-Briefs are content compositions, not renderers. The `brief` renderer is a separate, later workstream; until it exists, a brief is authored and validated as content only.
+Briefs are content compositions, not renderers. The build resolves each brief's selected lessons and block types into sections, and the site renders those sections without reading content again.
 
 ## Content blocks
 

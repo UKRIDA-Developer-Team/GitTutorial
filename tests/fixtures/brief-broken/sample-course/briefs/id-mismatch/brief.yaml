@@ -1,0 +1,6 @@
+id: another-id
+title: ID mismatch
+course: sample-course
+include:
+  lessons: [00-intro]
+  blocks: [idea]

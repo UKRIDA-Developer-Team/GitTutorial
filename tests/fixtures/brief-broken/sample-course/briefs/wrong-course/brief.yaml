@@ -1,0 +1,6 @@
+id: wrong-course
+title: Wrong course
+course: other-course
+include:
+  lessons: [00-intro]
+  blocks: [idea]

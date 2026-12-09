@@ -1,0 +1,10 @@
+id: bad-override
+title: Bad override
+course: sample-course
+include:
+  lessons:
+    - lesson: 00-intro
+      blocks: []
+    - lesson: 01-commands
+      blocks: [explain, mystery]
+  blocks: [idea]

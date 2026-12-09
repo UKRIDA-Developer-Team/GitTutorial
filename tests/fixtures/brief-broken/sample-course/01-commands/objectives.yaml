@@ -1,0 +1,3 @@
+objectives:
+  - id: sample.commands.run
+    description: Run a sample command.

@@ -1,0 +1,8 @@
+id: missing-intro
+title: Missing intro
+course: sample-course
+include:
+  lessons: [00-intro]
+  blocks: [idea]
+intro: nope.md
+outro: also-nope.md

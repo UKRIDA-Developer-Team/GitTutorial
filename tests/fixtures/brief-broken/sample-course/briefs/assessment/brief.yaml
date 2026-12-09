@@ -1,0 +1,6 @@
+id: assessment
+title: Assessment
+course: sample-course
+include:
+  lessons: [00-intro]
+  blocks: [idea]

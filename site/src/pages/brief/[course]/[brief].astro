@@ -1,0 +1,59 @@
+---
+import type { Brief } from '@shared/renderers/types';
+import manifest from '@generated/content.json';
+import Base from '../../../layouts/Base.astro';
+import { renderBlock, renderMarkdown } from '@shared/renderers/text';
+
+export function getStaticPaths() {
+  const briefs = (manifest as { briefs?: Brief[] }).briefs ?? [];
+
+  return briefs.map((brief) => ({
+    params: { course: brief.course, brief: brief.id },
+    props: { brief },
+  }));
+}
+
+const { brief } = Astro.props as { brief: Brief };
+const base = import.meta.env.BASE_URL;
+const sections = brief.sections.map((section) => ({
+  ...section,
+  blocks: section.blocks.map((block) => ({
+    ...block,
+    html: renderBlock(block, {
+      mediaBase: `${base}media/${brief.course}/${section.lesson}`,
+      headingLevel: 3,
+    }),
+  })),
+}));
+---
+
+<Base title={`${brief.title} · ${brief.course}`}>
+  <article class="lesson brief">
+    <p class="breadcrumb">
+      <a href={`${base}${brief.course}/`}>{brief.course}</a>
+      {' · '}
+      <a href={`${base}brief/`}>Briefs</a>
+    </p>
+
+    <h1>{brief.title}</h1>
+
+    {brief.intro && <div class="lesson-intro" set:html={renderMarkdown(brief.intro)} />}
+
+    {sections.map((section) => (
+      <section class="brief-section" data-lesson={section.lesson}>
+        <h2>
+          <a href={`${base}${brief.course}/${section.lesson}/`}>{section.title}</a>
+        </h2>
+        {section.blocks.map((block) => (
+          <section
+            class={`block block-${block.type.toLowerCase()}`}
+            data-block-id={block.id}
+            set:html={block.html}
+          />
+        ))}
+      </section>
+    ))}
+
+    {brief.outro && <div class="brief-outro" set:html={renderMarkdown(brief.outro)} />}
+  </article>
+</Base>

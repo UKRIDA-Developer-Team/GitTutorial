@@ -1,0 +1,6 @@
+id: no-blocks
+title: No blocks
+course: sample-course
+include:
+  lessons: [00-intro]
+  blocks: [commands]

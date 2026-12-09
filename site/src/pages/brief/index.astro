@@ -1,0 +1,45 @@
+---
+import type { Brief, Course } from '@shared/renderers/types';
+import manifest from '@generated/content.json';
+import Base from '../../layouts/Base.astro';
+
+const data = manifest as { courses: Course[]; briefs?: Brief[] };
+const briefs = data.briefs ?? [];
+const base = import.meta.env.BASE_URL;
+
+const groups = data.courses
+  .map((course) => ({
+    course,
+    briefs: briefs.filter((brief) => brief.course === course.id),
+  }))
+  .filter((group) => group.briefs.length > 0);
+---
+
+<Base title="Briefs · GitTutorial">
+  <h1>Briefs</h1>
+  <p class="lede">
+    Short paths through a course, composed from the same blocks as the full lessons.
+  </p>
+
+  {groups.length === 0 ? (
+    <p class="empty">No briefs are published yet.</p>
+  ) : (
+    groups.map((group) => (
+      <section class="practice-group">
+        <h2>{group.course.id}</h2>
+        <ul class="card-list">
+          {group.briefs.map((brief) => (
+            <li class="card">
+              <a href={`${base}brief/${brief.course}/${brief.id}/`}>
+                <h3>{brief.title}</h3>
+                <p>
+                  {brief.sections.length} lesson{brief.sections.length === 1 ? '' : 's'}
+                </p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  )}
+</Base>

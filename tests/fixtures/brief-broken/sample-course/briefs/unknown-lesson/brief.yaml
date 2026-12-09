@@ -1,0 +1,6 @@
+id: unknown-lesson
+title: Unknown lesson
+course: sample-course
+include:
+  lessons: [99-missing, 00-intro, 00-intro]
+  blocks: [idea, nonsense]

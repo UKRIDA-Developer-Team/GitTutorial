@@ -1,0 +1,29 @@
+id: nutshell
+title: Git & GitHub in a Nutshell
+course: git-github
+
+include:
+  lessons:
+    - 00-version-control-basics
+    - lesson: 01-git-basics-commits
+      blocks: [idea, explain, diagram, warning]
+    - lesson: 02-git-basics-map
+      blocks: [idea, explain, diagram]
+    - lesson: 03-first-commit
+      blocks: [idea, explain, commands, warning]
+    - 04-branches-and-head
+    - 05-merging-and-conflicts
+    - 06-undo-and-recovery
+    - 07-remotes-are-copies
+    - 08-pull-requests
+    - 09-rebase-for-clean-history
+    - 15-auth-and-identity
+    - 16-forks-and-upstream
+    - 17-issues-and-planning
+    - 18-review-and-merge-at-scale
+    - 19-actions-and-ci
+    - 20-releases-tags-and-security
+  blocks: [idea, explain, diagram, commands, warning, question]
+
+intro: intro.md
+outro: outro.md

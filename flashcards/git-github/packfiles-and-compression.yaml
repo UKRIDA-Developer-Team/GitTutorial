@@ -1,0 +1,33 @@
+title: Packfiles, Deltas, and Compression
+lesson: 13-packfiles-and-compression
+
+cards:
+  - id: two-storage-forms
+    objective: git.pack.loose
+    front: What two forms can an object take on disk?
+    back: Loose, as one compressed file per object under .git/objects, or packed, as part of a .pack file with an .idx companion that maps hashes to offsets.
+
+  - id: loose-object-layout
+    objective: git.pack.loose
+    front: How is a loose object file laid out?
+    back: Its hash gives the path, with the first two characters as the directory and the remaining 38 as the file name. Inside is a zlib-deflated stream that begins with the type, a space, the size, a NUL byte, and then the content.
+
+  - id: delta-chains
+    objective: git.pack.delta
+    front: How does a pack avoid storing every revision in full?
+    back: It keeps one base in full and stores similar objects as deltas of copied ranges and inserted bytes. Chain depth is capped at 50, and bases are chosen by type, name, and size so a blob is compared with a similar version of the same file.
+
+  - id: what-gc-does
+    objective: git.pack.gc
+    front: What does git gc do?
+    back: It repacks loose objects into a pack, prunes objects that nothing reaches, and expires reflogs. git gc --auto runs only when the configured thresholds are exceeded.
+
+  - id: count-objects
+    objective: git.pack.inspect
+    front: Which command reports loose and packed object counts and disk use?
+    back: "git count-objects -v. count is loose objects, in-pack is packed ones, and the size fields are in KiB."
+
+  - id: verify-pack
+    objective: git.pack.inspect
+    front: Which command shows the delta depth and base of each packed object?
+    back: "git verify-pack -v <idx> lists type, size, offset, and, for a delta, its depth and base hash, followed by a summary of chain lengths."

@@ -1,0 +1,62 @@
+title: References and HEAD on Disk
+lesson: 11-references-and-head
+mode: practice
+
+questions:
+  - id: branch-create-writes-one-file
+    type: multiple-choice
+    objective: git.ref.store
+    prompt: What does git switch -c experiment write to disk?
+    options:
+      - A file .git/refs/heads/experiment holding the current commit hash
+      - A copy of every tracked file under .git/refs/heads/experiment
+      - A new commit whose message names experiment
+      - A line in .git/HEAD that replaces refs/heads/main
+    answers: [0]
+    explanation: A branch is a file of one hash, so creating one copies no files and no commits. HEAD is rewritten only to name the new ref, and the branch file is what future commits update.
+
+  - id: attached-head-content
+    type: multiple-choice
+    objective: git.ref.head
+    prompt: When HEAD is attached to a branch, what does .git/HEAD contain?
+    options:
+      - The line ref: refs/heads/main, a ref name rather than a hash
+      - The raw commit hash of the branch tip
+      - The full hash and the branch name on two separate lines
+      - A copy of the contents of .git/refs/heads/main
+    answers: [0]
+    explanation: HEAD is a symbolic reference that stores another ref's name. Git follows that name to refs/heads/main, which is the file that holds the hash, so committing rewrites the branch and leaves HEAD unchanged.
+
+  - id: tag-beats-branch-name
+    type: multiple-choice
+    objective: git.ref.namespaces
+    prompt: A tag and a branch are both named release. Which object does git rev-parse release report?
+    options:
+      - The tag, because refs/tags is searched before refs/heads and Git warns that the name is ambiguous
+      - The branch, because branches are searched before tags
+      - Neither, because the command fails until the name is unique
+      - Whichever of the two was created first
+    answers: [0]
+    explanation: A bare name resolves in a fixed search order, with refs/tags before refs/heads, so the tag wins and Git prints a warning. Writing refs/heads/release or refs/tags/release removes the guess.
+
+  - id: detached-symbolic-ref-fails
+    type: true-false
+    objective: git.ref.resolve
+    prompt: On a detached HEAD, git symbolic-ref HEAD fails while git rev-parse HEAD still prints the commit.
+    answer: true
+    explanation: A detached HEAD holds a raw hash, so there is no ref name to report and git symbolic-ref fails. git rev-parse still resolves the hash to the commit.
+
+  - id: print-head-hash
+    type: fill-blank
+    objective: git.ref.resolve
+    prompt: "To print the full commit hash that HEAD resolves to, run git {{1}} HEAD."
+    blanks:
+      - accept: [rev-parse]
+    explanation: git rev-parse answers which hash a name refers to, while git symbolic-ref answers which ref HEAD points at.
+
+  - id: branch-file-location
+    type: short-answer
+    objective: git.ref.store
+    prompt: Where on disk does Git keep the local branch named experiment?
+    accept: [.git/refs/heads/experiment, refs/heads/experiment, .git/refs/heads/experiment file]
+    explanation: Each local branch is a file under .git/refs/heads whose name is the branch name and whose content is the commit hash. After git pack-refs or git gc the same ref may instead appear as a line in .git/packed-refs.

@@ -1,0 +1,33 @@
+title: Reachability, the Reflog, and Garbage Collection
+lesson: 14-reachability-and-gc
+
+cards:
+  - id: reachability-roots
+    objective: git.reach.refs
+    front: Which roots keep an object alive?
+    back: Refs, HEAD, the index, and the reflogs. From each root Git follows commits to trees, parents, subtrees, and blobs, and anything the walk touches is reachable.
+
+  - id: unreachable-is-not-deleted
+    objective: git.reach.refs
+    front: Does an unreachable object disappear immediately?
+    back: No. It may still sit in .git/objects or in a pack, and it can be read by hash or named by a new branch. It is only a prune candidate until the roots and the reflog let go.
+
+  - id: what-a-reflog-entry-records
+    objective: git.reach.reflog
+    front: What does one reflog entry record?
+    back: The old hash, the new hash, who made the change, when, and a short reason, appended under .git/logs/HEAD or .git/logs/refs/heads/<branch>.
+
+  - id: reflog-expiry
+    objective: git.reach.reflog
+    front: How long does a reflog keep an old tip alive, and is it shared?
+    back: Entries expire by age, with defaults of 90 days for entries that are reachable another way and 30 days for unreachable ones. Reflogs are local, so they are not pushed or cloned.
+
+  - id: find-unreachable-objects
+    objective: git.reach.fsck
+    front: Which command lists objects that no ref, HEAD, index, or reflog reaches?
+    back: "git fsck --unreachable. git fsck --lost-found writes dangling commits and blobs into .git/lost-found instead, and a plain git fsck is a report, not a cleanup."
+
+  - id: close-the-recovery-window
+    objective: git.reach.prune
+    front: Which two commands end the recovery window for unreachable objects?
+    back: "git reflog expire --expire=now --all drops the entries that kept old tips alive, and git gc --prune=now deletes unreachable objects without waiting for their age. Both are irreversible."

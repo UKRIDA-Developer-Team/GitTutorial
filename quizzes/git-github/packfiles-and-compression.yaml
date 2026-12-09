@@ -1,0 +1,62 @@
+title: Packfiles, Deltas, and Compression
+lesson: 13-packfiles-and-compression
+mode: practice
+
+questions:
+  - id: where-a-new-object-lives
+    type: multiple-choice
+    objective: git.pack.loose
+    prompt: Where does a newly created object live before any packing?
+    options:
+      - A zlib-deflated loose file under .git/objects, named by its hash
+      - Inside an existing .pack file, appended at the end
+      - In .git/index, which stores the object's content
+      - In .git/refs, next to the branch that names it
+    answers: [0]
+    explanation: A new object is a loose object, one file per object. Its hash gives the path, with the first two characters as the directory and the remaining 38 as the file name, and the file holds a zlib-deflated stream.
+
+  - id: how-a-pack-stores-similar-objects
+    type: multiple-choice
+    objective: git.pack.delta
+    prompt: How does a packfile store two similar versions of a large file?
+    options:
+      - One base object in full plus a delta of copied ranges and inserted bytes
+      - Both objects in full, one after the other
+      - One object in full and the other encrypted against it
+      - Only the newer version, with the older one rebuilt from its commit
+    answers: [0]
+    explanation: A delta is a short program of "copy this range of bytes from the base" and "insert these new bytes". Chains are capped at a depth of 50, and bases are chosen by type, name, and size so a blob is compared with a similar version of the same file.
+
+  - id: per-object-pack-details
+    type: multiple-choice
+    objective: git.pack.inspect
+    prompt: Which command lists each packed object with its type, size, offset, and delta depth?
+    options:
+      - git verify-pack -v <idx>
+      - git count-objects -v
+      - git cat-file -t <hash>
+      - git fsck --unreachable
+    answers: [0]
+    explanation: git verify-pack -v reads the .idx file and prints one line per object, with the delta depth and base hash in the last two columns of a delta line. count-objects counts loose and packed objects, cat-file reads one object, and fsck reports unreachable ones.
+
+  - id: gc-does-three-jobs
+    type: true-false
+    objective: git.pack.gc
+    prompt: git gc repacks objects, prunes unreachable ones, and expires reflogs.
+    answer: true
+    explanation: gc is the cleanup command that moves objects into a pack, deletes what nothing reaches, and lets old reflog entries expire. git gc --auto runs it only when the configured thresholds are exceeded.
+
+  - id: count-objects-flag
+    type: fill-blank
+    objective: git.pack.inspect
+    prompt: "To count loose objects, packed objects, and disk use in KiB, run git count-objects {{1}}."
+    blanks:
+      - accept: [-v]
+    explanation: The -v flag prints the detailed form, where count is loose objects, in-pack is packed ones, and the size fields are in KiB.
+
+  - id: repack-all-objects
+    type: short-answer
+    objective: git.pack.gc
+    prompt: Which command repacks all objects into a single pack and deletes redundant packs and loose copies?
+    accept: [git repack -ad, repack -ad]
+    explanation: git repack -ad writes one pack holding every object and removes the packs and loose copies it replaced. Plain git gc does the same kind of work and also prunes unreachable objects and expires reflogs.

@@ -120,6 +120,46 @@ export interface FlashcardDeck {
   file: string;
 }
 
+/** One lesson entry in a brief manifest. */
+export interface BriefLesson {
+  lesson: string;
+  /** Block types for this lesson only; overrides the brief-level filter. */
+  blocks?: BlockType[];
+}
+
+/** One resolved section of a brief: a lesson and the blocks selected from it. */
+export interface BriefSection {
+  lesson: string;
+  title: string;
+  blocks: Block[];
+}
+
+/**
+ * A brief is a composition of existing lesson blocks. It has no objectives,
+ * quizzes, or scenarios of its own, and its sections are resolved at build time
+ * so the site renders them without reading content again.
+ */
+export interface Brief {
+  id: string;
+  /** Folder name inside `courses/<course>/briefs/`. */
+  folder: string;
+  /** The course that owns the brief. */
+  course: string;
+  /** What `brief.yaml` declares, when it declares one; used for validation. */
+  declaredCourse?: string;
+  declaredId?: string;
+  title: string;
+  /** Block-type filter for lessons that do not declare their own. */
+  blocks: BlockType[];
+  lessons: BriefLesson[];
+  sections: BriefSection[];
+  intro?: string;
+  introFile?: string;
+  outro?: string;
+  outroFile?: string;
+  file: string;
+}
+
 export interface ContentManifest {
   courses: Course[];
   quizzes: Quiz[];
@@ -130,6 +170,7 @@ export interface ContentManifest {
   decks: DeckDocument[];
   /** Image assets owned by `designs/assets/`. */
   designAssets: VisualAsset[];
+  briefs: Brief[];
 }
 
 /**

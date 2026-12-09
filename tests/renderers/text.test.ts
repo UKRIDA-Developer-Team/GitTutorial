@@ -24,6 +24,15 @@ describe('renderBlock', () => {
     expect(html).toContain('<h2>A title</h2>');
   });
 
+  it('renders a lower heading level for nested output', () => {
+    const html = renderBlock(block({ title: 'A title' }), {
+      mediaBase: '/media/x/y',
+      headingLevel: 3,
+    });
+
+    expect(html).toContain('<h3>A title</h3>');
+  });
+
   it('renders Markdown tables', () => {
     const html = renderBlock(
       block({ type: 'Commands', title: 'Commands', body: '| A | B |\n| --- | --- |\n| 1 | 2 |' }),

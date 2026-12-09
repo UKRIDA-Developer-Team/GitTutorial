@@ -10,6 +10,8 @@ const md = new MarkdownIt({
 export interface RenderContext {
   /** URL prefix for the lesson's media, without a trailing slash. */
   mediaBase: string;
+  /** Heading level for a block title. Defaults to 2. */
+  headingLevel?: 2 | 3 | 4;
 }
 
 export function renderMarkdown(source: string): string {
@@ -28,7 +30,8 @@ export function renderBlock(block: Block, context: RenderContext): string {
     return html;
   }
 
-  return `<h2>${escapeHtml(block.title)}</h2>\n${html}`;
+  const level = context.headingLevel ?? 2;
+  return `<h${level}>${escapeHtml(block.title)}</h${level}>\n${html}`;
 }
 
 /**

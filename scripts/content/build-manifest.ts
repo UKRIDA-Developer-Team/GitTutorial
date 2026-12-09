@@ -1,10 +1,12 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { loadFlashcards, loadQuizzes } from './load-assessments';
+import { loadBriefs } from './load-briefs';
 import { loadCourses } from './load';
 import { loadDesigns } from './load-designs';
 import { allVisualAssets, loadVisuals } from './load-visuals';
 
 const courses = loadCourses();
+const briefs = loadBriefs(courses);
 const quizzes = loadQuizzes();
 const flashcards = loadFlashcards();
 const visuals = loadVisuals();
@@ -25,7 +27,7 @@ mkdirSync('site/src/generated', { recursive: true });
 writeFileSync(
   'site/src/generated/content.json',
   `${JSON.stringify(
-    { courses, quizzes, flashcards, visuals, visualAssets, decks, designAssets },
+    { courses, quizzes, flashcards, visuals, visualAssets, decks, designAssets, briefs },
     null,
     2,
   )}\n`,
@@ -42,5 +44,6 @@ console.log(
   `[content] ${courses.length} course(s), ${lessons} lesson(s), ${blocks} block(s), ` +
     `${quizzes.length} quiz(zes), ${questions} question(s), ${flashcards.length} deck(s), ` +
     `${cards} card(s), ${visuals.length} visual(s), ${visualAssets.length} visual asset(s), ` +
-    `${decks.length} authored deck(s), ${designAssets.length} design asset(s)`,
+    `${decks.length} authored deck(s), ${designAssets.length} design asset(s), ` +
+    `${briefs.length} brief(s)`,
 );

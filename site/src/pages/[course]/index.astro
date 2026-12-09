@@ -1,5 +1,5 @@
 ---
-import type { Course, FlashcardDeck, Quiz } from '@shared/renderers/types';
+import type { Brief, Course, FlashcardDeck, Quiz } from '@shared/renderers/types';
 import manifest from '@generated/content.json';
 import Base from '../../layouts/Base.astro';
 
@@ -13,8 +13,10 @@ export function getStaticPaths() {
 }
 
 const { course } = Astro.props as { course: Course };
-const data = manifest as { quizzes: Quiz[]; flashcards: FlashcardDeck[] };
+const data = manifest as { quizzes: Quiz[]; flashcards: FlashcardDeck[]; briefs?: Brief[] };
 const base = import.meta.env.BASE_URL;
+
+const briefs = (data.briefs ?? []).filter((brief) => brief.course === course.id);
 
 const quizzesFor = (folder: string) =>
   data.quizzes.filter((quiz) => quiz.course === course.id && quiz.lesson === folder);
@@ -24,6 +26,22 @@ const decksFor = (folder: string) =>
 
 <Base title={course.id}>
   <h1>{course.id}</h1>
+
+  {briefs.length > 0 && (
+    <section class="brief-list">
+      <h2>Briefs</h2>
+      <ul>
+        {briefs.map((brief) => (
+          <li>
+            <a href={`${base}brief/${course.id}/${brief.id}/`}>{brief.title}</a>
+            {' — '}
+            {brief.sections.length} lesson{brief.sections.length === 1 ? '' : 's'}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
   <ol class="lesson-list">
     {course.lessons.map((lesson) => (
       <li>

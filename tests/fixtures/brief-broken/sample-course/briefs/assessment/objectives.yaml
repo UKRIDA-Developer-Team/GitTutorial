@@ -1,0 +1,3 @@
+objectives:
+  - id: sample.brief.purpose
+    description: A brief must not define objectives.

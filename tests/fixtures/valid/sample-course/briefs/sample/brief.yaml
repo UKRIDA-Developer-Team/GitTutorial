@@ -1,0 +1,13 @@
+id: sample
+title: Sample Brief
+course: sample-course
+
+include:
+  lessons:
+    - 00-intro
+    - lesson: 01-commands
+      blocks: [idea, explain]
+  blocks: [idea, explain, diagram]
+
+intro: intro.md
+outro: outro.md

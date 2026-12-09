@@ -1,0 +1,5 @@
+id: missing-title
+course: sample-course
+include:
+  lessons: []
+  blocks: []

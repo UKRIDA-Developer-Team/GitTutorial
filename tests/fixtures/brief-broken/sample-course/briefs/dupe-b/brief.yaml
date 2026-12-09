@@ -1,0 +1,6 @@
+id: dupe
+title: Duplicate two
+course: sample-course
+include:
+  lessons: [01-commands]
+  blocks: [idea]

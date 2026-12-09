@@ -6,6 +6,7 @@ import type {
   DeckSlide,
 } from '../../shared/renderers/deck';
 import type {
+  Brief,
   Course,
   FlashcardDeck,
   Lesson,
@@ -33,6 +34,7 @@ import {
 } from '../../shared/renderers/types';
 import { resolveVisualStates as resolveDeckStates } from '../../shared/renderers/visual-state';
 import { loadFlashcards, loadQuizzes } from './load-assessments';
+import { loadBriefs } from './load-briefs';
 import { loadCourses } from './load';
 import { loadDesigns, type DesignDeck } from './load-designs';
 import { allVisualAssets, loadVisuals } from './load-visuals';
@@ -56,6 +58,7 @@ export interface ValidationResult {
   visualAssets: number;
   decks: number;
   designAssets: number;
+  briefs: number;
 }
 
 export interface ValidateOptions {
@@ -91,6 +94,7 @@ export function validateContent(
 ): ValidationResult {
   const issues: Issue[] = [];
   const courses = loadCourses(root);
+  const briefs = loadBriefs(courses, root);
   const quizRoot = options.quizzes ?? process.env.QUIZ_DIR ?? join(dirname(root), 'quizzes');
   const flashcardRoot =
     options.flashcards ?? process.env.FLASHCARD_DIR ?? join(dirname(root), 'flashcards');
@@ -118,6 +122,16 @@ export function validateContent(
   }
 
   const courseMap = new Map(courses.map((course) => [course.id, course]));
+
+  const briefKeys = new Set<string>();
+  for (const brief of briefs) {
+    const key = `${brief.course}/${brief.id}`;
+    if (briefKeys.has(key)) {
+      issues.push(error('brief-duplicate', `brief ${key}: the same brief ID is used twice`));
+    }
+    briefKeys.add(key);
+    validateBrief(brief, courseMap, root, issues);
+  }
 
   for (const quiz of quizzes) {
     validateQuiz(quiz, courseMap, issues);
@@ -165,7 +179,127 @@ export function validateContent(
     visualAssets: visualAssets.length,
     decks: designs.decks.length,
     designAssets: designs.assets.length,
+    briefs: briefs.length,
   };
+}
+
+function validateBrief(
+  brief: Brief,
+  courses: Map<string, Course>,
+  root: string,
+  issues: Issue[],
+): void {
+  const where = `brief ${brief.course}/${brief.folder}`;
+
+  if (!BLOCK_ID.test(brief.folder)) {
+    issues.push(error('brief-folder', `${where}: brief folder must be lowercase kebab-case`));
+  }
+
+  if (!BLOCK_ID.test(brief.id)) {
+    issues.push(error('brief-id', `${where}: id "${brief.id}" must be lowercase kebab-case`));
+  }
+
+  if (brief.declaredId && brief.declaredId !== brief.folder) {
+    issues.push(
+      error('brief-id-mismatch', `${where}: id "${brief.declaredId}" must match the folder name`),
+    );
+  }
+
+  if (!brief.title.trim()) {
+    issues.push(error('brief-title', `${where}: needs a title`));
+  }
+
+  const course = courses.get(brief.course);
+  if (!course) {
+    issues.push(error('brief-course', `${where}: course "${brief.course}" does not exist`));
+    return;
+  }
+
+  if (brief.declaredCourse && brief.declaredCourse !== brief.course) {
+    issues.push(
+      error(
+        'brief-course-mismatch',
+        `${where}: course "${brief.declaredCourse}" must match the folder it lives in, "${brief.course}"`,
+      ),
+    );
+  }
+
+  if (brief.lessons.length === 0) {
+    issues.push(error('brief-lessons', `${where}: include.lessons must list at least one lesson`));
+  }
+
+  if (brief.blocks.length === 0) {
+    issues.push(error('brief-blocks', `${where}: include.blocks must list at least one block type`));
+  }
+
+  for (const type of brief.blocks) {
+    if (!BLOCK_TYPES.includes(type)) {
+      issues.push(error('brief-block', `${where}: unknown block type "${type}"`));
+    }
+  }
+
+  const folders = new Set(course.lessons.map((lesson) => lesson.folder));
+  const seen = new Set<string>();
+
+  for (const entry of brief.lessons) {
+    if (!entry.lesson) {
+      issues.push(error('brief-lesson', `${where}: every lesson entry needs a lesson folder`));
+      continue;
+    }
+
+    if (!folders.has(entry.lesson)) {
+      issues.push(
+        error('brief-lesson-unknown', `${where}: lesson "${entry.lesson}" is not in ${course.id}`),
+      );
+    }
+
+    if (seen.has(entry.lesson)) {
+      issues.push(error('brief-lesson-duplicate', `${where}: lesson "${entry.lesson}" is listed twice`));
+    }
+    seen.add(entry.lesson);
+
+    if (entry.blocks) {
+      if (entry.blocks.length === 0) {
+        issues.push(
+          error('brief-lesson-blocks', `${where}: lesson "${entry.lesson}" has an empty block filter`),
+        );
+      }
+      for (const type of entry.blocks) {
+        if (!BLOCK_TYPES.includes(type)) {
+          issues.push(
+            error(
+              'brief-lesson-block',
+              `${where}: lesson "${entry.lesson}" uses unknown block type "${type}"`,
+            ),
+          );
+        }
+      }
+    }
+  }
+
+  if (brief.sections.length === 0) {
+    issues.push(error('brief-empty', `${where}: composes no blocks`));
+  }
+
+  const dir = join(root, brief.course, 'briefs', brief.folder);
+  for (const file of ['objectives.yaml', 'quiz.yaml', 'scenario.yaml']) {
+    if (existsSync(join(dir, file))) {
+      issues.push(
+        error(
+          'brief-assessment',
+          `${where}: briefs contain no teaching content of their own, so "${file}" is not allowed`,
+        ),
+      );
+    }
+  }
+
+  if (brief.introFile && brief.intro === undefined) {
+    issues.push(error('brief-intro', `${where}: intro file "${brief.introFile}" does not exist`));
+  }
+
+  if (brief.outroFile && brief.outro === undefined) {
+    issues.push(error('brief-outro', `${where}: outro file "${brief.outroFile}" does not exist`));
+  }
 }
 
 function validateLesson(course: Course, lesson: Lesson, root: string, issues: Issue[]): void {
@@ -1375,6 +1509,7 @@ if (isCli) {
     `content valid: ${result.courses} course(s), ${result.lessons} lesson(s), ${result.blocks} block(s), ` +
       `${result.quizzes} quiz(zes), ${result.flashcards} deck(s), ` +
       `${result.visuals} visual(s), ${result.visualAssets} visual asset(s), ` +
-      `${result.decks} authored deck(s), ${result.designAssets} design asset(s)`,
+      `${result.decks} authored deck(s), ${result.designAssets} design asset(s), ` +
+      `${result.briefs} brief(s)`,
   );
 }

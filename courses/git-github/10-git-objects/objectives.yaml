@@ -1,0 +1,9 @@
+objectives:
+  - id: git.object.model
+    description: A commit points to a tree, and a tree points to blobs and other trees.
+  - id: git.object.hash
+    description: Object names are content hashes, so identical content shares one object.
+  - id: git.object.read
+    description: Read objects with git cat-file and create them with git hash-object.
+  - id: git.object.immutable
+    description: An object never changes; editing a file creates a new object.

@@ -1,0 +1,33 @@
+title: References and HEAD on Disk
+lesson: 11-references-and-head
+
+cards:
+  - id: what-is-a-ref
+    objective: git.ref.store
+    front: What is a ref?
+    back: A name that Git resolves to a commit hash by reading a file. Local branches live under .git/refs/heads, remote-tracking refs under .git/refs/remotes, and tags under .git/refs/tags.
+
+  - id: cost-of-a-branch
+    objective: git.ref.store
+    front: What does creating a branch cost on disk?
+    back: Almost nothing. Git writes one file holding the current commit hash plus a newline, and copies no files or commits, which is why a branch is instant in a repository of any size.
+
+  - id: head-attached-or-detached
+    objective: git.ref.head
+    front: What can .git/HEAD contain?
+    back: "Attached, it holds a ref name such as ref: refs/heads/main. Detached, it holds a raw commit hash. With an attached HEAD a commit rewrites the branch ref and HEAD itself stays unchanged."
+
+  - id: unborn-branch
+    objective: git.ref.head
+    front: What is an unborn branch?
+    back: A state where HEAD names a ref that does not exist yet, as in a new repository or after git switch --orphan. git status reports no commits, git rev-parse HEAD fails, and the first commit creates the ref.
+
+  - id: resolve-name-or-ref
+    objective: git.ref.resolve
+    front: Which command answers which hash, and which answers which ref?
+    back: "git rev-parse HEAD prints the hash a name resolves to. git symbolic-ref HEAD prints the ref HEAD points at and fails when detached. git show-ref lists every ref with its hash and reads loose and packed refs together."
+
+  - id: ref-namespaces
+    objective: git.ref.namespaces
+    front: How do the three ref namespaces differ?
+    back: refs/heads holds local branches, which a commit moves. refs/remotes/<remote> holds the last known positions on a remote, which git fetch updates. refs/tags holds tags, which a commit never moves.

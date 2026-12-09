@@ -1,0 +1,33 @@
+title: Git Objects and Content Addressing
+lesson: 10-git-objects
+
+cards:
+  - id: commit-tree-blob
+    objective: git.object.model
+    front: What does a commit point to, and what does that object point to?
+    back: A commit points to one root tree. The tree lists entries that point at blobs and at subtrees, so file names and directory structure live in trees.
+
+  - id: blob-holds-content-only
+    objective: git.object.model
+    front: What does a blob store?
+    back: File content and nothing else. It has no name, no directory, and no permissions, so identical bytes in two paths are one blob.
+
+  - id: object-name-is-a-hash
+    objective: git.object.hash
+    front: How does Git choose an object's name?
+    back: The name is a hash of the bytes Git stores, which begin with a header holding the type and length. Identical content always gets the same name, and a commit's hash covers its tree, parents, author, committer, message, and timestamp.
+
+  - id: short-hash-is-a-prefix
+    objective: git.object.hash
+    front: What is the seven-character hash that git log --oneline prints?
+    back: Only a prefix of the full hash. Git expands it until it is unique and reports an error when the prefix is ambiguous, and sorting hashes says nothing about commit order.
+
+  - id: read-with-cat-file
+    objective: git.object.read
+    front: Which commands read an object's type, content, and stored size?
+    back: "git cat-file -t prints the type, git cat-file -p pretty-prints the content, and git cat-file -s prints the size in bytes."
+
+  - id: write-blob-and-immutability
+    objective: git.object.immutable
+    front: Which command writes a blob, and what happens to the old blob when you edit the file?
+    back: "git hash-object -w <file> stores the content and prints its hash; without -w it only computes the name. Editing writes a new blob, and the old blob keeps its name and bytes until nothing reaches it."

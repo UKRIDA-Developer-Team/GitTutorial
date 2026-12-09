@@ -1,0 +1,62 @@
+title: Git Objects and Content Addressing
+lesson: 10-git-objects
+mode: practice
+
+questions:
+  - id: commit-points-at-one-tree
+    type: multiple-choice
+    objective: git.object.model
+    prompt: A commit records a snapshot of the whole project. What does the commit itself point at?
+    options:
+      - One root tree, which lists the project's directories and files
+      - Every blob in the project, with one pointer per file
+      - The working tree on disk, so the commit stays in sync with later edits
+      - The index file, which the commit copies into itself
+    answers: [0]
+    explanation: A commit names a single root tree. That tree holds entries that point at blobs and at subtrees, so directory structure and file names live in trees rather than in the commit or in a blob.
+
+  - id: identical-bytes-one-blob
+    type: multiple-choice
+    objective: git.object.hash
+    prompt: Two directories contain files with exactly the same bytes. How many blobs does Git store, and why?
+    options:
+      - One blob, because a blob's name is a hash of its content and the path is not part of that name
+      - Two blobs, because each file occupies a different path
+      - Two blobs, because each file has its own permissions
+      - One blob, but only after git gc merges the duplicates
+    answers: [0]
+    explanation: The name covers the stored bytes, including a header with the type and length, and nothing else. The path is recorded in tree entries, so identical content resolves to the same blob even under different names.
+
+  - id: pretty-print-an-object
+    type: multiple-choice
+    objective: git.object.read
+    prompt: Which command pretty-prints the stored content of an object so you can read it?
+    options:
+      - git cat-file -p <object>
+      - git cat-file -t <object>
+      - git hash-object -w <file>
+      - git ls-tree HEAD
+    answers: [0]
+    explanation: "-p pretty-prints the content, while -t prints only the type and -s prints the stored size. git hash-object writes an object, and git ls-tree lists the entries of a tree."
+
+  - id: editing-rewrites-a-blob
+    type: true-false
+    objective: git.object.immutable
+    prompt: Editing a tracked file rewrites the existing blob in place and keeps the same hash.
+    answer: false
+    explanation: An object never changes after it is written. Editing the file produces a new blob with a new name, and the old blob keeps its name and its bytes until nothing reaches it.
+
+  - id: write-a-blob
+    type: fill-blank
+    objective: git.object.read
+    prompt: "To store a file's content as a blob and print its hash, run git {{1}} -w <file>."
+    blanks:
+      - accept: [hash-object]
+    explanation: git hash-object computes the object name, and -w also writes the blob into the object database. Without -w the command only prints the hash the file would receive.
+
+  - id: list-a-commit-tree
+    type: short-answer
+    objective: git.object.model
+    prompt: Which command lists the entries in the tree that the current commit points at?
+    accept: [git ls-tree HEAD, git ls-tree, ls-tree HEAD, ls-tree]
+    explanation: git ls-tree HEAD resolves HEAD to its commit, follows the commit to its root tree, and prints one line per entry with the mode, type, hash, and name.

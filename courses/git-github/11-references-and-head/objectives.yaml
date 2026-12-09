@@ -1,0 +1,9 @@
+objectives:
+  - id: git.ref.store
+    description: A branch is a file under .git/refs/heads that stores a commit hash.
+  - id: git.ref.head
+    description: HEAD is a symbolic reference that names the current branch.
+  - id: git.ref.resolve
+    description: Resolve names to hashes with git rev-parse and inspect HEAD with git symbolic-ref.
+  - id: git.ref.namespaces
+    description: refs/heads, refs/remotes, and refs/tags are separate namespaces.

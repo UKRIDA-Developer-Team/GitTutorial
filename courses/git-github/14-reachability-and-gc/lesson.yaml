@@ -1,0 +1,10 @@
+title: Reachability, the Reflog, and Garbage Collection
+blocks:
+  - reachability-rule
+  - what-reaches-what
+  - reflog-is-a-root-with-an-expiry
+  - reachable-and-unreachable
+  - reachability-commands
+  - does-deleting-a-branch-delete-commits
+  - prune-now-closes-the-window
+  - recap-reachability

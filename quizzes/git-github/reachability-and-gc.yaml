@@ -1,0 +1,62 @@
+title: Reachability, the Reflog, and Garbage Collection
+lesson: 14-reachability-and-gc
+mode: practice
+
+questions:
+  - id: when-an-object-is-alive
+    type: multiple-choice
+    objective: git.reach.refs
+    prompt: Under the reachability rule, when does an object stay alive?
+    options:
+      - When a ref, HEAD, the index, or a reflog reaches it, directly or through other objects
+      - When its file is still present under .git/objects
+      - When it was created less than two weeks ago
+      - When it appears somewhere inside a .pack file
+    answers: [0]
+    explanation: Reachability starts at the roots and follows every link from commit to tree, parents, subtrees, and blobs. An object that no root touches may still sit on disk, but it is only a candidate for removal, not automatically deleted.
+
+  - id: reflog-keeps-old-tip
+    type: multiple-choice
+    objective: git.reach.reflog
+    prompt: You run git reset --hard HEAD~3. Why can the previous tip often still be recovered?
+    options:
+      - A reflog entry still names it, so Git treats it as reachable until that entry expires
+      - The reset copies the old commit into .git/index
+      - The reset moves the commit into .git/lost-found automatically
+      - The reset never moves the branch, so nothing needed recovering
+    answers: [0]
+    explanation: Every change to a ref or to HEAD appends a line under .git/logs, and the previous tip survives while an entry names it. Entries expire by age, with defaults of 90 days for reachable entries and 30 days for unreachable ones.
+
+  - id: list-unreachable-objects
+    type: multiple-choice
+    objective: git.reach.fsck
+    prompt: Which command lists objects that no ref, HEAD, index, or reflog reaches?
+    options:
+      - git fsck --unreachable
+      - git fsck --lost-found
+      - git rev-list --objects --all
+      - git gc --prune=now
+    answers: [0]
+    explanation: "--unreachable reports the objects the walk never touches. --lost-found writes dangling objects into .git/lost-found, rev-list --objects --all answers the opposite question, and gc --prune=now deletes rather than reports."
+
+  - id: reflog-protection-expires
+    type: true-false
+    objective: git.reach.reflog
+    prompt: A commit kept alive only by a reflog entry survives until that entry expires.
+    answer: true
+    explanation: The reflog is a root, but a temporary one. Once its entry is gone, the commit loses its last root and becomes a candidate for pruning, and reflogs are local, so another clone may never have known the commit.
+
+  - id: fsck-unreachable-flag
+    type: fill-blank
+    objective: git.reach.fsck
+    prompt: "To list objects that nothing reaches, run git fsck {{1}}."
+    blanks:
+      - accept: [--unreachable]
+    explanation: git fsck reads the object database and reports problems; --unreachable narrows the report to objects outside the reachable set, and --lost-found writes some of them into .git/lost-found instead.
+
+  - id: prune-without-waiting
+    type: short-answer
+    objective: git.reach.prune
+    prompt: Which command deletes unreachable objects without waiting for their default age?
+    accept: [git gc --prune=now, gc --prune=now, git gc --prune now]
+    explanation: "--prune=now skips the default two-week delay that normally protects recent loose objects, so a mistake made this morning can be gone this afternoon. A prune is not reversible."

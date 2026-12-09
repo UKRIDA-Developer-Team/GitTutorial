@@ -1,0 +1,9 @@
+objectives:
+  - id: git.pack.loose
+    description: New objects are stored loose, one compressed file per object.
+  - id: git.pack.delta
+    description: A packfile stores similar objects as delta chains against a base object.
+  - id: git.pack.gc
+    description: git gc packs loose objects and prunes what is no longer reachable.
+  - id: git.pack.inspect
+    description: Inspect packs with git count-objects -v and git verify-pack.

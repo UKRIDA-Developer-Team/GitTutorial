@@ -1,0 +1,33 @@
+title: The Index on Disk
+lesson: 12-the-index-on-disk
+
+cards:
+  - id: index-is-the-next-tree
+    objective: git.index.file
+    front: What is the index, and where does it live?
+    back: One binary file at .git/index that records the exact tree the next commit will write. It belongs to one clone, so it is never committed, pushed, or cloned.
+
+  - id: index-holds-hashes-not-copies
+    objective: git.index.file
+    front: Does .git/index hold a second copy of each staged file's content?
+    back: No. Each entry names a path and stores a blob hash that already exists in the object database. Staging writes the blob and updates the entry, and the entry also caches stat data so git status can skip unchanged files.
+
+  - id: entry-fields
+    objective: git.index.stage
+    front: What does one index entry record?
+    back: A path, a mode, a blob hash, and a stage number. Stage 0 is a normal entry; stages 1 to 3 appear only while a path is unmerged.
+
+  - id: resolving-collapses-stages
+    objective: git.index.stage
+    front: What does git add do to the three entries of a conflicted path?
+    back: It collapses whatever the working file now contains into a single stage-0 entry. Until that happens git commit refuses, because the index has no single version to write into a tree.
+
+  - id: inspect-the-index
+    objective: git.index.inspect
+    front: Which commands show what the index contains?
+    back: "git ls-files --stage prints mode, hash, stage, and path; --debug adds the cached stat data; -u lists only unmerged entries; git diff --cached compares the index with HEAD."
+
+  - id: stored-modes-and-permissions
+    objective: git.index.modes
+    front: Which modes does Git store, and which permission changes does it ignore?
+    back: 100644 for a regular file, 100755 for an executable, 120000 for a symlink whose blob holds the target path, and 160000 for a submodule commit. Read and write bits are not stored, and the executable bit is only noticed when core.fileMode is true.

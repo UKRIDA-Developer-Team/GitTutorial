@@ -1,0 +1,9 @@
+objectives:
+  - id: git.reach.refs
+    description: An object survives while a ref, the index, or HEAD reaches it.
+  - id: git.reach.reflog
+    description: The reflog keeps old tips alive for a while, even after a branch moves.
+  - id: git.reach.fsck
+    description: git fsck --unreachable lists objects that nothing reaches.
+  - id: git.reach.prune
+    description: gc and reflog expiry decide when unreachable objects are deleted.

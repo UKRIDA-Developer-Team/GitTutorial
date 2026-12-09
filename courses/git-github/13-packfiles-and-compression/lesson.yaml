@@ -1,0 +1,11 @@
+title: Packfiles, Deltas, and Compression
+blocks:
+  - two-storage-forms
+  - loose-objects-are-one-file-each
+  - packs-and-deltas
+  - loose-to-packed
+  - measure-and-repack
+  - before-and-after-a-gc
+  - compression-is-not-secrecy
+  - dont-delete-objects-to-save-space
+  - recap-packs

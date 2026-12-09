@@ -1,0 +1,62 @@
+title: The Index on Disk
+lesson: 12-the-index-on-disk
+mode: practice
+
+questions:
+  - id: what-is-the-index
+    type: multiple-choice
+    objective: git.index.file
+    prompt: What is .git/index?
+    options:
+      - One binary file that lists the entries of the tree the next commit will write
+      - A directory holding a second copy of every staged file
+      - A text file that lists branch names and their hashes
+      - A backup copy of HEAD that is used while committing
+    answers: [0]
+    explanation: The index is a single binary file, not a directory of staged copies. It starts with the signature DIRC, lists entries sorted by path, and each entry points at a blob that already exists in the object database.
+
+  - id: conflict-stage-numbers
+    type: multiple-choice
+    objective: git.index.stage
+    prompt: A merge stops on a conflict, and the index holds three entries for config.ini. What are stages 1, 2, and 3?
+    options:
+      - The merge base, the current branch, and the incoming branch
+      - The current branch, the merge base, and the incoming branch
+      - The incoming branch, the current branch, and the merge base
+      - The working tree, the index, and HEAD
+    answers: [0]
+    explanation: A conflict replaces the single stage-0 entry with stage 1 for the merge base, stage 2 for the current branch, and stage 3 for the incoming branch. Staging the resolved file collapses them back into one stage-0 entry.
+
+  - id: which-mode-change-is-recorded
+    type: multiple-choice
+    objective: git.index.modes
+    prompt: Which change does Git record in a tree or index entry?
+    options:
+      - Making a file executable, changing mode 100644 to 100755
+      - Changing read and write bits from 644 to 600
+      - Changing the group owner of a file
+      - Changing the owner of a file
+    answers: [0]
+    explanation: Only a few modes are legal, and read and write bits are not stored at all. The executable bit is recorded, but Git only notices it when core.fileMode is true, which is why chmod +x is invisible on Windows.
+
+  - id: index-is-not-shared
+    type: true-false
+    objective: git.index.file
+    prompt: The index is committed with each commit and cloned along with the repository.
+    answer: false
+    explanation: The index belongs to one clone. It is not committed, pushed, or cloned, and git reset rebuilds it from a commit; anything that existed only in the index, such as staged content or conflict stages, is not recoverable from the repository.
+
+  - id: inspect-index-entries
+    type: fill-blank
+    objective: git.index.inspect
+    prompt: "To list every index entry with its mode, hash, stage, and path, run git ls-files {{1}}."
+    blanks:
+      - accept: [--stage, -s]
+    explanation: "--stage, also written -s, prints one line per entry as the mode, the hash, the stage number, and the path. --debug adds the cached stat data instead."
+
+  - id: write-index-as-tree
+    type: short-answer
+    objective: git.index.file
+    prompt: Which command writes the index as a tree object and prints its hash without creating a commit?
+    accept: [git write-tree, write-tree]
+    explanation: git write-tree turns the index into exactly the tree a commit would record. Creating the commit is a separate step, and that separation is why the index is described as the next tree.

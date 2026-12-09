@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" role="img" aria-labelledby="title desc">
+  <title id="title">Loose objects become one pack with delta chains</title>
+  <desc id="desc">Three loose objects, each a separate compressed file under .git/objects. After git gc, a single .pack file holds the objects: one base blob in full and a second blob stored as a delta against it. A .idx file maps each hash to its offset in the pack.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+    <style>
+      .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 2; }
+      .title { font: 700 22px system-ui, sans-serif; fill: #0f172a; }
+      .sub { font: 15px system-ui, sans-serif; fill: #475569; }
+      .file { fill: #ffffff; stroke: #2f6fb3; stroke-width: 2.5; }
+      .pack { fill: #fff7e6; stroke: #b57912; stroke-width: 2.5; }
+      .entry { fill: #ffffff; stroke: #b57912; stroke-width: 2; }
+      .idx { fill: #eaf8ef; stroke: #2f8f5b; stroke-width: 2.5; }
+      .name { font: 600 14px ui-monospace, monospace; fill: #0f172a; }
+      .small { font: 12px ui-monospace, monospace; fill: #475569; }
+      .note { font: 14px system-ui, sans-serif; fill: #475569; }
+      .line { stroke: #334155; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect class="panel" x="20" y="20" width="430" height="440" rx="16"/>
+  <text class="title" x="44" y="58">Loose</text>
+  <text class="sub" x="44" y="82">One file per object.</text>
+
+  <rect class="file" x="44" y="102" width="330" height="62" rx="8"/>
+  <text class="name" x="60" y="126">objects/d6/70460b...</text>
+  <text class="small" x="60" y="148">zlib: blob, 13 B</text>
+
+  <rect class="file" x="44" y="180" width="330" height="62" rx="8"/>
+  <text class="name" x="60" y="204">objects/8a/1c0f2b...</text>
+  <text class="small" x="60" y="226">zlib: blob, 4096 B</text>
+
+  <rect class="file" x="44" y="258" width="330" height="62" rx="8"/>
+  <text class="name" x="60" y="282">objects/5b/2f8e0c...</text>
+  <text class="small" x="60" y="304">zlib: tree</text>
+
+  <text class="note" x="44" y="360">Every object costs a file</text>
+  <text class="note" x="44" y="384">and a directory lookup. This</text>
+  <text class="note" x="44" y="408">repository has 2143 of them.</text>
+
+  <text class="small" x="468" y="232">git gc</text>
+  <line class="line" x1="452" y1="248" x2="506" y2="248"/>
+
+  <rect class="panel" x="530" y="20" width="410" height="440" rx="16"/>
+  <text class="title" x="554" y="58">Packed</text>
+  <text class="sub" x="554" y="82">One file, one index.</text>
+
+  <rect class="pack" x="554" y="100" width="362" height="196" rx="10"/>
+  <text class="name" x="570" y="126">pack-1f7c9a2e....pack</text>
+
+  <rect class="entry" x="570" y="140" width="330" height="54" rx="6"/>
+  <text class="small" x="584" y="162">blob d670460</text>
+  <text class="small" x="584" y="182">stored in full, 13 B</text>
+
+  <rect class="entry" x="570" y="222" width="330" height="54" rx="6"/>
+  <text class="small" x="584" y="244">blob 8a1c0f2</text>
+  <text class="small" x="584" y="264">delta, depth 1, 812 B</text>
+
+  <line class="line" x1="735" y1="220" x2="735" y2="198"/>
+  <text class="note" x="748" y="214">base</text>
+
+  <rect class="idx" x="554" y="316" width="362" height="72" rx="8"/>
+  <text class="name" x="570" y="340">pack-1f7c9a2e....idx</text>
+  <text class="small" x="570" y="364">8a1c0f2  ->  offset 33</text>
+
+  <text class="note" x="554" y="424">The delta keeps only the bytes</text>
+  <text class="note" x="554" y="446">that differ from its base.</text>
+</svg>

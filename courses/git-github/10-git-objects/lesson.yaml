@@ -1,0 +1,10 @@
+title: Git Objects and Content Addressing
+blocks:
+  - objects-are-named-by-content
+  - commit-points-to-a-tree
+  - same-content-same-object
+  - object-graph
+  - read-and-write-objects
+  - build-a-commit-by-hand
+  - writing-an-object-is-not-committing
+  - recap-objects

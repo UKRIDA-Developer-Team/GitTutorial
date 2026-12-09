@@ -16,7 +16,7 @@ Most tutorials teach through one medium, usually text with a code block. Learner
 
 | Course | Status | Description |
 | --- | --- | --- |
-| `git-github` | Core complete; plumbing pending | Git fundamentals and GitHub workflows, taught through the sandbox |
+| `git-github` | Core complete | Git fundamentals and GitHub workflows, taught through the sandbox |
 | `unix-shell` | Planned | Using the Unix shell (Bash, Zsh) |
 | `windows-shell` | Planned | Using PowerShell and Windows command line |
 
@@ -36,7 +36,11 @@ Shell courses are separate from the Git course. Cross-course links point to each
 | 07 | Remotes are Copies |
 | 08 | Pull Requests |
 | 09 | Rebase for Clean History |
-| 10–14 | Under the hood (deferred) |
+| 10 | Git Objects and Content Addressing |
+| 11 | References and HEAD on Disk |
+| 12 | The Index on Disk |
+| 13 | Packfiles, Deltas, and Compression |
+| 14 | Reachability, the Reflog, and Garbage Collection |
 | 15 | Authentication and Identity |
 | 16 | Forks and Upstream |
 | 17 | Issues and Planning |
@@ -45,7 +49,7 @@ Shell courses are separate from the Git course. Cross-course links point to each
 | 20 | Releases, Tags, and Security |
 | 21 | Capstone |
 
-The capstone is a guided end-to-end project. It applies the earlier chapters to one small feature, from issue to release, and uses the existing block types. The under-the-hood chapters 10–14 are deferred.
+The capstone is a guided end-to-end project. It applies the earlier chapters to one small feature, from issue to release, and uses the existing block types. The under-the-hood chapters 10–14 look inside `.git` at objects, refs, the index, packfiles, and reachability; they use the same block types and assume the earlier chapters.
 
 ### Briefs
 
@@ -592,6 +596,11 @@ GitTutorial/
 │   │   ├── 07-remotes-are-copies/
 │   │   ├── 08-pull-requests/
 │   │   ├── 09-rebase-for-clean-history/
+│   │   ├── 10-git-objects/
+│   │   ├── 11-references-and-head/
+│   │   ├── 12-the-index-on-disk/
+│   │   ├── 13-packfiles-and-compression/
+│   │   ├── 14-reachability-and-gc/
 │   │   ├── 15-auth-and-identity/
 │   │   ├── 16-forks-and-upstream/
 │   │   ├── 17-issues-and-planning/

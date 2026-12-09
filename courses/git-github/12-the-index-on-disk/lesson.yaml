@@ -1,0 +1,10 @@
+title: The Index on Disk
+blocks:
+  - index-is-the-next-tree
+  - index-is-one-binary-file
+  - what-an-entry-records
+  - inspect-the-index
+  - three-stages-during-a-conflict
+  - index-is-disposable-not-free
+  - only-the-executable-bit-travels
+  - recap-index

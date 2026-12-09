@@ -1,0 +1,11 @@
+title: References and HEAD on Disk
+blocks:
+  - refs-name-commits
+  - refs-are-files
+  - head-names-a-branch
+  - refs-on-disk
+  - resolve-names-to-hashes
+  - watch-a-ref-move
+  - three-namespaces
+  - ref-files-are-not-writable
+  - recap-refs

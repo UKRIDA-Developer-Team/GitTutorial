@@ -1,0 +1,9 @@
+objectives:
+  - id: git.index.file
+    description: The index is a binary file at .git/index that records the next commit's tree.
+  - id: git.index.stage
+    description: Each index entry stores a path, a blob hash, a mode, and a stage number.
+  - id: git.index.inspect
+    description: Inspect the index with git ls-files --stage and git ls-files --debug.
+  - id: git.index.modes
+    description: Git records executable bits and symlinks, not arbitrary permission changes.

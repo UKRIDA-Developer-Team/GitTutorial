@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" role="img" aria-labelledby="title desc">
+  <title id="title">Refs and HEAD as files that name commits</title>
+  <desc id="desc">HEAD is a file containing the line ref: refs/heads/main, which points at another file. refs/heads/main, refs/remotes/origin/main, and refs/tags/v1.0 each contain a different commit hash and point at three commits. The commits point at their parents.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+    <style>
+      .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 2; }
+      .title { font: 700 22px system-ui, sans-serif; fill: #0f172a; }
+      .sub { font: 15px system-ui, sans-serif; fill: #475569; }
+      .file { fill: #ffffff; stroke: #2f6fb3; stroke-width: 2.5; }
+      .head { fill: #eaf8ef; stroke: #2f8f5b; stroke-width: 2.5; }
+      .name { font: 600 14px ui-monospace, monospace; fill: #0f172a; }
+      .hash { font: 12px ui-monospace, monospace; fill: #475569; }
+      .commit { fill: #eef6ff; stroke: #2f6fb3; stroke-width: 2.5; }
+      .label { font: 700 13px ui-monospace, monospace; fill: #0f172a; }
+      .note { font: 14px system-ui, sans-serif; fill: #475569; }
+      .line { stroke: #334155; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect class="panel" x="20" y="20" width="470" height="440" rx="16"/>
+  <text class="title" x="44" y="58">Refs are files</text>
+  <text class="sub" x="44" y="82">The name is the path, the hash is the content.</text>
+
+  <rect class="head" x="44" y="98" width="300" height="64" rx="8"/>
+  <text class="name" x="60" y="122">HEAD</text>
+  <text class="hash" x="60" y="146">ref: refs/heads/main</text>
+
+  <line class="line" x1="194" y1="164" x2="194" y2="196"/>
+  <text class="note" x="206" y="187">symbolic</text>
+
+  <rect class="file" x="44" y="200" width="300" height="64" rx="8"/>
+  <text class="name" x="60" y="224">refs/heads/main</text>
+  <text class="hash" x="60" y="248">4d7e2b9a6c1f...</text>
+
+  <rect class="file" x="44" y="282" width="330" height="64" rx="8"/>
+  <text class="name" x="60" y="306">refs/remotes/origin/main</text>
+  <text class="hash" x="60" y="330">9f3a1c0d8e4b...</text>
+
+  <rect class="file" x="44" y="364" width="300" height="64" rx="8"/>
+  <text class="name" x="60" y="388">refs/tags/v1.0</text>
+  <text class="hash" x="60" y="412">3c9e1a7b2d4f...</text>
+
+  <rect class="panel" x="520" y="20" width="420" height="440" rx="16"/>
+  <text class="title" x="544" y="58">Commits</text>
+  <text class="sub" x="544" y="82">Each arrow follows a stored hash.</text>
+
+  <circle class="commit" cx="660" cy="150" r="27"/>
+  <text class="label" x="700" y="147">4d7e2b9</text>
+  <text class="note" x="700" y="167">newest</text>
+
+  <circle class="commit" cx="660" cy="270" r="27"/>
+  <text class="label" x="700" y="267">9f3a1c0</text>
+  <text class="note" x="700" y="287">origin/main</text>
+
+  <circle class="commit" cx="660" cy="390" r="27"/>
+  <text class="label" x="700" y="387">3c9e1a7</text>
+  <text class="note" x="700" y="407">v1.0</text>
+
+  <line class="line" x1="346" y1="230" x2="630" y2="168"/>
+  <line class="line" x1="376" y1="312" x2="630" y2="276"/>
+  <line class="line" x1="346" y1="394" x2="630" y2="390"/>
+
+  <line class="line" x1="660" y1="178" x2="660" y2="240"/>
+  <line class="line" x1="660" y1="298" x2="660" y2="360"/>
+</svg>

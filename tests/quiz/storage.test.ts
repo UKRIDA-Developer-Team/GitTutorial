@@ -3,8 +3,12 @@ import {
   STORAGE_KEY,
   clearProgress,
   emptyStore,
+  exportProgressJson,
+  importProgressJson,
   loadStore,
+  readDeck,
   readQuiz,
+  writeDeck,
   writeQuiz,
 } from '../../shared/quiz/storage';
 
@@ -97,4 +101,140 @@ describe('progress storage', () => {
 
     expect(data.has(STORAGE_KEY)).toBe(false);
   });
+
+  it('exports and restores a full store', () => {
+    installStorage();
+
+    writeQuiz(attempt());
+    writeDeck({
+      course: 'sample-course',
+      deckId: 'sample-deck',
+      lesson: '00-intro',
+      known: ['card-1'],
+      again: ['card-2'],
+      updatedAt: '2026-01-02T00:00:00.000Z',
+    });
+
+    const exported = exportProgressJson();
+    expect(exported.endsWith('\n')).toBe(true);
+
+    clearProgress();
+    expect(loadStore()).toEqual(emptyStore());
+
+    const result = importProgressJson(exported, 'replace');
+
+    expect(result.ok).toBe(true);
+    expect(readQuiz('sample-course', 'sample')?.answers).toEqual({
+      q: { type: 'true-false', value: true },
+    });
+    expect(readDeck('sample-course', 'sample-deck')?.known).toEqual(['card-1']);
+  });
+
+  it('rejects malformed JSON', () => {
+    installStorage();
+
+    const result = importProgressJson('{not json');
+
+    expect(result.ok).toBe(false);
+    expect(result.error).toMatch(/not valid JSON/);
+  });
+
+  it('rejects a store from an unknown version', () => {
+    installStorage();
+    writeQuiz(attempt());
+
+    const result = importProgressJson(
+      JSON.stringify({ version: 2, quizzes: {}, flashcards: {} }),
+      'replace',
+    );
+
+    expect(result.ok).toBe(false);
+    expect(result.error).toMatch(/Unsupported progress version: 2/);
+    expect(readQuiz('sample-course', 'sample')).toBeDefined();
+  });
+
+  it('ignores unknown keys and fields when importing', () => {
+    installStorage();
+
+    const document = {
+      version: 1,
+      exportedAt: '2026-01-03T00:00:00.000Z',
+      quizzes: {
+        'sample-course/sample': {
+          ...attempt(),
+          extra: 'ignored',
+        },
+      },
+      flashcards: {},
+    };
+
+    const result = importProgressJson(JSON.stringify(document), 'replace');
+
+    expect(result.ok).toBe(true);
+    expect(readQuiz('sample-course', 'sample')?.awarded).toBe(1);
+    expect(
+      (readQuiz('sample-course', 'sample') as unknown as Record<string, unknown>).extra,
+    ).toBeUndefined();
+  });
+
+  it('merges imported progress over local entries', () => {
+    installStorage();
+    writeQuiz(attempt());
+    writeDeck({
+      course: 'sample-course',
+      deckId: 'sample-deck',
+      known: ['old'],
+      again: [],
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    });
+
+    const imported = {
+      version: 1,
+      quizzes: {},
+      flashcards: {
+        'sample-course/sample-deck': {
+          course: 'sample-course',
+          deckId: 'sample-deck',
+          known: ['new'],
+          again: [],
+          updatedAt: '2026-01-04T00:00:00.000Z',
+        },
+      },
+    };
+
+    const result = importProgressJson(JSON.stringify(imported));
+
+    expect(result.ok).toBe(true);
+    expect(readQuiz('sample-course', 'sample')).toBeDefined();
+    expect(readDeck('sample-course', 'sample-deck')?.known).toEqual(['new']);
+  });
+
+  it('rejects an invalid entry', () => {
+    installStorage();
+
+    const result = importProgressJson(
+      JSON.stringify({
+        version: 1,
+        quizzes: { 'sample-course/sample': { course: 'sample-course' } },
+        flashcards: {},
+      }),
+      'replace',
+    );
+
+    expect(result.ok).toBe(false);
+    expect(result.error).toMatch(/invalid quiz attempt/);
+  });
 });
+
+function attempt() {
+  return {
+    course: 'sample-course',
+    quizId: 'sample',
+    lesson: '00-intro',
+    answers: { q: { type: 'true-false' as const, value: true } },
+    awarded: 1,
+    max: 1,
+    pending: [],
+    completedAt: '2026-01-01T00:00:00.000Z',
+  };
+}

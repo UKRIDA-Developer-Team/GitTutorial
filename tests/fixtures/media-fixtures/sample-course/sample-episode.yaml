@@ -1,0 +1,21 @@
+id: sample-episode
+title: Commits and Areas
+course: sample-course
+lesson: 01-commands
+kind: video
+source: sample.mp4
+poster: poster.jpg
+duration: 95
+description: A short walkthrough of the commit workflow.
+captions:
+  - label: English
+    src: captions/en.vtt
+    lang: en
+    default: true
+transcript:
+  - start: 0
+    end: 5
+    text: A commit records a snapshot of the project.
+  - start: 5
+    end: 12
+    text: The working tree becomes a tree object.

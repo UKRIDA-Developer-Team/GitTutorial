@@ -1,0 +1,26 @@
+id: wrong-id
+course: wrong-course
+kind: podcast
+source: ../escape.mp4
+poster: ../poster.jpg
+duration: -3
+captions:
+  - label: English
+    src: missing.vtt
+    lang: en
+    default: true
+  - label: English
+    src: ../captions.vtt
+    lang: nope!
+    default: true
+  - label: ' '
+    src: ''
+    lang: en
+transcript:
+  - start: 10
+    end: 4
+    text: ''
+  - start: 5
+    text: Second
+  - start: -1
+    text: Third

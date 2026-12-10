@@ -3,6 +3,7 @@ import { loadFlashcards, loadQuizzes } from './load-assessments';
 import { loadBriefs } from './load-briefs';
 import { loadCourses } from './load';
 import { loadDesigns } from './load-designs';
+import { loadMedia } from './load-media';
 import { allVisualAssets, loadVisuals } from './load-visuals';
 
 const courses = loadCourses();
@@ -12,6 +13,7 @@ const flashcards = loadFlashcards();
 const visuals = loadVisuals();
 const visualAssets = allVisualAssets();
 const designs = loadDesigns();
+const media = loadMedia();
 
 const lessons = courses.reduce((total, course) => total + course.lessons.length, 0);
 const blocks = courses.reduce(
@@ -27,7 +29,7 @@ mkdirSync('site/src/generated', { recursive: true });
 writeFileSync(
   'site/src/generated/content.json',
   `${JSON.stringify(
-    { courses, quizzes, flashcards, visuals, visualAssets, decks, designAssets, briefs },
+    { courses, quizzes, flashcards, visuals, visualAssets, decks, designAssets, briefs, media: media.episodes },
     null,
     2,
   )}\n`,
@@ -40,10 +42,17 @@ if (designs.issues.length > 0) {
   }
 }
 
+if (media.issues.length > 0) {
+  console.warn(`[media] ${media.issues.length} issue(s):`);
+  for (const issue of media.issues) {
+    console.warn(`  - ${issue}`);
+  }
+}
+
 console.log(
   `[content] ${courses.length} course(s), ${lessons} lesson(s), ${blocks} block(s), ` +
     `${quizzes.length} quiz(zes), ${questions} question(s), ${flashcards.length} deck(s), ` +
     `${cards} card(s), ${visuals.length} visual(s), ${visualAssets.length} visual asset(s), ` +
     `${decks.length} authored deck(s), ${designAssets.length} design asset(s), ` +
-    `${briefs.length} brief(s)`,
+    `${briefs.length} brief(s), ${media.episodes.length} media episode(s)`,
 );

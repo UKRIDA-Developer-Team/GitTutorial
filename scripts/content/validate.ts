@@ -10,6 +10,7 @@ import type {
   Course,
   FlashcardDeck,
   Lesson,
+  MediaEpisode,
   Question,
   Quiz,
   Visual,
@@ -24,6 +25,7 @@ import type {
 import {
   BLOCK_TYPES,
   GRADING_MODES,
+  MEDIA_KINDS,
   QUESTION_TYPES,
   QUIZ_MODES,
   VISUAL_ASSET_KINDS,
@@ -32,11 +34,13 @@ import {
   VISUAL_ORIGINS,
   VISUAL_STORAGES,
 } from '../../shared/renderers/types';
+import { isRemoteMedia, isSafeMediaPath } from '../../shared/renderers/media';
 import { resolveVisualStates as resolveDeckStates } from '../../shared/renderers/visual-state';
 import { loadFlashcards, loadQuizzes } from './load-assessments';
 import { loadBriefs } from './load-briefs';
 import { loadCourses } from './load';
 import { loadDesigns, type DesignDeck } from './load-designs';
+import { loadMedia } from './load-media';
 import { allVisualAssets, loadVisuals } from './load-visuals';
 
 export type IssueLevel = 'error' | 'warning';
@@ -59,6 +63,7 @@ export interface ValidationResult {
   decks: number;
   designAssets: number;
   briefs: number;
+  media: number;
 }
 
 export interface ValidateOptions {
@@ -70,6 +75,8 @@ export interface ValidateOptions {
   visuals?: string;
   /** Directory holding `designs/<course>/<id>.json` and `designs/assets/`. */
   designs?: string;
+  /** Directory holding `media/<course>/<id>.yaml` and its episode folders. */
+  media?: string;
 }
 
 const COURSE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -79,6 +86,7 @@ const BLOCK_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const OBJECTIVE_ID = /^[a-z0-9]+(?:[.-][a-z0-9]+)+$/;
 const IMAGE = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
 const PLACEHOLDER = /\{\{(\d+)\}\}/g;
+const LANGUAGE_TAG = /^[a-z]{2,3}(?:-[A-Za-z0-9]{1,8})*$/;
 // A title may use a word that also appears in a block ID ("A sample diagram").
 // The rule targets titles that are a type label or the ID itself, not any overlap.
 const TYPE_PREFIX = new RegExp(`^(${BLOCK_TYPES.join('|')})\\s*[:–—-]\\s*`, 'i');
@@ -100,11 +108,13 @@ export function validateContent(
     options.flashcards ?? process.env.FLASHCARD_DIR ?? join(dirname(root), 'flashcards');
   const visualRoot = options.visuals ?? process.env.VISUAL_DIR ?? join(dirname(root), 'visuals');
   const designRoot = options.designs ?? process.env.DESIGN_DIR ?? join(dirname(root), 'designs');
+  const mediaRoot = options.media ?? process.env.MEDIA_DIR ?? join(dirname(root), 'media');
   const quizzes = loadQuizzes(quizRoot);
   const flashcards = loadFlashcards(flashcardRoot);
   const visuals = loadVisuals(visualRoot);
   const visualAssets = allVisualAssets(visualRoot);
   const designs = loadDesigns(designRoot);
+  const media = loadMedia(mediaRoot);
 
   let lessons = 0;
   let blocks = 0;
@@ -168,6 +178,14 @@ export function validateContent(
     validateDesignDeck(deck, courseMap, allAssetIds, issues);
   }
 
+  for (const issue of media.issues) {
+    issues.push(error('media-parse', issue));
+  }
+
+  for (const episode of media.episodes) {
+    validateMedia(episode, courseMap, mediaRoot, issues);
+  }
+
   return {
     issues,
     courses: courses.length,
@@ -180,6 +198,7 @@ export function validateContent(
     decks: designs.decks.length,
     designAssets: designs.assets.length,
     briefs: briefs.length,
+    media: media.episodes.length,
   };
 }
 
@@ -444,6 +463,173 @@ interface ResolvedState {
   branches: VisualRef[];
   tags: VisualRef[];
   head?: string;
+}
+
+function validateMedia(
+  episode: MediaEpisode,
+  courses: Map<string, Course>,
+  mediaRoot: string,
+  issues: Issue[],
+): void {
+  const where = `media ${episode.course}/${episode.id}`;
+  const folder = join(mediaRoot, episode.course, episode.id);
+
+  if (!BLOCK_ID.test(episode.id)) {
+    issues.push(error('media-id', `${where}: episode ID must be lowercase kebab-case`));
+  }
+
+  if (episode.declaredId && episode.declaredId !== episode.id) {
+    issues.push(
+      error(
+        'media-id-mismatch',
+        `${where}: id "${episode.declaredId}" must match the file name`,
+      ),
+    );
+  }
+
+  const course = courses.get(episode.course);
+  if (!course) {
+    issues.push(error('media-course', `${where}: course "${episode.course}" does not exist`));
+    return;
+  }
+
+  if (episode.declaredCourse && episode.declaredCourse !== episode.course) {
+    issues.push(
+      error(
+        'media-course-mismatch',
+        `${where}: course "${episode.declaredCourse}" must match the folder it lives in, "${episode.course}"`,
+      ),
+    );
+  }
+
+  if (!episode.title.trim()) {
+    issues.push(error('media-title', `${where}: needs a title`));
+  }
+
+  if (!MEDIA_KINDS.includes(episode.kind)) {
+    issues.push(error('media-kind', `${where}: kind must be video or audio`));
+  }
+
+  if (episode.lesson) {
+    const folders = new Set(course.lessons.map((lesson) => lesson.folder));
+    if (!folders.has(episode.lesson)) {
+      issues.push(
+        error('media-lesson', `${where}: lesson "${episode.lesson}" is not in ${course.id}`),
+      );
+    }
+  }
+
+  if (episode.duration !== undefined && (!Number.isFinite(episode.duration) || episode.duration <= 0)) {
+    issues.push(error('media-duration', `${where}: duration must be a positive number of seconds`));
+  }
+
+  if (!episode.source) {
+    issues.push(error('media-source', `${where}: needs a source`));
+  } else if (isRemoteMedia(episode.source)) {
+    if (!isHttpUrl(episode.source)) {
+      issues.push(error('media-source-url', `${where}: source is not a valid HTTP(S) URL`));
+    }
+  } else if (!isSafeMediaPath(episode.source)) {
+    issues.push(
+      error('media-source-path', `${where}: source must stay inside media/${course.id}/${episode.id}/`),
+    );
+  } else if (!existsSync(join(folder, episode.source))) {
+    issues.push(error('media-source-file', `${where}: source file "${episode.source}" does not exist`));
+  }
+
+  if (episode.poster) {
+    if (isRemoteMedia(episode.poster)) {
+      if (!isHttpUrl(episode.poster)) {
+        issues.push(error('media-poster-url', `${where}: poster is not a valid HTTP(S) URL`));
+      }
+    } else if (!isSafeMediaPath(episode.poster)) {
+      issues.push(error('media-poster-path', `${where}: poster must stay inside the episode folder`));
+    } else if (!existsSync(join(folder, episode.poster))) {
+      issues.push(error('media-poster-file', `${where}: poster file "${episode.poster}" does not exist`));
+    }
+  }
+
+  const labels = new Set<string>();
+  let defaults = 0;
+
+  for (const track of episode.captions) {
+    if (!track.label.trim()) {
+      issues.push(error('media-caption-label', `${where}: every caption track needs a label`));
+    } else if (labels.has(track.label)) {
+      issues.push(
+        error('media-caption-duplicate', `${where}: caption label "${track.label}" is used twice`),
+      );
+    }
+    labels.add(track.label);
+
+    if (!track.src) {
+      issues.push(error('media-caption-src', `${where}: every caption track needs a source`));
+    } else if (isRemoteMedia(track.src)) {
+      if (!isHttpUrl(track.src)) {
+        issues.push(error('media-caption-url', `${where}: caption source is not a valid HTTP(S) URL`));
+      }
+    } else if (!isSafeMediaPath(track.src)) {
+      issues.push(
+        error('media-caption-path', `${where}: caption source must stay inside the episode folder`),
+      );
+    } else if (!existsSync(join(folder, track.src))) {
+      issues.push(
+        error('media-caption-file', `${where}: caption file "${track.src}" does not exist`),
+      );
+    }
+
+    if (!track.lang) {
+      issues.push(error('media-caption-lang', `${where}: every caption track needs a language tag`));
+    } else if (!LANGUAGE_TAG.test(track.lang)) {
+      issues.push(
+        error('media-caption-lang', `${where}: language tag "${track.lang}" is not valid`),
+      );
+    }
+
+    if (track.default) {
+      defaults += 1;
+    }
+  }
+
+  if (defaults > 1) {
+    issues.push(error('media-caption-default', `${where}: only one caption track may be default`));
+  }
+
+  if (episode.transcript.length === 0) {
+    issues.push(error('media-transcript-empty', `${where}: needs at least one transcript cue`));
+  }
+
+  let previous = -1;
+  for (const cue of episode.transcript) {
+    if (!Number.isFinite(cue.start) || cue.start < 0) {
+      issues.push(error('media-cue-time', `${where}: every cue needs a start time of zero or more`));
+    } else {
+      if (cue.start < previous) {
+        issues.push(error('media-cue-order', `${where}: transcript cues must be in time order`));
+      }
+      previous = cue.start;
+    }
+
+    if (
+      cue.end !== undefined &&
+      (!Number.isFinite(cue.end) || cue.end <= cue.start)
+    ) {
+      issues.push(error('media-cue-time', `${where}: a cue end must come after its start`));
+    }
+
+    if (!cue.text.trim()) {
+      issues.push(error('media-cue-text', `${where}: every transcript cue needs text`));
+    }
+  }
+}
+
+function isHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' || url.protocol === 'http:';
+  } catch {
+    return false;
+  }
 }
 
 function validateVisualAssets(
@@ -1510,6 +1696,6 @@ if (isCli) {
       `${result.quizzes} quiz(zes), ${result.flashcards} deck(s), ` +
       `${result.visuals} visual(s), ${result.visualAssets} visual asset(s), ` +
       `${result.decks} authored deck(s), ${result.designAssets} design asset(s), ` +
-      `${result.briefs} brief(s)`,
+      `${result.briefs} brief(s), ${result.media} media episode(s)`,
   );
 }

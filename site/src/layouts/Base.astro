@@ -1,5 +1,5 @@
 ---
-import type { Brief, Course, FlashcardDeck, Quiz, Visual } from '@shared/renderers/types';
+import type { Brief, Course, FlashcardDeck, MediaEpisode, Quiz, Visual } from '@shared/renderers/types';
 import manifest from '@generated/content.json';
 import '../styles/global.css';
 
@@ -16,6 +16,7 @@ const data = manifest as {
   flashcards?: FlashcardDeck[];
   visuals?: Visual[];
   briefs?: Brief[];
+  media?: MediaEpisode[];
 };
 const courses = data.courses;
 const base = import.meta.env.BASE_URL;
@@ -40,6 +41,7 @@ const base = import.meta.env.BASE_URL;
           {(data.briefs?.length ?? 0) > 0 && <a href={`${base}brief/`}>Briefs</a>}
           {(data.quizzes?.length ?? 0) > 0 && <a href={`${base}quiz/`}>Quizzes</a>}
           {(data.flashcards?.length ?? 0) > 0 && <a href={`${base}flashcards/`}>Flashcards</a>}
+          {(data.media?.length ?? 0) > 0 && <a href={`${base}media/`}>Media</a>}
           <a href={`${base}progress/`}>Progress</a>
           {(courses.length > 0 || (data.visuals?.length ?? 0) > 0) && (
             <>

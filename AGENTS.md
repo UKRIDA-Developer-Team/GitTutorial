@@ -25,6 +25,7 @@ Lessons are composed of typed, self-contained blocks. Blocks are the reusable un
 ```
 courses/      content: lessons composed of typed blocks, briefs, objectives, quizzes, scenarios
 visuals/      authored visual sequences and shared visual assets
+media/        authored video and audio episodes and their repo media
 shared/       renderers/ and components/ (framework islands)
 site/         Astro project: pages, layouts, config
 scripts/      build helpers, content validation, wiki export
@@ -68,6 +69,7 @@ npm 12 blocks dependency install scripts by default. `allowScripts` in
 - Briefs add no new teaching content. If a brief needs a concept that no core lesson covers, add it to a core lesson first.
 - Every objective referenced by a quiz, scenario, or flashcard must exist in that artifact's source `objectives.yaml`. A quiz that points to a lesson uses that lesson's objectives; a standalone quiz defines its own. Validation should fail otherwise.
 - Visuals are separate artifacts. A visual may point at one or more lessons and use their objective IDs, but it must not define lessons, objectives, quizzes, or scenarios.
+- Video and audio episodes are separate artifacts in `media/<course>/<id>.yaml`. They point at a lesson and reuse its teaching; they add no objectives, quizzes, or scenarios. Their manifest, source rules, and transcript cues are documented in `README.md`.
 - Object IDs use lowercase dot notation (for example, `git.branching.recover-detached`).
 - Scenario `start` and `goal` states must be valid: every branch and HEAD must point to a commit that exists, and commit parents must exist.
 - Scenario `allowed_commands` must only list commands the sandbox engine implements.

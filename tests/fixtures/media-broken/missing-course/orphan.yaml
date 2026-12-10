@@ -1,0 +1,6 @@
+title: Orphan episode
+kind: video
+source: https://example.com/video.mp4
+transcript:
+  - start: 0
+    text: Hello.

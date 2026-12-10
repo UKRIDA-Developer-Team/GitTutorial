@@ -73,7 +73,7 @@ The Nutshell is the first brief. It is built from the same source as the full co
 | `quiz` | Multiple choice and short-answer questions with feedback |
 | `flashcards` | Command and concept recall |
 | `game` | Git sandbox challenges: target graphs, broken repo repairs, conflict puzzles, PR simulations |
-| `video-audio` | Embedded video and audio with synced scripts |
+| `video-audio` | Native or embedded video and audio with synced transcripts |
 | `wiki` | Exports text content to the repository's GitHub Wiki |
 | `brief` | Presents a composition of content blocks as a short path through a course |
 
@@ -312,6 +312,69 @@ The player reads resolved scene data and adds only presentation. Routes are:
 
 Arrow keys, Page Up, Page Down, Home, and End move between scenes.
 
+## Video and audio
+
+A video or audio episode is an authored artifact in `media/`. It points at an
+external URL today, or at a file inside its own folder when production and
+hosting are ready. The renderer handles playback and the transcript; it adds no
+teaching content of its own.
+
+```text
+media/
+└── git-github/
+    ├── commits-and-areas.yaml
+    └── commits-and-areas/
+        ├── commits-and-areas.mp4
+        ├── poster.jpg
+        └── captions/
+            └── en.vtt
+```
+
+An episode manifest names the course through its folder and the lesson it
+supports through `lesson`:
+
+```yaml
+id: commits-and-areas
+title: Commits and Areas
+course: git-github
+lesson: 01-git-basics-commits
+kind: video
+source: commits-and-areas.mp4
+poster: poster.jpg
+duration: 321
+description: Walk through the three areas and your first commit.
+captions:
+  - label: English
+    src: captions/en.vtt
+    lang: en
+    default: true
+transcript:
+  - start: 0
+    end: 12
+    text: A commit records a snapshot of the project.
+  - start: 12
+    end: 31
+    text: The working tree is what you edit; the index is what you stage.
+```
+
+`kind` is `video` or `audio`. `source` is either an absolute HTTP(S) URL or a
+relative path inside `media/<course>/<id>/`. YouTube and Vimeo URLs become
+privacy-friendly embeds; other remote files play in a native media element.
+Repo files, posters, and caption tracks are copied to
+`site/public/episodes/<course>/<id>/` at build time. Producing those files and
+choosing a host is a separate task; an episode can ship with an external URL
+and no repo media today.
+
+Transcript cues use seconds, must be in time order, and must not end before
+they start. The player highlights the active cue and, for native media, seeks
+when a cue is selected. Caption tracks are WebVTT files with a label and a
+language tag.
+
+| Route | Content |
+| --- | --- |
+| `/media/` | Index of video and audio episodes |
+| `/media/<course>/<id>/` | One episode with its player and transcript |
+
 ## Decks
 
 A deck is a flat sequence of slides built from a visual. Every base visual,
@@ -484,6 +547,7 @@ Content is the source of truth, and renderers turn it into output.
 courses/   content: lessons composed of typed blocks, briefs, objectives, quizzes, scenarios
 visuals/   authored visual sequences and shared visual assets
 designs/   repo-authored slide decks and design-owned assets
+media/     authored video and audio episodes and their repo media
 workers/   OAuth proxy for the Decap content manager
 shared/    code: renderers and reusable UI components (consume resolved block data)
 site/      Astro project: layout, navigation, pages, theme, build config

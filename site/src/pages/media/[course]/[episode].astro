@@ -1,0 +1,92 @@
+---
+import type { Course, MediaEpisode } from '@shared/renderers/types';
+import manifest from '@generated/content.json';
+import Base from '../../../layouts/Base.astro';
+import MediaPlayer from '@shared/components/MediaPlayer.svelte';
+import { formatTimestamp, resolveMediaEpisode } from '@shared/renderers/media';
+
+export function getStaticPaths() {
+  const episodes = (manifest as { media?: MediaEpisode[] }).media ?? [];
+
+  return episodes.map((episode) => ({
+    params: { course: episode.course, episode: episode.id },
+    props: { episode },
+  }));
+}
+
+const { episode } = Astro.props as { episode: MediaEpisode };
+const base = import.meta.env.BASE_URL;
+const data = manifest as { courses: Course[] };
+const course = data.courses.find((entry) => entry.id === episode.course);
+const lesson = episode.lesson
+  ? course?.lessons.find((entry) => entry.folder === episode.lesson)
+  : undefined;
+const resolved = resolveMediaEpisode(episode, { assetBase: `${base}episodes` });
+---
+
+<Base title={`${episode.title} · ${episode.course}`} description={episode.description}>
+  <article class="media-page">
+    <p class="breadcrumb">
+      <a href={`${base}media/`}>Video and audio</a>
+      {' / '}
+      <a href={`${base}${episode.course}/`}>{episode.course}</a>
+    </p>
+
+    <header class="media-head">
+      <p class="eyebrow">
+        {episode.kind === 'video' ? 'Video' : 'Audio'}
+        {lesson && ` · ${lesson.title}`}
+      </p>
+      <h1>{episode.title}</h1>
+      {episode.description && <p class="lede">{episode.description}</p>}
+      <p class="media-meta">
+        {episode.transcript.length} transcript line{episode.transcript.length === 1 ? '' : 's'}
+        {episode.duration !== undefined && ` · ${formatTimestamp(episode.duration)}`}
+      </p>
+    </header>
+
+    <MediaPlayer episode={resolved} />
+
+    {lesson && (
+      <p class="lesson-link">
+        <a href={`${base}${episode.course}/${lesson.folder}/`}>Read {lesson.title}</a>
+      </p>
+    )}
+  </article>
+</Base>
+
+<style>
+  .media-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .media-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .media-head h1 {
+    margin: 0;
+  }
+
+  .eyebrow {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .media-meta {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .lesson-link {
+    margin: 0;
+  }
+</style>

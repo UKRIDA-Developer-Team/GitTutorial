@@ -171,6 +171,8 @@ export interface ContentManifest {
   /** Image assets owned by `designs/assets/`. */
   designAssets: VisualAsset[];
   briefs: Brief[];
+  /** Authored video and audio episodes from `media/`. */
+  media: MediaEpisode[];
 }
 
 /**
@@ -295,6 +297,49 @@ export interface VisualAsset {
   /** A media-library upload stored directly in `assets/` rather than an asset folder. */
   flat?: boolean;
   credit?: string;
+}
+
+export const MEDIA_KINDS = ['video', 'audio'] as const;
+
+export type MediaKind = (typeof MEDIA_KINDS)[number];
+
+/** One line of the transcript, tied to a playback position in seconds. */
+export interface MediaCue {
+  start: number;
+  end?: number;
+  text: string;
+}
+
+/** A WebVTT caption file that ships beside an episode. */
+export interface MediaCaptionTrack {
+  label: string;
+  src: string;
+  lang?: string;
+  default?: boolean;
+}
+
+/**
+ * An authored video or audio episode. `source` is an absolute `https` URL or a
+ * file inside `media/<course>/<id>/`. Production and hosting are separate from
+ * the manifest; an episode can point at an external URL today.
+ */
+export interface MediaEpisode {
+  id: string;
+  course: string;
+  lesson?: string;
+  title: string;
+  kind: MediaKind;
+  source: string;
+  poster?: string;
+  duration?: number;
+  description?: string;
+  captions: MediaCaptionTrack[];
+  transcript: MediaCue[];
+  file: string;
+  /** The `id` in the manifest, when it declares one; used for validation. */
+  declaredId?: string;
+  /** The `course` in the manifest, when it declares one; used for validation. */
+  declaredCourse?: string;
 }
 
 /**

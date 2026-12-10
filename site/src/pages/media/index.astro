@@ -1,0 +1,56 @@
+---
+import type { Course, MediaEpisode } from '@shared/renderers/types';
+import manifest from '@generated/content.json';
+import Base from '../../layouts/Base.astro';
+import { formatTimestamp } from '@shared/renderers/media';
+
+const data = manifest as { courses: Course[]; media?: MediaEpisode[] };
+const episodes = data.media ?? [];
+const base = import.meta.env.BASE_URL;
+
+const lessonTitle = (courseId: string, folder: string | undefined): string | undefined =>
+  folder
+    ? data.courses
+        .find((course) => course.id === courseId)
+        ?.lessons.find((lesson) => lesson.folder === folder)?.title
+    : undefined;
+
+const groups = data.courses
+  .map((course) => ({
+    course,
+    episodes: episodes.filter((episode) => episode.course === course.id),
+  }))
+  .filter((group) => group.episodes.length > 0);
+---
+
+<Base title="Video and audio · GitTutorial">
+  <h1>Video and audio</h1>
+  <p class="lede">
+    Episodes that walk through the same concepts as the written lessons. Each one includes a
+    transcript you can follow at your own pace.
+  </p>
+
+  {groups.length === 0 ? (
+    <p class="empty">No video or audio episodes are published yet.</p>
+  ) : (
+    groups.map((group) => (
+      <section class="practice-group">
+        <h2>{group.course.id}</h2>
+        <ul class="card-list">
+          {group.episodes.map((episode) => (
+            <li class="card">
+              <a href={`${base}media/${episode.course}/${episode.id}/`}>
+                <h3>{episode.title}</h3>
+                <p>
+                  {episode.kind === 'video' ? 'Video' : 'Audio'}
+                  {episode.duration !== undefined && ` · ${formatTimestamp(episode.duration)}`}
+                  {episode.lesson && ` · ${lessonTitle(episode.course, episode.lesson) ?? episode.lesson}`}
+                </p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  )}
+</Base>

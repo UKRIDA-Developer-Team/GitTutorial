@@ -38,6 +38,7 @@ site/src/generated/
 site/public/media/
 site/public/visuals/
 site/public/designs/
+site/public/episodes/
 
 # Cloudflare local state and secrets
 .wrangler/

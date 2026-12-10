@@ -1,0 +1,6 @@
+title: Bad name
+kind: audio
+source: https://example.com/audio.mp3
+transcript:
+  - start: 0
+    text: Hello.

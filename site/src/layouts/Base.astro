@@ -40,6 +40,7 @@ const base = import.meta.env.BASE_URL;
           {(data.briefs?.length ?? 0) > 0 && <a href={`${base}brief/`}>Briefs</a>}
           {(data.quizzes?.length ?? 0) > 0 && <a href={`${base}quiz/`}>Quizzes</a>}
           {(data.flashcards?.length ?? 0) > 0 && <a href={`${base}flashcards/`}>Flashcards</a>}
+          <a href={`${base}progress/`}>Progress</a>
           {(courses.length > 0 || (data.visuals?.length ?? 0) > 0) && (
             <>
               <a href={`${base}visual/`}>Visuals</a>

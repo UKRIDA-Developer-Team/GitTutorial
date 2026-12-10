@@ -359,6 +359,22 @@ The viewer supports arrow keys, Page Up, Page Down, Home, End, `N` for speaker
 notes, and `O` for the slide overview. Printing saves one slide per page, so the
 browser print dialog produces a PDF without a separate export format.
 
+### Progress backup
+
+Quiz attempts and flashcard reviews are stored in `localStorage` under
+`gittutorial:progress:v1`. The `/progress/` page shows what is saved and offers
+three actions:
+
+| Action | Behavior |
+| --- | --- |
+| Export JSON | Downloads a `version: 1` document with every saved quiz attempt and flashcard deck |
+| Import JSON | Validates the document, then merges it into local progress; imported entries win on a matching key |
+| Delete progress | Removes the saved store from this browser after confirmation |
+
+Import rejects malformed JSON, an unsupported version, and entries that are
+missing required fields. Unknown top-level keys and unknown entry fields are
+ignored so an older export stays readable.
+
 ### Repo-authored decks
 
 Decks can also be authored as source files in `designs/`:

@@ -1,0 +1,24 @@
+kind: video
+source: https://example.com/video.mp4
+duration: 10
+transcript:
+  - start: 5
+    end: 4
+    text: ''
+  - start: 1
+    end: 20
+    text: Two
+captions:
+  - label: ''
+    src: javascript:alert(1)
+    lang: x
+    default: true
+  - label: X
+    src: ''
+    lang: en
+  - label: X
+    src: https://example.com/en.vtt
+    lang: en
+  - label: Bad URL
+    src: http://[
+    lang: en

@@ -471,18 +471,22 @@ function validateMedia(
   mediaRoot: string,
   issues: Issue[],
 ): void {
-  const where = `media ${episode.course}/${episode.id}`;
-  const folder = join(mediaRoot, episode.course, episode.id);
+  const where = `media ${episode.course}/${episode.id}/${episode.render}`;
+  const episodeDir = join(mediaRoot, episode.course, episode.id);
 
   if (!BLOCK_ID.test(episode.id)) {
-    issues.push(error('media-id', `${where}: episode ID must be lowercase kebab-case`));
+    issues.push(error('media-id', `${where}: episode folder must be lowercase kebab-case`));
+  }
+
+  if (!BLOCK_ID.test(episode.render)) {
+    issues.push(error('media-render-id', `${where}: render folder must be lowercase kebab-case`));
   }
 
   if (episode.declaredId && episode.declaredId !== episode.id) {
     issues.push(
       error(
         'media-id-mismatch',
-        `${where}: id "${episode.declaredId}" must match the file name`,
+        `${where}: id "${episode.declaredId}" must match the episode folder`,
       ),
     );
   }
@@ -531,9 +535,12 @@ function validateMedia(
     }
   } else if (!isSafeMediaPath(episode.source)) {
     issues.push(
-      error('media-source-path', `${where}: source must stay inside media/${course.id}/${episode.id}/`),
+      error(
+        'media-source-path',
+        `${where}: source must stay inside media/${course.id}/${episode.id}/`,
+      ),
     );
-  } else if (!existsSync(join(folder, episode.source))) {
+  } else if (!existsSync(join(episodeDir, episode.source))) {
     issues.push(error('media-source-file', `${where}: source file "${episode.source}" does not exist`));
   }
 
@@ -544,9 +551,18 @@ function validateMedia(
       }
     } else if (!isSafeMediaPath(episode.poster)) {
       issues.push(error('media-poster-path', `${where}: poster must stay inside the episode folder`));
-    } else if (!existsSync(join(folder, episode.poster))) {
+    } else if (!existsSync(join(episodeDir, episode.poster))) {
       issues.push(error('media-poster-file', `${where}: poster file "${episode.poster}" does not exist`));
     }
+  }
+
+  if (episode.kind === 'audio' && episode.captions.length > 0) {
+    issues.push(
+      error(
+        'media-caption-unexpected',
+        `${where}: audio renders have no caption track; the transcript is the readable text`,
+      ),
+    );
   }
 
   const labels = new Set<string>();
@@ -572,7 +588,7 @@ function validateMedia(
       issues.push(
         error('media-caption-path', `${where}: caption source must stay inside the episode folder`),
       );
-    } else if (!existsSync(join(folder, track.src))) {
+    } else if (!track.generated && !existsSync(join(episodeDir, track.src))) {
       issues.push(
         error('media-caption-file', `${where}: caption file "${track.src}" does not exist`),
       );
@@ -615,6 +631,20 @@ function validateMedia(
       (!Number.isFinite(cue.end) || cue.end <= cue.start)
     ) {
       issues.push(error('media-cue-time', `${where}: a cue end must come after its start`));
+    }
+
+    if (
+      cue.end !== undefined &&
+      episode.duration !== undefined &&
+      Number.isFinite(episode.duration) &&
+      cue.end > episode.duration + 0.25
+    ) {
+      issues.push(
+        error(
+          'media-cue-overrun',
+          `${where}: cue at ${cue.start}s ends after the render's ${episode.duration}s duration`,
+        ),
+      );
     }
 
     if (!cue.text.trim()) {

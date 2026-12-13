@@ -1,7 +1,7 @@
 ---
 import type { Course, MediaEpisode } from '@shared/renderers/types';
 import manifest from '@generated/content.json';
-import Base from '../../../layouts/Base.astro';
+import Base from '../../../../layouts/Base.astro';
 import MediaPlayer from '@shared/components/MediaPlayer.svelte';
 import { formatTimestamp, resolveMediaEpisode } from '@shared/renderers/media';
 
@@ -9,7 +9,7 @@ export function getStaticPaths() {
   const episodes = (manifest as { media?: MediaEpisode[] }).media ?? [];
 
   return episodes.map((episode) => ({
-    params: { course: episode.course, episode: episode.id },
+    params: { course: episode.course, episode: episode.id, render: episode.render },
     props: { episode },
   }));
 }

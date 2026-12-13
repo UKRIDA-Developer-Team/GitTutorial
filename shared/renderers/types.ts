@@ -310,35 +310,44 @@ export interface MediaCue {
   text: string;
 }
 
-/** A WebVTT caption file that ships beside an episode. */
+/** A WebVTT caption track, either authored or written from a transcript. */
 export interface MediaCaptionTrack {
   label: string;
   src: string;
   lang?: string;
   default?: boolean;
+  /** True when the build writes this track from the render's transcript. */
+  generated?: boolean;
 }
 
 /**
- * An authored video or audio episode. `source` is an absolute `https` URL or a
- * file inside `media/<course>/<id>/`. Production and hosting are separate from
- * the manifest; an episode can point at an external URL today.
+ * One rendered form of an episode. An episode is a folder with `episode.yaml`,
+ * a shared `transcript.yaml`, and one subfolder per render, each holding a
+ * `manifest.yaml`. Audio and video renders are independent: they share the
+ * episode metadata and, when their timing matches, the transcript.
  */
 export interface MediaEpisode {
+  /** Episode folder name, for example `snapshots-not-deltas`. */
   id: string;
+  /** Render folder name, for example `audio`, `video`, or `video-a`. */
+  render: string;
   course: string;
   lesson?: string;
   title: string;
+  description?: string;
   kind: MediaKind;
   source: string;
   poster?: string;
   duration?: number;
-  description?: string;
+  /** Caption tracks; generated for repo-hosted video, authored for embeds. */
   captions: MediaCaptionTrack[];
   transcript: MediaCue[];
+  /** Language of the generated caption track. */
+  lang?: string;
   file: string;
-  /** The `id` in the manifest, when it declares one; used for validation. */
+  /** The episode `id` declared in `episode.yaml`, when present. */
   declaredId?: string;
-  /** The `course` in the manifest, when it declares one; used for validation. */
+  /** The `course` declared in `episode.yaml`, when present. */
   declaredCourse?: string;
 }
 

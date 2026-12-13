@@ -39,7 +39,7 @@ const groups = data.courses
         <ul class="card-list">
           {group.episodes.map((episode) => (
             <li class="card">
-              <a href={`${base}media/${episode.course}/${episode.id}/`}>
+              <a href={`${base}media/${episode.course}/${episode.id}/${episode.render}/`}>
                 <h3>{episode.title}</h3>
                 <p>
                   {episode.kind === 'video' ? 'Video' : 'Audio'}

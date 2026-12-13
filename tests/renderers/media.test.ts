@@ -13,13 +13,14 @@ const base = '/GitTutorial/episodes';
 function episode(overrides: Partial<MediaEpisode> = {}): MediaEpisode {
   return {
     id: 'sample-episode',
+    render: 'video',
     course: 'git-github',
     title: 'Sample episode',
     kind: 'video',
-    source: 'sample.mp4',
+    source: 'video/sample.mp4',
     captions: [],
     transcript: [],
-    file: 'sample-episode.yaml',
+    file: 'media/git-github/sample-episode/video/manifest.yaml',
     ...overrides,
   };
 }
@@ -76,10 +77,16 @@ describe('resolveMediaEpisode', () => {
   it('resolves repo files, posters, and captions against the episode folder', () => {
     const resolved = resolveMediaEpisode(
       episode({
-        source: './sample.mp4',
-        poster: 'poster.jpg',
+        source: './video/sample.mp4',
+        poster: 'video/poster.jpg',
         captions: [
-          { label: 'English', src: 'captions/en.vtt', lang: 'en', default: true },
+          {
+            label: 'English',
+            src: 'video/captions/en.vtt',
+            lang: 'en',
+            default: true,
+            generated: true,
+          },
         ],
         transcript: [{ start: 0, end: 4, text: 'A commit is a snapshot.' }],
       }),
@@ -89,13 +96,30 @@ describe('resolveMediaEpisode', () => {
     expect(resolved.source).toEqual({
       kind: 'file',
       media: 'video',
-      src: `${base}/git-github/sample-episode/sample.mp4`,
+      src: `${base}/git-github/sample-episode/video/sample.mp4`,
     });
-    expect(resolved.poster).toBe(`${base}/git-github/sample-episode/poster.jpg`);
-    expect(resolved.captions[0].src).toBe(
-      `${base}/git-github/sample-episode/captions/en.vtt`,
-    );
+    expect(resolved.poster).toBe(`${base}/git-github/sample-episode/video/poster.jpg`);
+    expect(resolved.captions[0]).toMatchObject({
+      src: `${base}/git-github/sample-episode/video/captions/en.vtt`,
+      generated: true,
+      lang: 'en',
+    });
     expect(resolved.transcript).toHaveLength(1);
+  });
+
+  it('keeps renders of the same episode independent', () => {
+    const audio = resolveMediaEpisode(
+      episode({
+        render: 'audio',
+        kind: 'audio',
+        source: 'audio/sample.mp3',
+        captions: [],
+      }),
+      { assetBase: base },
+    );
+
+    expect(audio.source.src).toBe(`${base}/git-github/sample-episode/audio/sample.mp3`);
+    expect(audio.captions).toEqual([]);
   });
 
   it('leaves remote files and captions untouched', () => {

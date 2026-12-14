@@ -9,7 +9,7 @@ export function getStaticPaths() {
   const episodes = (manifest as { media?: MediaEpisode[] }).media ?? [];
 
   return episodes.map((episode) => ({
-    params: { course: episode.course, episode: episode.id, render: episode.render },
+    params: { course: episode.course, episode: episode.id, rendition: episode.render },
     props: { episode },
   }));
 }

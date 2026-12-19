@@ -407,6 +407,11 @@ may declare `captions` explicitly and keep cues inline.
 | `/media/` | Index of video and audio renders |
 | `/media/<course>/<id>/<render>/` | One render with its player and transcript |
 
+Audio and video files are authored artifacts committed under `media/`. The
+offline scripts that generated them live in `tools/media/` with their own
+dependencies and are documented in `tools/media/README.md`; the site build
+never runs them.
+
 ## Decks
 
 A deck is a flat sequence of slides built from a visual. Every base visual,

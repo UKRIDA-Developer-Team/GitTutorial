@@ -40,6 +40,10 @@ site/public/visuals/
 site/public/designs/
 site/public/episodes/
 
+# Media tooling dependencies and scratch output
+tools/media/node_modules/
+tools/media/.work/
+
 # Cloudflare local state and secrets
 .wrangler/
 .dev.vars

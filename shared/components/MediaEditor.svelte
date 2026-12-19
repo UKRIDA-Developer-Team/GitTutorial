@@ -11,6 +11,7 @@
     type MediaEditDocument,
     type MediaEditRender,
   } from '@shared/media-editor/document';
+  import { mediaEditorAccess } from '@shared/media-editor/access';
   import { LocalMediaDraftStore, type MediaDraftSummary } from '@shared/media-editor/drafts';
   import { MediaApiError, RepoMediaStore } from '@shared/media-editor/store';
   import { onDestroy, onMount } from 'svelte';
@@ -89,6 +90,14 @@
         doc.renders.some((render) => render.transcript === selectedTranscript),
     ),
   );
+  const access = $derived(
+    mediaEditorAccess({
+      status: repo.status,
+      authenticated: repo.authenticated,
+      ready,
+      hasDocument: doc !== null,
+    }),
+  );
   const preview = $derived.by(() => {
     if (!doc || !showPreview) {
       return null;
@@ -133,6 +142,10 @@
   }
 
   async function initialize() {
+    await checkSession();
+  }
+
+  function loadEditor() {
     publishedDocs = documentsFromMedia(episodes);
     publishedOptions = publishedDocs.map((entry) => ({
       key: keyOf(entry),
@@ -165,31 +178,70 @@
       error = notice;
     }
     ready = true;
-    await checkSession();
+  }
+
+  function clearEditor() {
+    ready = false;
+    doc = null;
+    selectedRender = 0;
+    selectedTranscript = '';
+    localDrafts = [];
+    publishedDocs = [];
+    publishedOptions = [];
+    note = '';
+    savedPrUrl = '';
+    savedBranch = '';
+    error = '';
+    status = '';
   }
 
   async function checkSession() {
+    repo = { ...repo, status: 'checking', message: '' };
+    error = '';
+    status = '';
+
     try {
       const session = await repoStore.session();
       if (!session.configured) {
+        clearEditor();
         repo = {
           status: 'unconfigured',
           configured: false,
           authenticated: false,
           login: '',
-          message: 'Set SESSION_SECRET on the Worker to enable repository saves.',
+          message: 'Set SESSION_SECRET on the Worker to enable the media editor.',
+        };
+        return;
+      }
+      if (!session.authenticated) {
+        clearEditor();
+        repo = {
+          status: 'ready',
+          configured: true,
+          authenticated: false,
+          login: '',
+          message: '',
         };
         return;
       }
       repo = {
         status: 'ready',
         configured: true,
-        authenticated: session.authenticated,
+        authenticated: true,
         login: session.login ?? '',
         message: '',
       };
+      if (!ready) {
+        if (doc) {
+          ready = true;
+        } else {
+          loadEditor();
+        }
+      }
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : 'The repository service is unavailable.';
+      ready = false;
+      const message =
+        cause instanceof Error ? cause.message : 'The repository service is unavailable.';
       repo = {
         status: 'unavailable',
         configured: false,
@@ -323,8 +375,15 @@
         login: session.login ?? '',
         message: '',
       };
-      status = `Signed in as ${session.login ?? 'GitHub user'}.`;
       error = '';
+      if (!ready) {
+        if (doc) {
+          ready = true;
+        } else {
+          loadEditor();
+        }
+      }
+      status = `Signed in as ${session.login ?? 'GitHub user'}.`;
     } catch (cause) {
       status = '';
       error = cause instanceof Error ? cause.message : 'Could not create the editor session.';
@@ -336,8 +395,14 @@
   async function signOut() {
     error = '';
     status = '';
+    let failure = '';
     try {
       await repoStore.logout();
+    } catch (cause) {
+      failure = cause instanceof Error ? cause.message : 'Could not sign out.';
+    } finally {
+      cleanupAuth();
+      clearEditor();
       repo = {
         status: 'ready',
         configured: true,
@@ -345,9 +410,11 @@
         login: '',
         message: '',
       };
+    }
+    if (failure) {
+      error = failure;
+    } else {
       status = 'Signed out.';
-    } catch (cause) {
-      error = cause instanceof Error ? cause.message : 'Could not sign out.';
     }
   }
 
@@ -468,11 +535,19 @@
       status = `Saved to ${result.branch} and opened PR #${result.prNumber}.`;
     } catch (cause) {
       status = '';
-      if (cause instanceof MediaApiError) {
+      if (cause instanceof MediaApiError && cause.status === 401) {
+        cleanupAuth();
+        clearEditor();
+        repo = {
+          status: 'ready',
+          configured: true,
+          authenticated: false,
+          login: '',
+          message: '',
+        };
+        error = 'Your GitHub session expired. Sign in again to edit and save.';
+      } else if (cause instanceof MediaApiError) {
         error = cause.message;
-        if (cause.status === 401) {
-          repo = { ...repo, authenticated: false, login: '' };
-        }
         if (isAvailableError(cause)) {
           repo = { ...repo, status: 'unavailable', message: cause.message };
         }
@@ -781,33 +856,89 @@
       <p class="editor-eyebrow">Media editor</p>
       <h1>Edit video and audio source</h1>
       <p class="editor-lede">
-        Edit episode metadata, render manifests, and the single authored transcript. Use a
-        local draft or export JSON in any browser; signing in with GitHub saves to a draft
-        branch and opens a pull request.
+        Edit episode metadata, render manifests, and the single authored transcript. Sign in
+        with GitHub to edit; viewing published video and audio is public and needs no account.
+        Saving updates a draft branch and opens a pull request.
       </p>
     </div>
-    <div class="editor-actions">
-      <button type="button" class="primary" onclick={saveLocal} disabled={!doc}>
-        Save local draft
-      </button>
-      <button type="button" onclick={exportJson} disabled={!doc}>Export JSON</button>
-      <button type="button" onclick={() => importInput?.click()}>Import JSON</button>
-      <button type="button" onclick={deleteLocal} disabled={!doc || !isLocalDraft}>
-        Delete local draft
-      </button>
-      <input
-        class="visually-hidden"
-        type="file"
-        accept="application/json,.json"
-        bind:this={importInput}
-        onchange={importJson}
-      />
-    </div>
+    {#if access === 'ready'}
+      <div class="editor-actions">
+        <button type="button" class="primary" onclick={saveLocal} disabled={!doc}>
+          Save local draft
+        </button>
+        <button type="button" onclick={exportJson} disabled={!doc}>Export JSON</button>
+        <button type="button" onclick={() => importInput?.click()}>Import JSON</button>
+        <button type="button" onclick={deleteLocal} disabled={!doc || !isLocalDraft}>
+          Delete local draft
+        </button>
+        <input
+          class="visually-hidden"
+          type="file"
+          accept="application/json,.json"
+          bind:this={importInput}
+          onchange={importJson}
+        />
+      </div>
+    {/if}
   </header>
 
-  {#if !ready}
+  {#if access === 'checking'}
+    <p class="editor-note" role="status">Checking editor access…</p>
+  {:else if access === 'unavailable'}
+    <div class="editor-gate" role="alert">
+      <h2>Editing is unavailable on this deployment</h2>
+      <p>
+        The media editor needs the dynamic deployment and a GitHub session. Published video
+        and audio pages remain available without an account.
+      </p>
+      {#if error}
+        <p class="editor-error">{error}</p>
+      {/if}
+      <p class="editor-note repo-detail">{repo.message}</p>
+      <div class="gate-actions">
+        <a class="editor-link-button" href={`${base}media/`}>Browse video and audio</a>
+        <button type="button" onclick={checkSession}>Retry connection</button>
+      </div>
+    </div>
+  {:else if access === 'unconfigured'}
+    <div class="editor-gate" role="alert">
+      <h2>Editing is not configured</h2>
+      <p>
+        Media editing is disabled because this deployment has no editor session secret.
+        Published video and audio pages remain available without an account.
+      </p>
+      {#if error}
+        <p class="editor-error">{error}</p>
+      {/if}
+      <p class="editor-note repo-detail">{repo.message}</p>
+      <div class="gate-actions">
+        <a class="editor-link-button" href={`${base}media/`}>Browse video and audio</a>
+        <button type="button" onclick={checkSession}>Retry connection</button>
+      </div>
+    </div>
+  {:else if access === 'signed-out'}
+    <div class="editor-gate" aria-label="Sign in to edit media">
+      <h2>Sign in to edit media</h2>
+      <p>
+        Viewing video and audio is public. Sign in with GitHub to edit episode metadata,
+        transcripts, and render manifests, or to save changes to a draft pull request.
+      </p>
+      {#if error}
+        <p class="editor-error" role="alert">{error}</p>
+      {/if}
+      {#if status}
+        <p class="editor-status" role="status">{status}</p>
+      {/if}
+      <div class="gate-actions">
+        <button type="button" class="primary" onclick={signIn} disabled={signingIn}>
+          {signingIn ? 'Waiting for GitHub…' : 'Sign in with GitHub'}
+        </button>
+        <a class="editor-link-button" href={`${base}media/`}>Browse video and audio</a>
+      </div>
+    </div>
+  {:else if access === 'opening'}
     <p class="editor-note">Opening the media editor…</p>
-  {:else if !doc}
+  {:else if access === 'missing'}
     <p class="editor-error" role="alert">The editor could not open an episode.</p>
   {:else}
     {#if error}
@@ -846,51 +977,26 @@
 
     <div class="repo-bar">
       <div class="repo-status">
-        {#if repo.status === 'checking'}
-          <p class="editor-note">Checking repository access…</p>
-        {:else if repo.status === 'unavailable'}
-          <p class="editor-note">
-            Repository saving is unavailable on this deployment. Local drafts and JSON export
-            still work. <span class="repo-detail">{repo.message}</span>
-          </p>
-        {:else if repo.status === 'unconfigured'}
-          <p class="editor-note">{repo.message}</p>
-        {:else if repo.authenticated}
-          <p class="repo-signed">
-            Signed in as <strong>{repo.login || 'GitHub user'}</strong>. Saves update a
-            <code>cms/media/…</code> draft branch and open a pull request into
-            <code>development</code>.
-          </p>
-        {:else}
-          <p class="editor-note">
-            Sign in with GitHub to save this episode to a draft branch and open a pull request.
-          </p>
-        {/if}
+        <p class="repo-signed">
+          Signed in as <strong>{repo.login || 'GitHub user'}</strong>. Saves update a
+          <code>cms/media/…</code> draft branch and open a pull request into
+          <code>development</code>.
+        </p>
       </div>
       <div class="repo-actions">
-        {#if repo.status === 'ready' && !repo.authenticated}
-          <button type="button" onclick={signIn} disabled={signingIn}>
-            {signingIn ? 'Waiting for GitHub…' : 'Sign in with GitHub'}
-          </button>
-        {/if}
-        {#if repo.status === 'ready' && repo.authenticated}
-          <label class="repo-note">
-            <span>Pull request note</span>
-            <input bind:value={note} placeholder="What changed?" />
-          </label>
-          <button
-            type="button"
-            class="primary"
-            onclick={saveToRepository}
-            disabled={savingRepo || issues.length > 0}
-          >
-            {savingRepo ? 'Saving…' : 'Save to repository'}
-          </button>
-          <button type="button" onclick={signOut} disabled={savingRepo}>Sign out</button>
-        {/if}
-        {#if repo.status === 'unavailable' || repo.status === 'unconfigured'}
-          <button type="button" onclick={checkSession}>Retry connection</button>
-        {/if}
+        <label class="repo-note">
+          <span>Pull request note</span>
+          <input bind:value={note} placeholder="What changed?" />
+        </label>
+        <button
+          type="button"
+          class="primary"
+          onclick={saveToRepository}
+          disabled={savingRepo || issues.length > 0}
+        >
+          {savingRepo ? 'Saving…' : 'Save to repository'}
+        </button>
+        <button type="button" onclick={signOut} disabled={savingRepo}>Sign out</button>
       </div>
       {#if savedPrUrl}
         <p class="repo-result" role="status">
@@ -1469,6 +1575,53 @@
 
   .repo-signed {
     font-size: 0.92rem;
+  }
+
+  .editor-gate {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-width: 64ch;
+    padding: 1.25rem 1.4rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .editor-gate h2 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  .editor-gate p {
+    margin: 0;
+  }
+
+  .editor-gate .editor-note {
+    padding: 0;
+  }
+
+  .gate-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin-top: 0.25rem;
+  }
+
+  .editor-link-button {
+    display: inline-block;
+    padding: 0.38rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.9rem;
+    text-decoration: none;
+  }
+
+  .editor-link-button:hover {
+    border-color: var(--accent);
   }
 
   .repo-detail {

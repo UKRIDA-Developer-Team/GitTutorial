@@ -124,6 +124,7 @@ describe('validateContent media', () => {
         'media-caption-lang',
         'media-caption-duplicate',
         'media-caption-default',
+        'media-label-duplicate',
       ]),
     );
   });

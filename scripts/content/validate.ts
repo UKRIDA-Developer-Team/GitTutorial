@@ -182,8 +182,28 @@ export function validateContent(
     issues.push(error('media-parse', issue));
   }
 
+  const seenLabels = new Map<string, Map<string, string>>();
+
   for (const episode of media.episodes) {
     validateMedia(episode, courseMap, mediaRoot, issues);
+
+    const episodeKey = `${episode.course}/${episode.id}`;
+    const labels = seenLabels.get(episodeKey) ?? new Map<string, string>();
+    seenLabels.set(episodeKey, labels);
+
+    const effectiveLabel = episode.label ?? (episode.kind === 'video' ? 'Video' : 'Audio');
+    const normalized = effectiveLabel.replace(/\s+/g, ' ').trim().toLowerCase();
+    const previous = labels.get(normalized);
+    if (previous !== undefined) {
+      issues.push(
+        error(
+          'media-label-duplicate',
+          `media ${episodeKey}: renders "${previous}" and "${episode.render}" both use the label "${effectiveLabel}"`,
+        ),
+      );
+    } else {
+      labels.set(normalized, episode.render);
+    }
   }
 
   return {

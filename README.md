@@ -330,11 +330,20 @@ media/
         ├── audio/
         │   ├── manifest.yaml
         │   └── snapshots-not-deltas.mp3
-        └── video/
+        ├── video/
+        │   ├── manifest.yaml
+        │   ├── snapshots-not-deltas.mp4
+        │   └── poster.jpg
+        └── video-intro/
             ├── manifest.yaml
-            ├── snapshots-not-deltas.mp4
+            ├── transcript.yaml
+            ├── snapshots-not-deltas-intro.mp4
             └── poster.jpg
 ```
+
+An episode may have several renders of the same kind. They share `episode.yaml`
+and may share `transcript.yaml` or point at their own copy when a cut has
+different timing.
 
 `episode.yaml` names the course through its folder and the lesson it supports:
 
@@ -350,20 +359,23 @@ Each render manifest declares its own `kind`, `source`, `duration`, and optional
 ```yaml
 kind: video
 label: With intro
-source: video/snapshots-not-deltas.mp4
-poster: video/poster.jpg
-duration: 185.4
-transcript: transcript.yaml
+source: video-intro/snapshots-not-deltas-intro.mp4
+poster: video-intro/poster.jpg
+duration: 188.4
+transcript: video-intro/transcript.yaml
 ```
 
 `label` names the render in the episode index and on its page when an episode
-has more than one render of the same kind. Without it, the kind is shown.
+has more than one render of the same kind. Without it, the kind is shown. Labels
+must be distinct within an episode, ignoring case; two unlabeled renders of the
+same kind also collide.
 
 `source` and `poster` are absolute HTTP(S) URLs or paths relative to the
 **episode folder**, never the render folder. YouTube and Vimeo URLs become
 privacy-friendly embeds; other remote files play in a native media element.
 Repo files are copied to `site/public/episodes/<course>/<id>/` at build time,
-which is also where generated captions are written.
+which is also where generated captions are written. Only files a render
+references are copied; authoring YAML stays out of the public output.
 
 `transcript.yaml` is the single authored cue source:
 
@@ -386,7 +398,7 @@ and, for native media, seeks when a cue is selected.
 Captions are not authored files. A video render gets a WebVTT track generated
 from its transcript at build time; audio renders get no caption track because
 the transcript is the readable text. A video with a different cut points at its
-own transcript, for example `video-a/transcript.yaml`, and its captions are
+own transcript, for example `video-intro/transcript.yaml`, and its captions are
 generated from that timing. Remote embeds have no local transcript file, so they
 may declare `captions` explicitly and keep cues inline.
 

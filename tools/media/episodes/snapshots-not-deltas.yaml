@@ -1,0 +1,166 @@
+episode: media/git-github/snapshots-not-deltas
+audio: audio/snapshots-not-deltas.mp3
+transcript: transcript.yaml
+brand: "Git & GitHub · Snapshots, not deltas"
+
+intro:
+  kicker: "GIT & GITHUB · 00"
+  heading: ["Snapshots,", "not deltas"]
+  body: ["A report, three copies,", "and the history that isn't there."]
+  motif: title
+
+# Cue windows are zero-based indexes into the episode transcript. Each beat
+# shows its copy from the start of its first cue until the start of the next.
+beats:
+  - from: 0
+    to: 0
+    motif: report
+    kicker: "SNAPSHOTS, NOT DELTAS"
+    heading: ["report final"]
+    body: ["One file. One version.", "No history yet."]
+
+  - from: 1
+    to: 1
+    motif: versions
+    kicker: "A WEEK LATER"
+    heading: ["Three files,", "one story"]
+    body: ["final → version two", "→ really final"]
+
+  - from: 2
+    to: 2
+    motif: copies
+    kicker: "COPIES"
+    heading: ["Copies,", "not history"]
+    body: ["The story of what changed", "lives in your memory."]
+
+  - from: 3
+    to: 3
+    motif: deltaChain
+    kicker: "DELTA"
+    heading: ["Store the first,", "then the changes"]
+    body: ["Each change is a delta:", "what moved, was added, or removed."]
+
+  - from: 4
+    to: 4
+    motif: tinyDelta
+    kicker: "EFFICIENT"
+    heading: ["A delta is small"]
+    body: ["One original, then only", "what changed."]
+
+  - from: 5
+    to: 5
+    motif: fragileChain
+    kicker: "THE WEAKNESS"
+    heading: ["A chain is fragile"]
+    body: ["To see an old version,", "replay every change from the start."]
+
+  - from: 6
+    to: 6
+    motif: brokenLink
+    kicker: "DAMAGE"
+    heading: ["One broken link"]
+    body: ["Everything after it is suspect.", "Simple questions mean reconstruction."]
+
+  - from: 7
+    to: 8
+    motif: snapshot
+    kicker: "THE GIT MODEL"
+    heading: ["A commit is", "a snapshot"]
+    body: ["A complete picture of every", "file and directory at one moment."]
+
+  - from: 9
+    to: 9
+    motif: complete
+    kicker: "THE WHOLE PROJECT"
+    heading: ["Not a description", "of the change"]
+    body: ["The state itself — every file,", "every directory."]
+
+  - from: 10
+    to: 11
+    motif: hash
+    kicker: "REUSE"
+    heading: ["Same content,", "stored once"]
+    body: ["Git names content by its hash,", "then packs and compresses it."]
+
+  - from: 12
+    to: 12
+    motif: jump
+    kicker: "READING HISTORY"
+    heading: ["Cheap to keep,", "direct to read"]
+    body: ["To see an old version, Git opens", "that snapshot. No replay."]
+
+  - from: 13
+    to: 13
+    motif: branch
+    kicker: "BRANCHING"
+    heading: ["A branch is a label"]
+    body: ["Switching branches means", "switching to another snapshot."]
+
+  - from: 14
+    to: 14
+    motif: tree
+    kicker: "UNDER THE HOOD"
+    heading: ["Commit → tree → blobs"]
+    body: ["The tree lists files and directories.", "Blobs hold the content."]
+
+  - from: 15
+    to: 15
+    motif: parents
+    kicker: "HISTORY"
+    heading: ["Parents make history"]
+    body: ["Each commit points at the one", "before it. Those links are git log."]
+
+  - from: 16
+    to: 16
+    motif: equation
+    kicker: "NOT A DIFF"
+    heading: ["A labeled snapshot", "with a parent"]
+    body: ["It is not a diff — even though", "Git can show you one."]
+
+  - from: 17
+    to: 18
+    motif: diffView
+    kicker: "COMPARISON"
+    heading: ["The diff is a view"]
+    body: ["Git compares two complete", "snapshots, right then."]
+
+  - from: 19
+    to: 19
+    motif: states
+    kicker: "UNDO"
+    heading: ["Moving between states"]
+    body: ["Undo, compare, recover:", "complete states, not a fragile chain."]
+
+  - from: 20
+    to: 21
+    motif: copiesVsCommits
+    kicker: "THE DIFFERENCE"
+    heading: ["Copies preserve files"]
+    body: ["Commits preserve the whole project,", "with a history you can walk."]
+
+  - from: 22
+    to: 22
+    motif: endCard
+    kicker: "THE SNAPSHOT MODEL"
+    heading: ["Cheap to store.", "Direct to read."]
+    body: ["Easy to reason about when", "history gets complicated."]
+
+# Each key becomes a render name. `offset` shifts both the frame timeline and
+# the audio track. `withIntro` prepends the intro beat as a title card.
+renders:
+  video-intro:
+    pipeline: html
+    withIntro: true
+    offset: 3
+    duration: 188.44
+    output: video-intro/snapshots-not-deltas-intro.mp4
+    posterFrame: 8
+    poster: video-intro/poster.jpg
+  video:
+    pipeline: svg
+    withIntro: false
+    offset: 0
+    duration: 185.44
+    output: video/snapshots-not-deltas.mp4
+    posterFrame: 7
+    poster: video/poster.jpg

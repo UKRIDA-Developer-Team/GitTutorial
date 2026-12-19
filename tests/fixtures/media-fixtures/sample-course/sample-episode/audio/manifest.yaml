@@ -1,0 +1,4 @@
+kind: audio
+source: audio/sample.mp3
+duration: 95
+transcript: transcript.yaml

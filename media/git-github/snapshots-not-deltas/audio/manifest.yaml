@@ -1,0 +1,4 @@
+kind: audio
+source: audio/snapshots-not-deltas.mp3
+duration: 185.44
+transcript: transcript.yaml

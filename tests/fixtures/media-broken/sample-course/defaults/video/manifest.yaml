@@ -1,0 +1,15 @@
+kind: video
+source: https://example.com/video.mp4
+transcript:
+  - start: 0
+    end: 5
+    text: Two default tracks.
+captions:
+  - label: English
+    src: https://example.com/en.vtt
+    lang: en
+    default: true
+  - label: Indonesian
+    src: https://example.com/id.vtt
+    lang: id
+    default: true

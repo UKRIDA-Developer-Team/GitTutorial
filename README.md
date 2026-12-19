@@ -314,41 +314,75 @@ Arrow keys, Page Up, Page Down, Home, and End move between scenes.
 
 ## Video and audio
 
-A video or audio episode is an authored artifact in `media/`. It points at an
-external URL today, or at a file inside its own folder when production and
-hosting are ready. The renderer handles playback and the transcript; it adds no
-teaching content of its own.
+A video or audio episode is an authored artifact in `media/`. An episode is a
+folder: `episode.yaml` holds the metadata both renders share, `transcript.yaml`
+holds the spoken text and timing, and each rendered form lives in its own
+subfolder with a `manifest.yaml`. Audio and video are independent renders, so a
+video can use the audio track as its base without the manifests depending on
+each other.
 
 ```text
 media/
 └── git-github/
-    ├── commits-and-areas.yaml
-    └── commits-and-areas/
-        ├── commits-and-areas.mp4
-        ├── poster.jpg
-        └── captions/
-            └── en.vtt
+    └── snapshots-not-deltas/
+        ├── episode.yaml
+        ├── transcript.yaml
+        ├── audio/
+        │   ├── manifest.yaml
+        │   └── snapshots-not-deltas.mp3
+        ├── video/
+        │   ├── manifest.yaml
+        │   ├── snapshots-not-deltas.mp4
+        │   └── poster.jpg
+        └── video-intro/
+            ├── manifest.yaml
+            ├── transcript.yaml
+            ├── snapshots-not-deltas-intro.mp4
+            └── poster.jpg
 ```
 
-An episode manifest names the course through its folder and the lesson it
-supports through `lesson`:
+An episode may have several renders of the same kind. They share `episode.yaml`
+and may share `transcript.yaml` or point at their own copy when a cut has
+different timing.
+
+`episode.yaml` names the course through its folder and the lesson it supports:
 
 ```yaml
-id: commits-and-areas
-title: Commits and Areas
-course: git-github
-lesson: 01-git-basics-commits
+title: Snapshots, not deltas
+lesson: 00-version-control-basics
+description: Why a commit records the whole project, not a diff.
+```
+
+Each render manifest declares its own `kind`, `source`, `duration`, and optional
+`poster`, plus the transcript it plays against:
+
+```yaml
 kind: video
-source: commits-and-areas.mp4
-poster: poster.jpg
-duration: 321
-description: Walk through the three areas and your first commit.
-captions:
-  - label: English
-    src: captions/en.vtt
-    lang: en
-    default: true
-transcript:
+label: With intro
+source: video-intro/snapshots-not-deltas-intro.mp4
+poster: video-intro/poster.jpg
+duration: 188.4
+transcript: video-intro/transcript.yaml
+```
+
+`label` names the render in the episode index and on its page when an episode
+has more than one render of the same kind. Without it, the kind is shown. Labels
+must be distinct within an episode, ignoring case; two unlabeled renders of the
+same kind also collide.
+
+`source` and `poster` are absolute HTTP(S) URLs or paths relative to the
+**episode folder**, never the render folder. YouTube and Vimeo URLs become
+privacy-friendly embeds; other remote files play in a native media element.
+Repo files are copied to `site/public/episodes/<course>/<id>/` at build time,
+which is also where generated captions are written. Only files a render
+references are copied; authoring YAML stays out of the public output.
+
+`transcript.yaml` is the single authored cue source:
+
+```yaml
+lang: en
+label: English
+cues:
   - start: 0
     end: 12
     text: A commit records a snapshot of the project.
@@ -357,23 +391,72 @@ transcript:
     text: The working tree is what you edit; the index is what you stage.
 ```
 
-`kind` is `video` or `audio`. `source` is either an absolute HTTP(S) URL or a
-relative path inside `media/<course>/<id>/`. YouTube and Vimeo URLs become
-privacy-friendly embeds; other remote files play in a native media element.
-Repo files, posters, and caption tracks are copied to
-`site/public/episodes/<course>/<id>/` at build time. Producing those files and
-choosing a host is a separate task; an episode can ship with an external URL
-and no repo media today.
+Cues use seconds, must be in time order, must not end before they start, and
+must not run past the render's `duration`. The player highlights the active cue
+and, for native media, seeks when a cue is selected.
 
-Transcript cues use seconds, must be in time order, and must not end before
-they start. The player highlights the active cue and, for native media, seeks
-when a cue is selected. Caption tracks are WebVTT files with a label and a
-language tag.
+Captions are not authored files. A video render gets a WebVTT track generated
+from its transcript at build time; audio renders get no caption track because
+the transcript is the readable text. A video with a different cut points at its
+own transcript, for example `video-intro/transcript.yaml`, and its captions are
+generated from that timing. Remote embeds have no local transcript file, so they
+may declare `captions` explicitly and keep cues inline.
 
 | Route | Content |
 | --- | --- |
-| `/media/` | Index of video and audio episodes |
-| `/media/<course>/<id>/` | One episode with its player and transcript |
+| `/media/` | Public index of video and audio renders; no account required |
+| `/media/<course>/<id>/<render>/` | Public player and transcript for one render; no account required |
+| `/media/editor/` | Authenticated media editor for episode source |
+
+Audio and video files are authored artifacts committed under `media/`. The
+offline scripts that generated them live in `tools/media/` with their own
+dependencies and are documented in `tools/media/README.md`; the site build
+never runs them.
+
+### Media editor
+
+Viewing media is public. `/media/` and every
+`/media/<course>/<id>/<render>/` page are static and require no account or
+dynamic API. The same goes for players, posters, audio and video files, and
+transcripts.
+
+The media editor edits the authored source files behind an episode: its
+metadata, each render manifest, and the transcript files and cues. Editing
+requires the dynamic Worker and a GitHub session. Opening `/media/editor/`
+checks `/api/media/session` before reading or showing editor state. Signed-out
+visitors see only a sign-in prompt and a link to public media. The metadata
+form, render and transcript editors, preview, local drafts, JSON import and
+export, and repository save controls are not rendered until authentication
+succeeds. Signing out or receiving a `401` immediately hides the editor and
+returns to the sign-in state.
+
+On the dynamic Worker, signing in with GitHub uses the existing OAuth proxy
+popup and exchanges the token for an encrypted `HttpOnly` session cookie.
+Within the authenticated editor, local drafts are stored in `localStorage`
+and can be imported or exported as JSON. The selected render previews with the
+same player used on the published page, and the document validates before
+saving. Saving writes `episode.yaml`, referenced transcript YAML files, and each
+`<render>/manifest.yaml` to a draft branch `cms/media/<course>/<id>`, then opens
+or updates a pull request targeting `development`. Transcript or manifest YAML
+files removed from the episode are deleted on that draft branch. The editor
+does not upload binary media or run `ffmpeg`; render changed audio or video with
+`tools/media` before merging.
+
+On static hosting, or when the dynamic API is unavailable, `/media/` pages
+still render normally. `/media/editor/` explains that editing needs the dynamic
+deployment and GitHub sign-in, with no editing controls or local-draft fallback.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/media/session` | Report whether saves are configured and whether the browser is signed in |
+| `POST /api/media/session` | Verify a GitHub token, check repository write access, and set the session cookie |
+| `POST /api/media/logout` | Clear the session cookie |
+| `POST /api/media/save` | Validate the edited document and update the draft branch and pull request |
+
+Editing and repository saves need `SESSION_SECRET` on the Worker. Optional
+Worker variables are `GITHUB_REPO` (`owner/name`) and `GITHUB_BASE_BRANCH`
+(default `development`); `PUBLIC_OAUTH_PROXY_URL` overrides the OAuth popup URL
+at build time. Public media viewing does not need `SESSION_SECRET` or the API.
 
 ## Decks
 
@@ -617,6 +700,7 @@ The build (`npm run build`) is the same everywhere. Deploy targets are thin laye
   - `gittutorial-dev` from `development` (test) at <https://gittutorial-dev.promised-land.workers.dev>
 
   It requires the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
+  Set the Worker's `SESSION_SECRET` to enable media editor sign-in and repository saves.
 - **Vercel:** optional. Connected to the same repo, it provides preview URLs for each PR and can set custom headers via `vercel.json`.
 
 ## Wiki

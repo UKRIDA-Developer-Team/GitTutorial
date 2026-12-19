@@ -1,0 +1,5 @@
+kind: video
+source: video-drift/sample.mp4
+poster: video-drift/poster.jpg
+duration: 98
+transcript: video-drift/transcript.yaml

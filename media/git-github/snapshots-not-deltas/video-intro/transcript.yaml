@@ -1,0 +1,75 @@
+lang: en
+label: English
+cues:
+  - start: 3.5
+    end: 6.94
+    text: Imagine you finish a report and save it as report final.
+  - start: 7.24
+    end: 15.8
+    text: The next day you need a change, so you save report final version two. A week later, you have version three, then version three, really final.
+  - start: 16.1
+    end: 23.49
+    text: You still have the files, but you do not really have history. You have copies, and the story of what changed lives in your memory.
+  - start: 23.79
+    end: 32.47
+    text: Early version control systems tried to solve this by storing the first version of a file, then a chain of changes. Each change is called a delta.
+  - start: 32.77
+    end: 39.91
+    text: A delta is efficient. Store the original once, then record only what moved, what was added, or what was removed.
+  - start: 40.21
+    end: 47.14
+    text: But a chain of deltas has a weakness. To see an old version, the system must replay every change from the beginning.
+  - start: 47.44
+    end: 58.78
+    text: If one link in the chain is damaged, everything after it is suspect. And asking a simple question, like what did this project look like last Tuesday, can mean a lot of reconstruction.
+  - start: 59.08
+    end: 64.67
+    text: Git takes a different approach. A commit records a snapshot of the whole project at one moment.
+  - start: 64.97
+    end: 71.54
+    text: Not a description of what changed. A complete picture of every file and directory that the commit contains.
+  - start: 71.84
+    end: 77.47
+    text: That sounds expensive, but it usually is not. Git reuses anything that did not change.
+  - start: 77.77
+    end: 86.9
+    text: If a file is identical from one commit to the next, both commits point at the same stored content. Only new or edited files need new space.
+  - start: 87.2
+    end: 94.3
+    text: Git names stored content by a hash of what is inside it, so the same file saved a hundred times is kept once.
+  - start: 94.6
+    end: 101.3
+    text: Packed and compressed, those objects keep a repository small, even though every commit is a complete state.
+  - start: 101.6
+    end: 110.23
+    text: So a snapshot is cheap to keep, and direct to read. To see an old version, Git opens that snapshot. It does not replay a chain of edits.
+  - start: 110.53
+    end: 120.85
+    text: This is also why Git handles branching and undo so well. A branch is just a label pointing at a commit. Switching branches means switching to another snapshot.
+  - start: 121.15
+    end: 128.76
+    text: Under the hood, a commit points to a tree. The tree lists files and directories, and points to blobs, which hold file content.
+  - start: 129.06
+    end: 136.37
+    text: The commit also points to its parent, the commit that came before it. Those parent links form the history you see in git log.
+  - start: 136.67
+    end: 146.17
+    text: A useful way to say it is this. A commit is a labeled snapshot with a parent. It is not a diff, even though Git can show you a diff between two snapshots.
+  - start: 146.47
+    end: 152.37
+    text: When you ask for a diff, Git compares two snapshots right then. The diff is a view, not the storage.
+  - start: 152.67
+    end: 158.06
+    text: When two commits are compared, Git starts from two complete snapshots and shows you what differs.
+  - start: 158.36
+    end: 167.82
+    text: That distinction matters when you undo, compare, or recover work. You are moving between complete states, not trying to replay a fragile chain of changes.
+  - start: 168.12
+    end: 172.52
+    text: So the next time you save a file as final version three, remember the difference.
+  - start: 172.82
+    end: 180.07
+    text: Copies preserve files. Commits preserve the state of the whole project, at a point in time, with a history you can walk.
+  - start: 180.37
+    end: 187.61
+    text: That is the snapshot model. Cheap to store, direct to read, and easy to reason about when history gets complicated.

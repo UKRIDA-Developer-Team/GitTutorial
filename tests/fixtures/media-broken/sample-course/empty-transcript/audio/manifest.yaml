@@ -1,0 +1,8 @@
+kind: audio
+source: audio/missing.mp3
+duration: 60
+transcript: transcript.yaml
+captions:
+  - label: English
+    src: captions/en.vtt
+    lang: en

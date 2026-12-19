@@ -1,7 +1,7 @@
 ---
 import type { Course, MediaEpisode } from '@shared/renderers/types';
 import manifest from '@generated/content.json';
-import Base from '../../../layouts/Base.astro';
+import Base from '../../../../layouts/Base.astro';
 import MediaPlayer from '@shared/components/MediaPlayer.svelte';
 import { formatTimestamp, resolveMediaEpisode } from '@shared/renderers/media';
 
@@ -9,7 +9,7 @@ export function getStaticPaths() {
   const episodes = (manifest as { media?: MediaEpisode[] }).media ?? [];
 
   return episodes.map((episode) => ({
-    params: { course: episode.course, episode: episode.id },
+    params: { course: episode.course, episode: episode.id, rendition: episode.render },
     props: { episode },
   }));
 }
@@ -24,7 +24,7 @@ const lesson = episode.lesson
 const resolved = resolveMediaEpisode(episode, { assetBase: `${base}episodes` });
 ---
 
-<Base title={`${episode.title} · ${episode.course}`} description={episode.description}>
+<Base title={`${episode.title}${episode.label ? ` · ${episode.label}` : ''} · ${episode.course}`} description={episode.description}>
   <article class="media-page">
     <p class="breadcrumb">
       <a href={`${base}media/`}>Video and audio</a>
@@ -34,7 +34,7 @@ const resolved = resolveMediaEpisode(episode, { assetBase: `${base}episodes` });
 
     <header class="media-head">
       <p class="eyebrow">
-        {episode.kind === 'video' ? 'Video' : 'Audio'}
+        {episode.label ?? (episode.kind === 'video' ? 'Video' : 'Audio')}
         {lesson && ` · ${lesson.title}`}
       </p>
       <h1>{episode.title}</h1>

@@ -1,0 +1,9 @@
+lang: en
+label: English
+cues:
+  - start: 0
+    end: 5
+    text: A commit records a snapshot.
+  - start: 5
+    end: 12
+    text: The working tree becomes a tree object.

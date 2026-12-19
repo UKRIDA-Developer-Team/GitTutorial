@@ -1,0 +1,4 @@
+title: Snapshots, Not Deltas
+lesson: 00-version-control-basics
+description: Why a Git commit records a snapshot of the whole project instead of
+  a chain of changes.

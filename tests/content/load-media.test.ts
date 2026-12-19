@@ -34,6 +34,8 @@ describe('loadMedia', () => {
       end: 12,
       text: 'The working tree becomes a tree object.',
     });
+    expect(audio.transcriptFile).toBe('transcript.yaml');
+    expect(audio.transcriptLabel).toBe('English');
 
     expect(video.render).toBe('video');
     expect(video.label).toBe('Video with captions');
@@ -56,6 +58,7 @@ describe('loadMedia', () => {
       text: 'A commit records a snapshot.',
     });
     expect(drift.captions[0].src).toBe('video-drift/captions/en.vtt');
+    expect(drift.transcriptFile).toBe('video-drift/transcript.yaml');
   });
 
   it('reports broken manifests and keeps reading the rest', () => {

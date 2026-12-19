@@ -1,0 +1,39 @@
+---
+import type { Course, MediaEpisode } from '@shared/renderers/types';
+import manifest from '@generated/content.json';
+import Base from '../../../layouts/Base.astro';
+import MediaEditor from '@shared/components/MediaEditor.svelte';
+
+const data = manifest as {
+  courses: Course[];
+  media?: MediaEpisode[];
+};
+const base = import.meta.env.BASE_URL;
+const oauthProxy =
+  import.meta.env.PUBLIC_OAUTH_PROXY_URL || 'https://gittutorial-oauth.promised-land.workers.dev';
+
+const courses = data.courses.map((course) => ({
+  id: course.id,
+  lessons: course.lessons.map((lesson) => ({
+    folder: lesson.folder,
+    title: lesson.title,
+  })),
+}));
+const episodes = data.media ?? [];
+---
+
+<Base title="Media editor · GitTutorial">
+  <p class="breadcrumb">
+    <a href={`${base}media/`}>Video and audio</a>
+    {' / '}
+    Editor
+  </p>
+
+  <MediaEditor
+    {base}
+    {courses}
+    {episodes}
+    {oauthProxy}
+    client:load
+  />
+</Base>

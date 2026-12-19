@@ -346,6 +346,10 @@ export interface MediaEpisode {
   transcript: MediaCue[];
   /** Language of the generated caption track. */
   lang?: string;
+  /** Episode-relative transcript file the render points at, when it is a file. */
+  transcriptFile?: string;
+  /** Label captured from the transcript file. */
+  transcriptLabel?: string;
   file: string;
   /** The episode `id` declared in `episode.yaml`, when present. */
   declaredId?: string;

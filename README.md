@@ -406,11 +406,42 @@ may declare `captions` explicitly and keep cues inline.
 | --- | --- |
 | `/media/` | Index of video and audio renders |
 | `/media/<course>/<id>/<render>/` | One render with its player and transcript |
+| `/media/editor/` | Media editor with local drafts and authenticated repository saves |
 
 Audio and video files are authored artifacts committed under `media/`. The
 offline scripts that generated them live in `tools/media/` with their own
 dependencies and are documented in `tools/media/README.md`; the site build
 never runs them.
+
+### Media editor
+
+The media editor edits the authored source files behind an episode: its
+metadata, each render manifest, and the transcript files and cues. It previews
+the selected render with the same player used on the published page, validates
+the document, and can import or export the editable document as JSON. Browser
+drafts are stored in `localStorage`, so local editing works on static hosts.
+
+On the dynamic Worker, signing in with GitHub uses the existing OAuth proxy
+popup and exchanges the token for an encrypted `HttpOnly` session cookie.
+Saving writes `episode.yaml`, referenced transcript YAML files, and each
+`<render>/manifest.yaml` to a draft branch `cms/media/<course>/<id>`, then opens
+or updates a pull request targeting `development`. Transcript or manifest YAML
+files removed from the episode are deleted on that draft branch. The editor
+does not upload binary media or run `ffmpeg`; render changed audio or video with
+`tools/media` before merging.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/media/session` | Report whether saves are configured and whether the browser is signed in |
+| `POST /api/media/session` | Verify a GitHub token, check repository write access, and set the session cookie |
+| `POST /api/media/logout` | Clear the session cookie |
+| `POST /api/media/save` | Validate the edited document and update the draft branch and pull request |
+
+Repository saves need `SESSION_SECRET` on the Worker. Optional Worker variables
+are `GITHUB_REPO` (`owner/name`) and `GITHUB_BASE_BRANCH` (default
+`development`); `PUBLIC_OAUTH_PROXY_URL` overrides the OAuth popup URL at build
+time. When the API is unavailable, the editor reports that repository saving is
+offline and keeps local drafts and JSON export working.
 
 ## Decks
 
@@ -654,6 +685,7 @@ The build (`npm run build`) is the same everywhere. Deploy targets are thin laye
   - `gittutorial-dev` from `development` (test) at <https://gittutorial-dev.promised-land.workers.dev>
 
   It requires the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
+  Set the Worker's `SESSION_SECRET` to enable media editor repository saves.
 - **Vercel:** optional. Connected to the same repo, it provides preview URLs for each PR and can set custom headers via `vercel.json`.
 
 ## Wiki

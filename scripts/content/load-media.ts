@@ -23,6 +23,7 @@ interface Transcript {
   cues: MediaCue[];
   lang: string;
   label: string;
+  file?: string;
 }
 
 const isRecord = (value: unknown): value is Raw =>
@@ -170,6 +171,8 @@ function buildEpisode(input: BuildInput): MediaEpisode {
     captions: captionsFor(kind, source, manifest, transcript, render),
     transcript: transcript?.cues ?? [],
     lang: transcript?.lang,
+    ...(transcript?.file ? { transcriptFile: transcript.file } : {}),
+    ...(transcript?.label ? { transcriptLabel: transcript.label } : {}),
     file: `${where}/${render}/manifest.yaml`,
     ...(meta.declaredId ? { declaredId: meta.declaredId } : {}),
     ...(meta.declaredCourse ? { declaredCourse: meta.declaredCourse } : {}),
@@ -231,7 +234,7 @@ function readTranscript(
   const lang = (isRecord(parsed) && text(parsed.lang)) || manifestLang;
   const label = (isRecord(parsed) && text(parsed.label)) || defaultLabel(lang);
 
-  return { cues: parseCues(parsed.cues), lang, label };
+  return { cues: parseCues(parsed.cues), lang, label, file: relative };
 }
 
 function captionsFor(

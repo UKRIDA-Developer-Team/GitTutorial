@@ -349,11 +349,15 @@ Each render manifest declares its own `kind`, `source`, `duration`, and optional
 
 ```yaml
 kind: video
+label: With intro
 source: video/snapshots-not-deltas.mp4
 poster: video/poster.jpg
 duration: 185.4
 transcript: transcript.yaml
 ```
+
+`label` names the render in the episode index and on its page when an episode
+has more than one render of the same kind. Without it, the kind is shown.
 
 `source` and `poster` are absolute HTTP(S) URLs or paths relative to the
 **episode folder**, never the render folder. YouTube and Vimeo URLs become

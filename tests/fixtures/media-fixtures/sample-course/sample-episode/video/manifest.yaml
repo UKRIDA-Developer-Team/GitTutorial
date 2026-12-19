@@ -3,3 +3,4 @@ source: video/sample.mp4
 poster: video/poster.jpg
 duration: 95
 transcript: transcript.yaml
+label: Video with captions

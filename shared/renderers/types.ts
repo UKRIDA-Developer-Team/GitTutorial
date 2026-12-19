@@ -329,13 +329,15 @@ export interface MediaCaptionTrack {
 export interface MediaEpisode {
   /** Episode folder name, for example `snapshots-not-deltas`. */
   id: string;
-  /** Render folder name, for example `audio`, `video`, or `video-a`. */
+  /** Render folder name, for example `audio`, `video`, or `video-intro`. */
   render: string;
   course: string;
   lesson?: string;
   title: string;
   description?: string;
   kind: MediaKind;
+  /** Optional name for this render when an episode has more than one of a kind. */
+  label?: string;
   source: string;
   poster?: string;
   duration?: number;

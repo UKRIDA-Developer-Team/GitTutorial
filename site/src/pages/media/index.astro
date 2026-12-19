@@ -42,7 +42,7 @@ const groups = data.courses
               <a href={`${base}media/${episode.course}/${episode.id}/${episode.render}/`}>
                 <h3>{episode.title}</h3>
                 <p>
-                  {episode.kind === 'video' ? 'Video' : 'Audio'}
+                  {episode.label ?? (episode.kind === 'video' ? 'Video' : 'Audio')}
                   {episode.duration !== undefined && ` · ${formatTimestamp(episode.duration)}`}
                   {episode.lesson && ` · ${lessonTitle(episode.course, episode.lesson) ?? episode.lesson}`}
                 </p>

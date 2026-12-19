@@ -143,6 +143,11 @@ function buildEpisode(input: BuildInput): MediaEpisode {
   const kind = String(manifest.kind ?? '') as MediaKind;
   const source = text(manifest.source) ?? '';
   const transcript = readTranscript(episodeDir, manifest, where, issues);
+  const label = text(manifest.label);
+
+  if (manifest.label !== undefined && !label) {
+    issues.push(`${where}/${render}: label must be non-empty text.`);
+  }
 
   if (!isRemoteMedia(source) && records(manifest.captions).length > 0) {
     issues.push(
@@ -158,6 +163,7 @@ function buildEpisode(input: BuildInput): MediaEpisode {
     title: meta.title ?? '',
     description: meta.description,
     kind,
+    ...(label ? { label } : {}),
     source,
     poster: text(manifest.poster),
     duration: number(manifest.duration),

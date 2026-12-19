@@ -36,6 +36,7 @@ describe('loadMedia', () => {
     });
 
     expect(video.render).toBe('video');
+    expect(video.label).toBe('Video with captions');
     expect(video.captions).toEqual([
       {
         label: 'English',
@@ -64,6 +65,7 @@ describe('loadMedia', () => {
     expect(issues.some((issue) => issue.includes('manifest.yaml'))).toBe(true);
     expect(issues.some((issue) => issue.includes('needs an episode.yaml'))).toBe(true);
     expect(issues.some((issue) => issue.includes('captions are generated'))).toBe(true);
+    expect(issues.some((issue) => issue.includes('label must be non-empty'))).toBe(true);
     expect(new Set(episodes.map((episode) => episode.id))).toEqual(
       new Set(['Bad_Name', 'cues', 'defaults', 'empty-transcript', 'orphan']),
     );

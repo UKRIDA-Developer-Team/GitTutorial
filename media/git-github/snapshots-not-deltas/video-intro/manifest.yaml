@@ -1,0 +1,6 @@
+kind: video
+label: Video with intro
+source: video-intro/snapshots-not-deltas-intro.mp4
+poster: video-intro/poster.jpg
+duration: 188.44
+transcript: video-intro/transcript.yaml

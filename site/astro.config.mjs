@@ -6,7 +6,7 @@ import appRoutes from '../scripts/integrations/app-routes.mjs';
 const dynamic = process.env.DEPLOY_TARGET === 'dynamic';
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 
-// The Cloudflare adapter pulls in wrangler/workerd at import time, so the
+// The Cloudflare adapter pulls in miniflare/workerd at import time, so the
 // static build must not load it. Only the dynamic build needs an adapter.
 const adapter = dynamic
   ? (

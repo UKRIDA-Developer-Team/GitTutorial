@@ -7,6 +7,6 @@
       "@generated/*": ["site/src/generated/*"]
     }
   },
-  "include": [".astro/types.d.ts", "src/**/*", "dynamic/**/*"],
+  "include": [".astro/types.d.ts", "src/**/*", "dynamic/**/*", "cloudflare.config.ts", ".cloudflare/types"],
   "exclude": ["dist"]
 }
